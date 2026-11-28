@@ -1,0 +1,67 @@
+# ─── Dependencies ────────────────────────────────────────────────
+node_modules/
+.pnpm-store/
+
+# ─── Build output & caches ───────────────────────────────────────
+dist/
+dist-ssr/
+build/
+coverage/
+.vite/
+.cache/
+*.tsbuildinfo
+node_modules/.cache/
+
+# ─── Secrets & environment (NEVER commit) ────────────────────────
+.env
+.env.*
+!.env.example
+*.local
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+credentials*.json
+service-account*.json
+
+# ─── Databases, dumps & raw datasets (NEVER commit) ──────────────
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+*.sql
+*.bak
+*.parquet
+data/raw/
+data/private/
+
+# ─── Firebase (deploy later; local state only) ───────────────────
+.firebase/
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+
+# ─── Third-party asset downloads & pipelines (licences vary) ─────
+assets-incoming/
+
+# ─── Test & tooling artefacts ────────────────────────────────────
+test-results/
+playwright-report/
+blob-report/
+.redesign-tokens-ready
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ─── Editors & OS ────────────────────────────────────────────────
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini

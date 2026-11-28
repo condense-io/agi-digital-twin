@@ -1,0 +1,8 @@
+# Normalise text to LF in the repository; never touch binaries.
+* text=auto eol=lf
+*.glb binary
+*.bin binary
+*.png binary
+*.webp binary
+*.jpg binary
+*.woff2 binary
