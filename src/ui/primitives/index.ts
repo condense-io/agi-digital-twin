@@ -1,6 +1,6 @@
 /**
  * QUANTARA UI primitives (docs/UI_SYSTEM_SPEC.md §5). Token-driven (src/styles/index.css), accessible, small
- * APIs. Shared by the landing, /twin and /fleet. States: hover steps the surface up one level, focus is the
+ * APIs. Shared by the landing and /twin. States: hover steps the surface up one level, focus is the
  * global 2 px accent ring, pressed / selected use accent-line, disabled is 45 % opacity with aria-disabled.
  *
  * Index (one line each):

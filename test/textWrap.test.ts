@@ -18,7 +18,6 @@ const ISSUE_TEXT_SOURCES = [
   'src/pages/twin/Viewport.tsx', // the live-feed notice
   'src/pages/twin/live.tsx',
   'src/pages/twin/twin.css',
-  'src/pages/fleet', // every fleet component: diagnostics, events, data notes, the drawer, the map
   'src/ui/panels', // the panel system itself (rails, sheets, popovers, TextReveal)
 ];
 
@@ -49,7 +48,7 @@ describe('issue text is never truncated (wraps; full text on hover / focus / tap
 
   it('covers the components that render issue text', () => {
     expect(all.length).toBeGreaterThan(15);
-    for (const must of ['Inspector.tsx', 'LampPopover.tsx', 'DiagnosticsList.tsx', 'EventsPanel.tsx', 'VehicleDrawer.tsx', 'Tip.tsx']) expect(all.some((f) => f.endsWith(must)), must).toBe(true);
+    for (const must of ['Inspector.tsx', 'LampPopover.tsx', 'Tip.tsx']) expect(all.some((f) => f.endsWith(must)), must).toBe(true);
   });
 
   for (const f of ISSUE_TEXT_SOURCES.flatMap(files)) {

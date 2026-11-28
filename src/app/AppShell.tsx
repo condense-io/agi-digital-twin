@@ -7,13 +7,11 @@ import { IconButton, SourceChip, Tooltip, buttonClass, cx, useDismiss } from '@/
 const NAV = [
   { to: '/', label: 'Overview' },
   { to: '/twin', label: 'Twin' },
-  { to: '/fleet', label: 'Fleet' },
 ] as const;
 
 const TITLES: Record<string, string> = {
   '/': `${BRAND.app} · Sensor-level EV digital twin`,
   '/twin': `Digital twin · ${BRAND.product}`,
-  '/fleet': `Fleet health · ${BRAND.product}`,
 };
 
 /** Matches Tailwind's `md` breakpoint: at and above it the nav is inline, below it it lives in the menu. */

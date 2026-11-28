@@ -19,15 +19,8 @@ const twinRoute = createRoute({
   component: lazyRouteComponent(() => import('@/pages/twin/TwinPage')),
 });
 
-// Live fleet view (map, feeds, per-vehicle twin diagnostics); its data comes from the /api/* dev/preview middleware.
-const fleetRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/fleet',
-  component: lazyRouteComponent(() => import('@/pages/fleet/FleetPage')),
-});
-
 export const router = createRouter({
-  routeTree: rootRoute.addChildren([landingRoute, twinRoute, fleetRoute]),
+  routeTree: rootRoute.addChildren([landingRoute, twinRoute]),
   defaultPreload: 'intent',
   scrollRestoration: true,
 });

@@ -9,7 +9,7 @@
  *
  * Migration aliases: every token name the pages used before the spec (text-lo, line-subtle, the .glass and
  * .label-caps classes) still resolves, so a page that has not been migrated yet keeps rendering. text-lo is
- * deprecated for text under 24 px; remove it once /twin and /fleet are migrated.
+ * deprecated for text under 24 px; remove it once /twin is fully migrated.
  */
 
 /* Metric-matched fallback (moved from landing.css): no reflow while Inter streams in. */
