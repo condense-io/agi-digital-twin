@@ -1,0 +1,104 @@
+/* Panel system styles that utilities cannot express cleanly. Tokens: src/styles/index.css (@theme static). */
+
+/* thin, quiet scrollbars inside docked panels, sheets and popovers */
+.q-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line-strong) transparent;
+}
+
+/* resize handle: an 8 px hit area with a 1 px rule; the rule turns accent on hover, drag and focus */
+.q-handle {
+  position: absolute;
+  z-index: 2;
+  touch-action: none;
+  outline: none;
+}
+.q-handle[aria-orientation='vertical'] {
+  top: 0;
+  bottom: 0;
+  width: 9px;
+  cursor: col-resize;
+}
+.q-handle[aria-orientation='horizontal'] {
+  left: 0;
+  right: 0;
+  height: 9px;
+  cursor: row-resize;
+}
+.q-handle::after {
+  content: '';
+  position: absolute;
+  background: transparent;
+  transition: background-color var(--dur-fast) var(--ease-standard);
+}
+.q-handle[aria-orientation='vertical']::after {
+  top: 0;
+  bottom: 0;
+  left: 4px;
+  width: 1px;
+}
+.q-handle[aria-orientation='horizontal']::after {
+  left: 0;
+  right: 0;
+  top: 4px;
+  height: 1px;
+}
+.q-handle:hover::after,
+.q-handle[data-dragging='true']::after {
+  background: var(--color-accent-line);
+}
+.q-handle:focus-visible::after {
+  background: var(--color-accent);
+}
+.q-handle[aria-orientation='vertical']:focus-visible::after {
+  left: 3px;
+  width: 3px;
+}
+.q-handle[aria-orientation='horizontal']:focus-visible::after {
+  top: 3px;
+  height: 3px;
+}
+/* while a handle is dragged the whole page keeps its cursor and never selects text */
+body[data-q-resizing='col'] {
+  cursor: col-resize !important;
+  user-select: none;
+}
+body[data-q-resizing='row'] {
+  cursor: row-resize !important;
+  user-select: none;
+}
+
+/* bottom sheet: height animates between snaps (instant while dragged and under reduced motion) */
+.q-sheet {
+  transition: height var(--dur-base) var(--ease-standard);
+}
+.q-sheet[data-dragging='true'] {
+  transition: none;
+}
+.q-grabber {
+  touch-action: none;
+}
+.q-grabber > span {
+  display: block;
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-line-control);
+}
+.q-grabber:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+/* maximised panels cover the workspace; entering is a 200 ms fade */
+@keyframes q-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.q-maximised {
+  animation: q-fade-in var(--dur-base) var(--ease-standard);
+}
