@@ -322,11 +322,37 @@ def create_app(store, bus, auth: Auth, sandbox=None, clock=time.time, read_rate=
         pub("control.inject", {"scenario": "situation", "id": sid, "text": text, "params": params, "ts": clock()})
         return {"ok": True, "id": sid}
 
+    def plan_events(): return [{"event_id": e["id"], **e["payload"]} for e in store.events(["cloud.fleet"], kind="plan", limit=100)]
+
     @app.get("/api/plans")
-    async def plans(request: Request):
-        """Cloud-model plans for situations (newest last): summary, risk, validated actions, source llm|fallback."""
+    async def plans(request: Request, source: str = "", limit: int = 30):
+        """Cloud-model plans (newest last): summary, risk, validated actions, source llm|fallback. Filter with ?source=llm|fallback&limit=N."""
         await guard(request, "read")
-        return [{"event_id": e["id"], **e["payload"]} for e in store.events(["cloud.fleet"], kind="plan", limit=30)]
+        out = [p for p in plan_events() if not source or p.get("source") == source]
+        return out[-max(1, min(limit, 100)):]
+
+    @app.get("/api/plans/{plan_id}")
+    async def plan_get(request: Request, plan_id: str):
+        await guard(request, "read")
+        for p in reversed(plan_events()):
+            if p.get("id") == plan_id: return p
+        raise AuthError(404, "plan not found")
+
+    @app.post("/api/plans/approve")
+    async def plan_approve(request: Request):
+        """OEM/admin approves or rejects one gated action of a plan (recall, patch, quality alert): {plan_id, index, approved}."""
+        c = await guard(request, "oem", write=True); b = await body(request)
+        plan = next((p for p in reversed(plan_events()) if p.get("id") == b.get("plan_id")), None)
+        if not plan: raise AuthError(404, "plan not found")
+        i = b.get("index")
+        if not isinstance(i, int) or isinstance(i, bool) or not 0 <= i < len(plan.get("actions", [])): raise AuthError(400, "bad action index")
+        act = plan["actions"][i]
+        if not act.get("needs_approval"): raise AuthError(400, "action does not need approval")
+        ok = bool(b.get("approved"))
+        audit.append(c["sub"], "plan_approval", {"plan_id": plan["id"], "index": i, "type": act["type"], "approved": ok})
+        pub("notify.out", {"kind": "approval", "plan_id": plan["id"], "index": i, "action": act["type"], "approved": ok,
+                           "vehicles": act.get("vehicles") or ([act["vehicle"]] if act.get("vehicle") else []), "by": c["sub"], "ts": clock()})
+        return {"ok": True, "approved": ok}
 
     @app.get("/api/notifications")
     async def notifications(request: Request):

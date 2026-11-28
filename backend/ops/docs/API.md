@@ -32,3 +32,9 @@ Users can be scoped to vehicles (`vehicles: ["V000"]` or `["*"]`).
 | WS /ws | read | send `{"token": "..."}` first; then a stream of `{id, topic, vehicle_id, payload}` for every new event |
 
 Scenarios accepted by `/api/inject`: see `docs/SCENARIOS.md`.
+| GET /api/plans?source=llm\|fallback&limit=N | read | filtered plans |
+| GET /api/plans/{id} | read | one plan |
+| POST /api/plans/approve `{plan_id, index, approved}` | oem | approve/reject one gated action (recall, patch, quality alert) |
+| GET /api/replays/{id}/export?fmt=csv\|json | read | download a saved scene |
+| GET /api/metrics/http | audit | per-route count, 5xx, p50/p95 latency |
+| GET /readyz | none | readiness: db, audit chain, edge feed age (503 when not ready) |

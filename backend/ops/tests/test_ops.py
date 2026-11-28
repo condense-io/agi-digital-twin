@@ -406,3 +406,22 @@ def test_http_metrics_count_routes_and_are_admin_only(env):
     m = env.c.get("/api/metrics/http", headers=env.hdr("admin")).json()
     assert m["GET /healthz"]["n"] == 3 and m["GET /healthz"]["p95_ms"] >= 0 and m["GET /api/me"]["errors_5xx"] == 0
     assert m["GET /api/metrics/http"]["n"] >= 1
+
+
+def test_plans_filter_detail_and_gated_approval(env):
+    acts = [{"type": "targeted_recall", "vehicles": ["V1"], "needs_approval": True}, {"type": "notify_driver", "vehicle": "V1", "needs_approval": False}]
+    env.feed("cloud.fleet", {"kind": "plan", "id": "p1", "ts": 1.0, "source": "llm", "actions": acts})
+    env.feed("cloud.fleet", {"kind": "plan", "id": "p2", "ts": 2.0, "source": "fallback", "actions": []})
+    h = env.hdr("viewer")
+    assert [p["id"] for p in env.c.get("/api/plans?source=llm", headers=h).json()] == ["p1"]
+    assert len(env.c.get("/api/plans?limit=1", headers=h).json()) == 1
+    assert env.c.get("/api/plans/p1", headers=h).json()["source"] == "llm" and env.c.get("/api/plans/nope", headers=h).status_code == 404
+    body = {"plan_id": "p1", "index": 0, "approved": True}
+    assert env.post("tech", "/api/plans/approve", body).status_code == 403
+    assert env.post("oem", "/api/plans/approve", {**body, "index": 1}).status_code == 400
+    assert env.post("oem", "/api/plans/approve", {**body, "index": 7}).status_code == 400
+    assert env.post("oem", "/api/plans/approve", {**body, "plan_id": "zz"}).status_code == 404
+    assert env.post("oem", "/api/plans/approve", body).json() == {"ok": True, "approved": True}
+    m = env.bus.log[config.topic("notify.out")][-1][1]
+    assert m["kind"] == "approval" and m["action"] == "targeted_recall" and m["vehicles"] == ["V1"]
+    assert env.app.state.audit.entries()[-1]["action"] == "plan_approval"
