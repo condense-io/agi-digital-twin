@@ -131,3 +131,7 @@ pnpm bake:landing   # regenerate the landing page motion clips
 Built by **Team Quantara**.
 
 <p align="center"><img src=".github/assets/footer.svg" alt="Team Quantara" width="100%"></p>
+
+## Backend
+
+The connected-vehicle backend (edge simulator and rules, stream stages, cloud services, secured gateway) lives in [`backend/`](backend/README.md), one folder per Condense application, with its own tests. Branches: `feat/backend` (everything), `feat/backend-core|ingest|stream|services|ops` (one service each).
