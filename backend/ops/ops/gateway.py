@@ -61,6 +61,20 @@ def create_app(store, bus, auth: Auth, sandbox=None, clock=time.time, read_rate=
     sandbox = (os.environ.get("SANDBOX") == "1") if sandbox is None else sandbox
     app.state.audit, app.state.store, app.state.auth = audit, store, auth
     app.add_middleware(PrefixStrip)
+    http_stats = {}
+
+    @app.middleware("http")
+    async def measure(request: Request, call_next):
+        t0 = time.perf_counter(); status = 500
+        try:
+            resp = await call_next(request); status = resp.status_code
+            return resp
+        finally:
+            route = request.scope.get("route")
+            k = f"{request.method} {route.path if route else 'unmatched'}"
+            st = http_stats.setdefault(k, {"n": 0, "errors": 0, "ms": []})
+            st["n"] += 1; st["errors"] += status >= 500
+            st["ms"] = (st["ms"] + [(time.perf_counter() - t0) * 1000])[-200:]     # rolling window per route
 
     @app.exception_handler(AuthError)
     async def _auth_err(_, e): return JSONResponse({"error": e.why}, status_code=e.status)
@@ -165,6 +179,13 @@ def create_app(store, bus, auth: Auth, sandbox=None, clock=time.time, read_rate=
         cnt = lambda t: len(store.events([t], limit=10_000))
         return {"edge": f.get("edge_counters"), "incidents": cnt("cloud.escalations") + cnt("cloud.security"),
                 "commands": cnt("commands.out"), "dlq": cnt("dlq"), "quarantine": cnt("quarantine"), "ts": f.get("ts")}
+
+    @app.get("/api/metrics/http")
+    async def metrics_http(request: Request):
+        """Per-route request count, 5xx count and latency p50/p95 over the last 200 calls (admin)."""
+        await guard(request, "audit")
+        q = lambda xs, f: round(sorted(xs)[min(len(xs) - 1, int(f * len(xs)))], 2) if xs else None
+        return {k: {"n": v["n"], "errors_5xx": v["errors"], "p50_ms": q(v["ms"], .5), "p95_ms": q(v["ms"], .95)} for k, v in sorted(http_stats.items())}
 
     @app.get("/api/history")
     async def history(request: Request, vehicle: str, signals: str = "", minutes: int = 30):

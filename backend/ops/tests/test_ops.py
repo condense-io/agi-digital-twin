@@ -397,3 +397,12 @@ def test_replay_export_csv_and_scope(env):
     assert env.c.get(f"/api/replays/{rid}/export?fmt=json", headers=env.hdr("owner1")).json()["vehicle_id"] == "V1"
     assert env.c.get(f"/api/replays/{rid}/export?fmt=xml", headers=env.hdr("owner1")).status_code == 400
     assert env.c.get(f"/api/replays/{rid}/export", headers=env.hdr("owner2")).status_code == 404
+
+
+def test_http_metrics_count_routes_and_are_admin_only(env):
+    for _ in range(3): env.c.get("/healthz")
+    env.c.get("/api/me", headers=env.hdr("viewer"))
+    assert env.c.get("/api/metrics/http", headers=env.hdr("viewer")).status_code == 403
+    m = env.c.get("/api/metrics/http", headers=env.hdr("admin")).json()
+    assert m["GET /healthz"]["n"] == 3 and m["GET /healthz"]["p95_ms"] >= 0 and m["GET /api/me"]["errors_5xx"] == 0
+    assert m["GET /api/metrics/http"]["n"] >= 1
