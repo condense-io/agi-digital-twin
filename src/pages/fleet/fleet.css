@@ -1,0 +1,130 @@
+/* Fleet page styles that Tailwind utilities can't express cleanly. Tokens: src/styles/index.css (@theme static). */
+
+/* ── map ─────────────────────────────────────────────────────────────────────────────── */
+.fleet-map-label {
+  font: 500 var(--text-data-xs) var(--font-mono);
+  fill: var(--color-text-mid);
+}
+.fleet-map-count {
+  font: 600 var(--text-data-xs) var(--font-mono);
+  fill: var(--color-text-hi);
+  pointer-events: none;
+}
+
+/* ── tables (spec §5: label-caps sticky header, 32 px rows, numbers right-aligned, no stripes) ── */
+.fleet-table th,
+.fleet-table td {
+  padding: 6px 8px;
+  vertical-align: top;
+}
+.fleet-table thead th {
+  vertical-align: bottom;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--color-base);
+  border-bottom: 1px solid var(--color-line-strong);
+}
+.fleet-table tbody tr {
+  border-top: 1px solid var(--color-line-subtle);
+}
+.fleet-table tbody tr:hover {
+  background: var(--color-surface-2);
+}
+.fleet-table tbody tr[data-selected='true'] {
+  background: var(--color-surface-3);
+  box-shadow: inset 2px 0 0 var(--color-accent);
+}
+
+input.fleet-input {
+  height: 32px;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-line-control);
+  border-radius: var(--radius-control);
+  color: var(--color-text-hi);
+  font-size: var(--text-body-sm);
+  padding: 0 8px;
+  width: 100%;
+}
+input.fleet-input::placeholder {
+  color: var(--color-text-dim);
+}
+input.fleet-input:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+  border-color: var(--color-accent);
+}
+
+.fleet-meter {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--color-line-subtle);
+  overflow: hidden;
+}
+.fleet-meter > span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--color-accent);
+}
+
+/* ── uPlot skin ───────────────────────────────────────────────────────────────────────── */
+.fleet-chart .u-legend {
+  font: 400 var(--text-data-sm) / 1.4 var(--font-mono);
+  color: var(--color-text-mid);
+  text-align: left;
+  margin: 2px 0 0;
+}
+.fleet-chart .u-legend .u-marker {
+  width: 14px;
+  height: 2px;
+  border: 0 !important;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+.fleet-chart .u-legend th {
+  font-weight: 400;
+}
+.fleet-chart .u-legend td {
+  color: var(--color-text-hi);
+  padding: 0 10px 0 2px;
+}
+.fleet-chart .u-cursor-x {
+  border-right: 1px solid rgb(232 238 248 / 0.35);
+}
+.fleet-chart .u-cursor-y {
+  display: none;
+}
+
+/* ── live status dot: one slow pulse every 2 s (0.5 Hz), static under reduced motion ───── */
+.fleet-live-dot {
+  position: relative;
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+}
+.fleet-live-dot[data-pulse]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  animation: fleet-pulse 2s ease-out infinite;
+}
+@keyframes fleet-pulse {
+  from {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fleet-live-dot[data-pulse]::after {
+    animation: none;
+    display: none;
+  }
+}
