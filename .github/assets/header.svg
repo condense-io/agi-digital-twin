@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" role="img" aria-labelledby="t"><title id="t">Quantara, Team Quantara: a sensor-level digital twin of a connected EV</title>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03060D"/><stop offset="1" stop-color="#071021"/></linearGradient>
+<linearGradient id="fd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity=".25"/></linearGradient>
+<mask id="gm"><rect y="150" width="1200" height="150" fill="url(#fd)"/></mask>
+<radialGradient id="gl" cx=".18" cy=".5" r=".6"><stop offset="0" stop-color="#3FD8E0" stop-opacity=".16"/><stop offset="1" stop-color="#3FD8E0" stop-opacity="0"/></radialGradient>
+<clipPath id="k0"><rect x="296" y="210" width="630" height="38" class="w0 wr"/></clipPath><clipPath id="k1"><rect x="296" y="210" width="546" height="38" class="w1 wr"/></clipPath><clipPath id="k2"><rect x="296" y="210" width="686" height="38" class="w2 wr"/></clipPath>
+</defs>
+<style>
+.ty{font:500 23px ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;fill:#A9C7E8}
+.wm{font:700 74px system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;fill:#EAF2FF;letter-spacing:10px}
+.ey{font:600 15px system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;fill:#3FD8E0;letter-spacing:6px}
+.wr,.cg{transform-box:fill-box;transform-origin:0 0}
+.wr{transform:scaleX(0)}.cg{opacity:0}
+.caret{animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+@keyframes pu{50%{opacity:.35;transform:scale(1.5)}}
+.dot{transform-box:fill-box;transform-origin:center;animation:pu 3.2s ease-in-out infinite}
+@keyframes dr{to{transform:translateY(0)}}
+.gl{animation:sc 9s linear infinite}
+@keyframes sc{0%{transform:translateY(-8px);opacity:0}15%{opacity:.5}100%{transform:translateY(135px);opacity:0}}
+@keyframes w0{0%,1.5%{transform:scaleX(0);animation-timing-function:steps(45,end)}15%{transform:scaleX(1)}29%{transform:scaleX(1);animation-timing-function:steps(23,end)}31.5%,100%{transform:scaleX(0)}}@keyframes c0{0%,1.49%{transform:translateX(0);opacity:0}1.5%{opacity:1;transform:translateX(0);animation-timing-function:steps(45,end)}15%{transform:translateX(630px)}29%{transform:translateX(630px);animation-timing-function:steps(23,end)}31.5%{transform:translateX(0);opacity:1}31.51%,100%{opacity:0;transform:translateX(0)}}.w0{animation:w0 21s infinite}.c0{animation:c0 21s infinite}@keyframes w1{0%,34.83%{transform:scaleX(0);animation-timing-function:steps(39,end)}48.33%{transform:scaleX(1)}62.33%{transform:scaleX(1);animation-timing-function:steps(20,end)}64.83%,100%{transform:scaleX(0)}}@keyframes c1{0%,34.82%{transform:translateX(0);opacity:0}34.83%{opacity:1;transform:translateX(0);animation-timing-function:steps(39,end)}48.33%{transform:translateX(546px)}62.33%{transform:translateX(546px);animation-timing-function:steps(20,end)}64.83%{transform:translateX(0);opacity:1}64.84%,100%{opacity:0;transform:translateX(0)}}.w1{animation:w1 21s infinite}.c1{animation:c1 21s infinite}@keyframes w2{0%,68.17%{transform:scaleX(0);animation-timing-function:steps(49,end)}81.67%{transform:scaleX(1)}95.67%{transform:scaleX(1);animation-timing-function:steps(25,end)}98.17%,100%{transform:scaleX(0)}}@keyframes c2{0%,68.16%{transform:translateX(0);opacity:0}68.17%{opacity:1;transform:translateX(0);animation-timing-function:steps(49,end)}81.67%{transform:translateX(686px)}95.67%{transform:translateX(686px);animation-timing-function:steps(25,end)}98.17%{transform:translateX(0);opacity:1}98.18%,100%{opacity:0;transform:translateX(0)}}.w2{animation:w2 21s infinite}.c2{animation:c2 21s infinite}
+@media (prefers-reduced-motion:reduce){.w0,.w1,.w2,.c0,.c1,.c2,.caret,.dot,.gl{animation:none}.w0{transform:scaleX(1)}.c0{opacity:1;transform:translateX(630px)}.caret{opacity:1}.gl{opacity:0}}
+</style>
+<rect width="1200" height="300" fill="url(#bg)"/><rect width="1200" height="300" fill="url(#gl)"/>
+<g mask="url(#gm)" stroke="#3FD8E0" stroke-opacity=".22" stroke-width="1" fill="none"><path d="M600 150L-1500 300M600 150L-1350 300M600 150L-1200 300M600 150L-1050 300M600 150L-900 300M600 150L-750 300M600 150L-600 300M600 150L-450 300M600 150L-300 300M600 150L-150 300M600 150L0 300M600 150L150 300M600 150L300 300M600 150L450 300M600 150L600 300M600 150L750 300M600 150L900 300M600 150L1050 300M600 150L1200 300M600 150L1350 300M600 150L1500 300M600 150L1650 300M600 150L1800 300M600 150L1950 300M600 150L2100 300M600 150L2250 300M600 150L2400 300M600 150L2550 300M600 150L2700 300"/><path d="M0 160H1200M0 168H1200M0 180H1200M0 196H1200M0 218H1200M0 248H1200M0 290H1200" stroke="#5AA9FF" stroke-opacity=".28"/></g>
+<rect class="gl" y="150" width="1200" height="2" fill="#3FD8E0" fill-opacity=".35" mask="url(#gm)"/>
+<g transform="translate(106 82) scale(4.6)"><path d="M16 4 28 16 16 28 4 16Z" stroke="#3FD8E0" fill="none" stroke-width="1.1"/><circle class="dot" cx="16" cy="16" r="3.4" fill="#5AA9FF"/></g>
+<text class="ey" x="296" y="96">TEAM QUANTARA</text>
+<text class="wm" x="292" y="170">QUANTARA</text>
+<text x="296" y="236" textLength="630" lengthAdjust="spacing" class="ty" clip-path="url(#k0)">A sensor-level digital twin of a connected EV</text><g class="c0 cg"><rect class="caret" x="297" y="212" width="3" height="32" fill="#3FD8E0"/></g><text x="296" y="236" textLength="546" lengthAdjust="spacing" class="ty" clip-path="url(#k1)" data-n="1">45 channels, cross-checked in real time</text><g class="c1 cg"><rect class="caret" x="297" y="212" width="3" height="32" fill="#3FD8E0"/></g><text x="296" y="236" textLength="686" lengthAdjust="spacing" class="ty" clip-path="url(#k2)" data-n="1">Physics model · fault injection · live fleet data</text><g class="c2 cg"><rect class="caret" x="297" y="212" width="3" height="32" fill="#3FD8E0"/></g>
+<rect x="0" y="298" width="1200" height="2" fill="#3FD8E0" fill-opacity=".35"/></svg>
