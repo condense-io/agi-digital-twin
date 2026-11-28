@@ -1,0 +1,262 @@
+/* Digital-twin page styles that Tailwind utilities can't express cleanly. Tokens: src/styles/index.css. */
+
+/* ── centre column: telemetry strip · lamps · stage · viewbar (spec §4.5) ───────────────── */
+.twin-center {
+  container-type: inline-size;
+  container-name: twin-center;
+  isolation: isolate;
+}
+
+/* ── stage overlay: hotspot labels, leaders, the road-feature tag ─────────────────────── */
+.twin-labels {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-annotation);
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+  opacity: 1;
+  transition: opacity var(--dur-fast) var(--ease-standard);
+}
+/* hidden while the camera is in flight; fades back in (120 ms) once it settles (spec §4.7 rule 9) */
+.twin-labels[data-flight='true'] {
+  opacity: 0;
+  transition-duration: 80ms;
+  transition-timing-function: var(--ease-exit);
+}
+/* annotation label (spec §5): 22 px, rounded-surface, glyph in the state colour, name caption 600, value mono */
+.twin-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 8px 0 6px;
+  border-radius: var(--radius-surface);
+  background: rgb(5 11 24 / 0.86);
+  border: 1px solid rgb(140 180 255 / 0.18);
+  font: 600 var(--text-caption) / 1 var(--font-sans);
+  color: var(--color-text-hi);
+  white-space: nowrap;
+  will-change: transform;
+}
+.twin-label-glyph {
+  font: 500 var(--text-data-xs) / 1 var(--font-mono);
+}
+.twin-label-sub {
+  font: 500 var(--text-data-xs) / 1 var(--font-sans);
+  color: var(--color-text-mid);
+}
+.twin-label[data-tone='feature'] {
+  background: rgb(5 11 24 / 0.72);
+  border-style: dashed;
+  color: var(--color-text-mid);
+  font-weight: 500;
+}
+/* thin leader lines from each hotspot to its label (1 px, the state colour at 70 %) */
+.twin-leaders {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.twin-leaders line {
+  stroke-width: 1;
+  stroke-opacity: 0.7;
+}
+
+/* hover tooltip on a hotspot (the same words as the lamp popovers) */
+.twin-tooltip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: var(--z-popover);
+  min-width: 220px;
+  max-width: 300px;
+  padding: 8px 10px;
+  border-radius: var(--radius-control);
+  background: var(--color-surface-overlay);
+  border: 1px solid var(--color-line-strong);
+  box-shadow: var(--shadow-overlay);
+  pointer-events: none;
+  font: 400 var(--text-data-sm) / 1.45 var(--font-mono);
+  color: var(--color-text-mid);
+  white-space: normal;
+  will-change: transform;
+}
+.twin-tooltip > :first-child {
+  font: 600 var(--text-caption) / 1.4 var(--font-sans);
+  color: var(--color-text-hi);
+}
+
+.twin-hint {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: var(--z-popover);
+  pointer-events: none;
+  padding: 4px 8px;
+  border-radius: var(--radius-control);
+  background: var(--color-surface-overlay);
+  border: 1px solid rgb(63 216 224 / 0.5);
+  color: var(--color-text-hi);
+  font: 500 var(--text-caption) / 1.3 var(--font-sans);
+  white-space: nowrap;
+}
+
+.twin-dip {
+  position: absolute;
+  inset: 0;
+  background: var(--color-void);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ── tell-tales: amber/red pulse at 1 Hz for the first 5 s, then steady ─────────────────── */
+@keyframes tt-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.tt-pulse {
+  animation: tt-pulse 1s ease-in-out 5;
+}
+
+/* ── scrubber ─────────────────────────────────────────────────────────────────────────── */
+.twin-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 28px;
+  background: transparent;
+  cursor: pointer;
+  margin: 0;
+}
+.twin-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--color-accent) var(--fill, 0%), var(--color-line-strong) var(--fill, 0%));
+}
+.twin-range::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-line-strong);
+}
+.twin-range::-moz-range-progress {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-accent);
+}
+.twin-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--color-text-hi);
+  border: 3px solid var(--color-base);
+  box-shadow: 0 0 0 1px var(--color-accent);
+}
+.twin-range::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-text-hi);
+  border: 3px solid var(--color-base);
+  box-shadow: 0 0 0 1px var(--color-accent);
+}
+.twin-range:focus-visible {
+  outline: none;
+}
+.twin-range:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 2px var(--color-accent);
+}
+.twin-range:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 2px var(--color-accent);
+}
+
+/* ── uPlot skin ───────────────────────────────────────────────────────────────────────── */
+.twin-chart .u-legend {
+  font: 400 var(--text-data-sm) / 1.4 var(--font-mono);
+  color: var(--color-text-mid);
+  text-align: left;
+  margin: 2px 0 0;
+}
+.twin-chart .u-legend .u-marker {
+  width: 14px;
+  height: 2px;
+  border: 0 !important;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+.twin-chart .u-legend th {
+  font-weight: 400;
+}
+.twin-chart .u-legend td {
+  color: var(--color-text-hi);
+  padding: 0 10px 0 2px;
+}
+.twin-chart .u-legend tr {
+  margin-right: 6px;
+}
+.twin-chart .u-cursor-x {
+  border-right: 1px solid rgb(232 238 248 / 0.35);
+}
+/* the x value is the time axis itself; the legend carries the series */
+.twin-chart .u-legend .u-series:first-child {
+  display: none;
+}
+.twin-chart .u-cursor-y {
+  display: none;
+}
+
+/* inputs and selects (spec §5: 32 px, surface-2, line-control border, body-sm) */
+select.twin-select,
+input.twin-input {
+  height: 32px;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-line-control);
+  border-radius: var(--radius-control);
+  color: var(--color-text-hi);
+  font-size: var(--text-body-sm);
+  line-height: var(--text-body-sm--line-height);
+  padding: 0 8px;
+  width: 100%;
+  min-width: 0;
+}
+input.twin-input[aria-invalid='true'] {
+  border-color: var(--color-state-alarm);
+}
+select.twin-select:focus-visible,
+input.twin-input:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+  border-color: var(--color-accent);
+}
+input.twin-input:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+input.twin-check {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--color-accent);
+}
+
+/* the scrubber's event ticks (thinned to one per 3 px, spec §7 rule 8) */
+.twin-tick {
+  position: absolute;
+  bottom: 0;
+  width: 3px;
+  margin-left: -1px;
+  background-clip: content-box;
+  padding: 0 1px;
+}

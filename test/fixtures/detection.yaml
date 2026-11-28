@@ -1,0 +1,21 @@
+# models/detection.yaml - ILLUSTRATIVE detection rules for SYNTHETIC data.
+# Not BMS protection limits, not manufacturer limits, not safety-validated.
+rules:
+  imbalance:
+    feature: dv_low_dev_mv       # median minus minimum cell voltage
+    above: 25.0                  # mV
+    clear_below: 20.0            # mV (hysteresis)
+    persist_s: 30                # consecutive samples (1 Hz) above threshold
+    label: imbalance             # synthetic label used for evaluation
+  thermal:
+    feature: t_spread_c          # max minus min module temperature
+    above: 4.0                   # degC
+    clear_below: 2.0
+    persist_s: 20
+    label: thermal
+  thermal_rate:                  # deliberately naive rule for the limitations discussion
+    feature: dtdt_max_c_per_min
+    above: 1.0                   # degC/min
+    clear_below: 0.5
+    persist_s: 1
+    label: thermal

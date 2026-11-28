@@ -1,0 +1,293 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+
+/*
+ * QUANTARA design tokens (docs/UI_SYSTEM_SPEC.md §3). Semantic colour roles, named type roles, layout,
+ * z-order and motion variables. The colours are mirrored in src/ui/tokens.ts for three.js and canvas code.
+ *
+ * Migration aliases: every token name the pages used before the spec (text-lo, line-subtle, the .glass and
+ * .label-caps classes) still resolves, so a page that has not been migrated yet keeps rendering. text-lo is
+ * deprecated for text under 24 px; remove it once /twin is fully migrated.
+ */
+
+/* Metric-matched fallback (moved from landing.css): no reflow while Inter streams in. */
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial'), local('ArialMT'), local('Helvetica'), local('Roboto');
+  size-adjust: 107.4%;
+  ascent-override: 90.2%;
+  descent-override: 22.48%;
+  line-gap-override: 0%;
+}
+
+/* Viewports under 600 px tall (§4.3): the landing un-pins its sections. */
+@custom-variant short (@media (max-height: 599px));
+
+/* static: always emit every token, so plain CSS (landing.css, twin.css) can use var() without fallbacks */
+@theme static {
+  --text-*: initial; /* only the roles below exist; text-[Npx] is banned by CI (§9) */
+
+  --font-sans: 'Inter Variable', 'Inter Fallback', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* surfaces */
+  --color-void: #03060d;
+  --color-base: #071021;
+  --color-surface-1: #0b1830;
+  --color-surface-2: #10203d;
+  --color-surface-3: #172b4f;
+  --color-surface-overlay: rgb(7 16 33 / 0.96);
+  --color-surface-glass: rgb(11 24 48 / 0.72);
+  /* lines */
+  --color-line-subtle: #1a2b48;
+  --color-line-strong: #2a4269;
+  --color-line-control: #56719e;
+  /* text */
+  --color-text-hi: #e8eef8;
+  --color-text-mid: #a7b6cf;
+  --color-text-dim: #8394b1;
+  --color-text-lo: #6e809e; /* deprecated for text < 24 px */
+  --color-text-disabled: #5d6b85;
+  --color-on-accent: #03060d;
+  /* interaction */
+  --color-accent: #5aa9ff;
+  --color-accent-hover: #7dbcff;
+  --color-accent-pressed: #4a94e8;
+  --color-accent-subtle: rgb(90 169 255 / 0.12);
+  --color-accent-line: rgb(90 169 255 / 0.45);
+  /* semantics (reserved) */
+  --color-twin: #3fd8e0;
+  --color-measured: #e8eef8;
+  --color-model: #8c9bbf;
+  --color-series-a: #338ced;
+  --color-series-b: #ea7a2e;
+  --color-series-c: #e0559e;
+  --color-state-normal: #3fbf7f;
+  --color-state-pending: #f2b33d;
+  --color-state-alarm: #ef5350;
+  --color-state-stale: #a98bd6;
+  --color-state-nodata: #5d6b85;
+  --color-state-normal-subtle: rgb(63 191 127 / 0.1);
+  --color-state-pending-subtle: rgb(242 179 61 / 0.1);
+  --color-state-alarm-subtle: rgb(239 83 80 / 0.1);
+  --color-state-stale-subtle: rgb(169 139 214 / 0.1);
+
+  /* type roles: landing */
+  --text-display-1: clamp(2.5rem, 1.6rem + 3.2vw, 4.5rem);
+  --text-display-1--line-height: 1.05;
+  --text-display-1--letter-spacing: -0.022em;
+  --text-display-1--font-weight: 600;
+  --text-display-2: clamp(2rem, 1.35rem + 2.3vw, 3.25rem);
+  --text-display-2--line-height: 1.1;
+  --text-display-2--letter-spacing: -0.022em;
+  --text-display-2--font-weight: 600;
+  --text-h3: 1.25rem;
+  --text-h3--line-height: 1.75rem;
+  --text-h3--letter-spacing: -0.017em;
+  --text-h3--font-weight: 600;
+  --text-lead: 1.125rem;
+  --text-lead--line-height: 1.75rem;
+  --text-lead--letter-spacing: -0.011em;
+  --text-body-lg: 1rem;
+  --text-body-lg--line-height: 1.625rem;
+  --text-body-lg--letter-spacing: -0.011em;
+  --text-eyebrow: 0.75rem;
+  --text-eyebrow--line-height: 1rem;
+  --text-eyebrow--letter-spacing: 0.08em;
+  --text-eyebrow--font-weight: 600;
+  --text-stat: 2rem;
+  --text-stat--line-height: 2.25rem;
+  --text-stat--letter-spacing: -0.02em;
+  --text-stat--font-weight: 500;
+
+  /* type roles: app */
+  --text-heading: 1.25rem;
+  --text-heading--line-height: 1.75rem;
+  --text-heading--letter-spacing: -0.017em;
+  --text-heading--font-weight: 600;
+  --text-title: 1rem;
+  --text-title--line-height: 1.5rem;
+  --text-title--letter-spacing: -0.011em;
+  --text-title--font-weight: 600;
+  --text-title-sm: 0.875rem;
+  --text-title-sm--line-height: 1.25rem;
+  --text-title-sm--letter-spacing: -0.006em;
+  --text-title-sm--font-weight: 600;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.375rem;
+  --text-body--letter-spacing: -0.006em;
+  --text-body-sm: 0.8125rem;
+  --text-body-sm--line-height: 1.25rem;
+  --text-body-sm--letter-spacing: -0.003em;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+  --text-label: 0.6875rem;
+  --text-label--line-height: 1rem;
+  --text-label--letter-spacing: 0.06em;
+  --text-label--font-weight: 600;
+  --text-data-xs: 0.6875rem;
+  --text-data-xs--line-height: 1rem;
+  --text-data-xs--font-weight: 500;
+  --text-data-sm: 0.75rem;
+  --text-data-sm--line-height: 1rem;
+  --text-data: 0.8125rem;
+  --text-data--line-height: 1.25rem;
+  --text-data--font-weight: 500;
+  --text-data-lg: 1rem;
+  --text-data-lg--line-height: 1.25rem;
+  --text-data-lg--letter-spacing: -0.01em;
+  --text-data-lg--font-weight: 500;
+  --text-data-xl: 1.75rem;
+  --text-data-xl--line-height: 2rem;
+  --text-data-xl--letter-spacing: -0.02em;
+  --text-data-xl--font-weight: 500;
+
+  /* radii, shadows, motion, breakpoints */
+  --radius-control: 0.375rem;
+  --radius-surface: 0.5rem;
+  --radius-overlay: 0.75rem;
+  --shadow-overlay: 0 8px 24px rgb(0 0 0 / 0.45);
+  --shadow-drawer: 8px 0 24px rgb(0 0 0 / 0.45);
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --breakpoint-wide: 90rem; /* 1440 → `wide:` variant */
+}
+
+@layer base {
+  /* Layout (§3.3), motion (§3.7) and z-order (§3.6) variables. Use z-index as `z-(--z-hud)`. */
+  :root {
+    --header-h: 56px;
+    --page-margin: 1.25rem;
+    --stage-gutter: 1.5rem;
+    --section-pad-y: 4rem;
+    --dur-fast: 120ms;
+    --dur-base: 200ms;
+    --dur-slow: 360ms;
+    --dur-stage: 900ms;
+    --z-stage: 0;
+    --z-annotation: 10;
+    --z-scrim: 20;
+    --z-content: 30;
+    --z-hud: 40;
+    --z-chrome: 50;
+    --z-drawer: 60;
+    --z-popover: 70;
+    --z-toast: 80;
+    --z-modal: 90;
+    --z-skip: 100;
+  }
+  @media (min-width: 40rem) {
+    :root {
+      --page-margin: 2rem;
+    }
+  }
+  @media (min-width: 64rem) {
+    :root {
+      --page-margin: 2.5rem;
+      --stage-gutter: 2rem;
+      --section-pad-y: 6rem;
+    }
+  }
+  @media (min-width: 80rem) {
+    :root {
+      --page-margin: 3.5rem;
+      --stage-gutter: 3rem;
+      --section-pad-y: 8rem;
+    }
+  }
+  @media (min-width: 90rem) {
+    :root {
+      --page-margin: calc((100vw - 90rem) / 2 + 3.5rem);
+    }
+  }
+  /* Landing roles that step down below 768 px (§3.2): lead 18/28 → 16/26, stat 32/36 → 24/28. */
+  @media (max-width: 47.999rem) {
+    :root {
+      --text-lead: 1rem;
+      --text-lead--line-height: 1.625rem;
+      --text-stat: 1.5rem;
+      --text-stat--line-height: 1.75rem;
+    }
+  }
+  /* anchors (#how-it-works) and focused elements are never hidden under the 56 px app bar (WCAG 2.4.11) */
+  html {
+    scroll-padding-top: 72px;
+  }
+}
+
+/* Section eyebrows (landing): the only source of capitals besides label-caps. */
+@utility eyebrow {
+  font-family: var(--font-sans);
+  font-size: var(--text-eyebrow);
+  line-height: var(--text-eyebrow--line-height);
+  letter-spacing: var(--text-eyebrow--letter-spacing);
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--color-text-mid);
+}
+/* Large button label (Button size lg, landing CTAs only): 15/20, 500, Inter tracking for 15 px (§5). */
+@utility type-button-lg {
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
+  letter-spacing: -0.009em;
+  font-weight: 500;
+}
+/* Panel section headers, HUD cell labels and table headers. */
+@utility label-caps {
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  letter-spacing: var(--text-label--letter-spacing);
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--color-text-dim);
+}
+
+:root {
+  color-scheme: dark;
+  background: var(--color-void);
+  color: var(--color-text-hi);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  background: var(--color-void);
+}
+
+/* Live numbers never shift width. Mono means data (§3.2 rule 1). */
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+
+/* Stage glass: only for chips floating over the WebGL canvas, at most two per stage (§3.1). */
+.glass {
+  background: var(--color-surface-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgb(140 180 255 / 0.14);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

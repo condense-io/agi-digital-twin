@@ -11,7 +11,6 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
     "test:watch": "vitest",
-    "bake:basemap": "node --experimental-strip-types scripts/bake-basemap.ts",
     "bake:landing": "vite build --config scripts/vite.bake.config.ts && node node_modules/.cache/bake-landing/bake-landing.mjs"
   },
   "dependencies": {

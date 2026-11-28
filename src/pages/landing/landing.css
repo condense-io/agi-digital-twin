@@ -1,0 +1,558 @@
+/*
+ * Landing-only styles (UI spec §4.4, §5). Colours are the global tokens from src/styles/index.css
+ * (`@theme static`, so every token exists); the metric-matched 'Inter Fallback' face lives there too.
+ */
+
+.landing {
+  font-family: var(--font-sans);
+}
+
+/* ---------- fixed stage: poster → canvas cross-fade ---------- */
+.l-stage {
+  position: fixed;
+  inset: 0 0 auto 0;
+  /* lvh: never resizes (and never re-allocates GPU buffers) when mobile URL bars collapse */
+  height: 100lvh;
+  z-index: var(--z-stage);
+  pointer-events: none;
+  contain: strict;
+}
+.l-stage[data-sleep='true'] {
+  visibility: hidden;
+}
+.l-stage canvas {
+  opacity: 0;
+  transition: opacity var(--dur-stage) var(--ease-standard);
+}
+.l-stage[data-ready='true'] canvas {
+  opacity: 1;
+}
+
+/* the poster mirrors the WebGL scene's atmosphere (art values), so the cross-fade never jumps */
+.l-poster {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 70% at 68% 64%, rgb(40 92 170 / 0.22) 0%, rgb(14 34 74 / 0.12) 38%, transparent 70%),
+    radial-gradient(90% 55% at 15% 10%, rgb(60 54 140 / 0.12) 0%, transparent 60%),
+    linear-gradient(180deg, var(--color-void) 0%, #050b18 48%, #08142a 63%, #040912 64%, var(--color-void) 100%);
+}
+.l-poster svg {
+  position: absolute;
+  inset: auto 0 0 0;
+  width: 100%;
+  height: 37%;
+}
+
+/* ---------- annotations: pins, callout, leader and car tags (positioned by the 3D director) ---------- */
+.l-labels {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: var(--z-annotation);
+}
+.l-pin,
+.l-callout,
+.l-leader,
+.l-tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  will-change: transform, opacity;
+  /* labels fade in once the camera settles and out quickly (§4.7 rule 9) */
+  transition: opacity var(--dur-fast) var(--ease-standard);
+}
+.l-pin {
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border-radius: 50%;
+  border: 1.5px solid var(--color-twin);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-twin) 12%, transparent);
+}
+.l-pin::after {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  background: var(--color-twin);
+}
+/* failure callouts carry the state colour (shape + word live in the chip and the card) */
+.l-pin[data-state='ALARM'] {
+  border-color: var(--color-state-alarm);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-state-alarm) 14%, transparent);
+}
+.l-pin[data-state='ALARM']::after {
+  background: var(--color-state-alarm);
+}
+.l-pin[data-state='STALE'] {
+  border-color: var(--color-state-stale);
+  border-style: dashed;
+  box-shadow: none;
+}
+.l-pin[data-state='STALE']::after {
+  background: transparent;
+}
+
+/*
+ * Annotation label (§5): 22–26 px high, 8 px radius, near-opaque navy with a faint blue border. Not glass:
+ * glass is reserved for at most two stage chips. Name in caption 600 / text-hi, value in caption text-mid
+ * (mono when it is data, e.g. a sample rate).
+ */
+.l-annot {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: var(--radius-surface);
+  border: 1px solid rgb(140 180 255 / 0.18);
+  background: rgb(5 11 24 / 0.86);
+  white-space: nowrap;
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  color: var(--color-text-mid);
+}
+.l-annot-k {
+  font-weight: 600;
+  color: var(--color-text-hi);
+}
+.l-annot-v[data-kind='data'] {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+/*
+ * The callout chip sits off the car (the director places its top-left corner, clear of the car and the other
+ * pins, inside the stage region); a 1 px leader runs from the pin's ring to the chip's nearest edge. The
+ * leader is a 100 px line, rotated and stretched by transform only, so it never touches layout.
+ */
+.l-callout {
+  display: block;
+}
+.l-callout-glyph {
+  display: none;
+  font-size: 10px;
+}
+.l-callout[data-state='ALARM'] .l-callout-glyph {
+  display: inline;
+  color: var(--color-state-alarm);
+}
+.l-callout[data-state='ALARM'] .l-callout-glyph::before {
+  content: '▲';
+}
+.l-callout[data-state='STALE'] .l-callout-glyph {
+  display: inline;
+  color: var(--color-state-stale);
+}
+.l-callout[data-state='STALE'] .l-callout-glyph::before {
+  content: '◌';
+}
+.l-callout[data-state='VIRTUAL'] .l-callout-glyph {
+  display: inline;
+  color: var(--color-twin);
+}
+.l-callout[data-state='VIRTUAL'] .l-callout-glyph::before {
+  content: '◆';
+}
+.l-leader {
+  width: 100px;
+  height: 1px;
+  margin-top: -0.5px;
+  transform-origin: 0 50%;
+  background: color-mix(in srgb, var(--color-twin) 70%, transparent);
+}
+.l-leader[data-state='ALARM'] {
+  background: color-mix(in srgb, var(--color-state-alarm) 70%, transparent);
+}
+.l-leader[data-state='STALE'] {
+  background: color-mix(in srgb, var(--color-state-stale) 70%, transparent);
+}
+/* car tags in the twin story: placed above their car by the director, inside the stage region */
+.l-tag::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-text-hi);
+}
+.l-tag[data-tone='model']::before {
+  background: transparent;
+  border: 1.5px dotted var(--color-model);
+}
+.l-tag[data-tone='twin'] {
+  border-color: color-mix(in srgb, var(--color-twin) 45%, transparent);
+}
+.l-tag[data-tone='twin']::before {
+  background: var(--color-twin);
+}
+.l-tag[data-tone='twin'] .l-annot-k {
+  color: var(--color-twin);
+}
+
+/* ================================================================================================
+ * Region grid (§4.4). Every staged section renders one .l-frame: CHROME row, a COPY area, a STAGE slot
+ * (`[data-region="stage"]`, empty, measured by the choreography: the car and its labels live only there)
+ * and an optional RAIL. Phones and tablets stack (stage band, copy, rail); from 1024 px it is 5 / 7.
+ * ================================================================================================ */
+.l-frame {
+  position: relative;
+  height: 100svh;
+  display: grid;
+  grid-template-columns: var(--page-margin) minmax(0, 1fr) var(--page-margin);
+  /* the copy row may scroll (an expanded card on a small phone) rather than ever being cut off */
+  grid-template-rows: var(--header-h) minmax(17.5rem, 42svh) var(--stage-gutter) minmax(0, 1fr) auto 1.5rem;
+  grid-template-areas: '. . .' '. stage .' '. . .' '. copy .' '. rail .' '. . .';
+}
+/* the hero is never shorter than its copy on short screens (it is not pinned, so it simply grows) */
+.l-frame-hero {
+  min-height: 38rem;
+}
+/* the hero on phones and tablets: copy first (the LCP <h1> stays at the top), the stage band last */
+.l-frame[data-order='copy-first'] {
+  grid-template-rows: var(--header-h) auto auto var(--stage-gutter) minmax(15rem, 1fr) 1rem;
+  grid-template-areas: '. . .' '. copy .' '. rail .' '. . .' '. stage .' '. . .';
+}
+@media (min-width: 48rem) {
+  .l-frame {
+    grid-template-rows: var(--header-h) minmax(20rem, 48svh) var(--stage-gutter) minmax(0, 1fr) auto 2rem;
+  }
+}
+@media (min-width: 64rem) {
+  .l-frame,
+  .l-frame[data-order='copy-first'] {
+    grid-template-columns: var(--page-margin) minmax(0, 5fr) var(--stage-gutter) minmax(0, 7fr) var(--page-margin);
+    grid-template-rows: var(--header-h) minmax(0, 1fr) auto 2.5rem;
+    grid-template-areas: '. . . . .' '. copy . stage .' '. rail rail rail .' '. . . . .';
+  }
+}
+/*
+ * 1024–1279 px, hero only: display-1 (58–66 px) needs about 405 px per line for the three-line <h1>; the 5 / 7
+ * split gives 380 px and breaks it into five ragged lines, so the hero takes 11 / 13 there.
+ */
+@media (min-width: 64rem) and (max-width: 79.999rem) {
+  .l-frame.l-frame-hero[data-order] {
+    grid-template-columns: var(--page-margin) minmax(0, 11fr) var(--stage-gutter) minmax(0, 13fr) var(--page-margin);
+  }
+}
+.l-copy {
+  grid-area: copy;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  /* room for focus rings inside the scroll box */
+  padding: 4px;
+  margin: -4px;
+}
+.l-frame[data-order='copy-first'] .l-copy {
+  align-self: start;
+  overflow: visible;
+  padding-top: calc(var(--stage-gutter) + 4px);
+}
+@media (min-width: 64rem) {
+  .l-copy,
+  .l-frame[data-order='copy-first'] .l-copy {
+    align-self: center;
+    max-width: calc(32.5rem + 8px);
+    overflow: visible;
+    padding-top: 4px;
+  }
+}
+.l-stage-slot {
+  grid-area: stage;
+  pointer-events: none;
+}
+.l-rail {
+  grid-area: rail;
+  position: relative;
+  min-width: 0;
+}
+
+/*
+ * Scrims belong to copy (§4.2): drawn only behind the copy side, feathered across the stage gutter, never
+ * across the stage region. The atmosphere (floor, sky) may pass behind copy; the subject never does.
+ */
+.l-scrim {
+  grid-row: 4 / -1;
+  grid-column: 1 / -1;
+  margin-top: calc(-1 * var(--stage-gutter));
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    transparent 0,
+    color-mix(in srgb, var(--color-void) 88%, transparent) var(--stage-gutter),
+    color-mix(in srgb, var(--color-void) 94%, transparent) 100%
+  );
+}
+.l-frame[data-order='copy-first'] .l-scrim {
+  grid-row: 1 / 4;
+  margin: 0 0 calc(-1 * var(--stage-gutter));
+  background: linear-gradient(
+    0deg,
+    transparent 0,
+    color-mix(in srgb, var(--color-void) 82%, transparent) var(--stage-gutter),
+    color-mix(in srgb, var(--color-void) 90%, transparent) 100%
+  );
+}
+@media (min-width: 64rem) {
+  .l-scrim,
+  .l-frame[data-order='copy-first'] .l-scrim {
+    grid-row: 1 / -1;
+    grid-column: 1 / 3;
+    margin: 0 calc(-1 * var(--stage-gutter)) 0 0;
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--color-void) 80%, transparent) 0,
+      color-mix(in srgb, var(--color-void) 58%, transparent) calc(100% - 2 * var(--stage-gutter)),
+      transparent 100%
+    );
+  }
+}
+
+/* sticky stages: the frame pins for the section's scroll length */
+.l-sticky {
+  position: sticky;
+  top: 0;
+  overflow: clip;
+}
+
+/* ---------- fault injection: cards in the copy column below 1280 px, a track in the rail from 1280 ---------- */
+.l-frame-fail {
+  grid-template-areas: '. . .' '. stage .' '. . .' '. copy .' '. cards .' '. . .';
+  grid-template-rows: var(--header-h) minmax(17.5rem, 42svh) var(--stage-gutter) auto minmax(0, 1fr) 1.5rem;
+}
+.l-frame-fail .l-copy {
+  overflow: visible;
+}
+.l-frame-fail .l-scrim {
+  grid-row: 4 / -1;
+}
+@media (min-width: 48rem) {
+  .l-frame-fail {
+    grid-template-rows: var(--header-h) minmax(20rem, 48svh) var(--stage-gutter) auto minmax(0, 1fr) 2rem;
+  }
+}
+@media (min-width: 64rem) {
+  .l-frame-fail {
+    /* the stacked card is the tallest copy on the page: spacers shrink to 16 / 8 px before anything is cut */
+    grid-template-rows: var(--header-h) minmax(1rem, 1fr) auto auto minmax(0.5rem, 1fr) 1.5rem;
+    grid-template-areas: '. . . . .' '. . . stage .' '. copy . stage .' '. cards . stage .' '. . . stage .' '. . . . .';
+  }
+  .l-frame-fail .l-copy {
+    align-self: end;
+  }
+  .l-frame-fail .l-scrim {
+    grid-row: 1 / -1;
+  }
+}
+.l-cards {
+  grid-area: cards;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  /* 4 px of room for focus rings inside the scroll box; 20 px (24 from 1024) below the heading */
+  padding: 4px;
+  margin: calc(1.25rem - 4px) -4px -4px;
+}
+@media (min-width: 64rem) {
+  .l-cards {
+    margin-top: calc(1.25rem - 4px);
+  }
+}
+/* below the track breakpoint the five cards share one cell: the tallest reserves the space */
+.l-track {
+  display: grid;
+}
+.l-track > * {
+  grid-area: 1 / 1;
+}
+@media (min-width: 80rem) and (min-height: 50rem) {
+  .l-frame-fail {
+    grid-template-rows: var(--header-h) minmax(0, 1fr) auto 2.5rem;
+    grid-template-areas: '. . . . .' '. copy . stage .' '. cards cards cards .' '. . . . .';
+  }
+  .l-frame-fail .l-copy {
+    align-self: center;
+  }
+  .l-cards {
+    overflow: visible;
+    padding: 0;
+    margin: 0;
+    /* at most one partial card on the right, under a fade */
+    mask-image: linear-gradient(90deg, #000 calc(100% - 6rem), transparent);
+  }
+  .l-track {
+    display: flex;
+    width: max-content;
+    gap: 1rem;
+    will-change: transform;
+  }
+  .l-track > * {
+    grid-area: auto;
+    width: 25rem;
+  }
+}
+
+/*
+ * Beats. Before the choreography chunk attaches, every beat is plainly readable; once it does
+ * (data-story="on" on the root), inactive beats recede. Opacity only, never layout.
+ */
+.l-beat-copy,
+.l-card {
+  transition:
+    opacity var(--dur-slow) var(--ease-standard),
+    border-color var(--dur-slow) var(--ease-standard),
+    background-color var(--dur-slow) var(--ease-standard);
+}
+/* overlapping copy blocks share one grid cell, so the tallest one reserves the space */
+.l-stack {
+  display: grid;
+}
+.l-stack > * {
+  grid-area: 1 / 1;
+}
+/* inactive copies are only visually hidden: screen readers still get every beat, sensor and card */
+.l-stack > :not([data-active='true']),
+.l-track > :not([data-active='true']) {
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+}
+/* …but nothing invisible ever takes keyboard focus */
+.l-stack > :not([data-active='true']) :is(a, button, [tabindex]),
+.l-track > :not([data-active='true']) :is(a, button, [tabindex]) {
+  visibility: hidden;
+}
+@media (min-width: 80rem) and (min-height: 50rem) {
+  /* the track: the next cards stay readable at half strength; played cards fade out */
+  .l-track > :not([data-active='true']) {
+    opacity: 0.5;
+    pointer-events: auto;
+    user-select: auto;
+  }
+  .l-track > :not([data-active='true']) :is(a, button, [tabindex]) {
+    visibility: visible;
+  }
+  [data-story='on'] .l-track > [data-past='true'] {
+    opacity: 0;
+  }
+}
+.l-card[data-active='true'] {
+  border-color: var(--color-accent-line);
+  background-color: var(--color-surface-2);
+}
+
+/* index lists beside the copy: the active entry lights up, with a tick in the accent colour */
+.l-index > li {
+  transition: color var(--dur-base) var(--ease-standard);
+}
+.l-index > li[data-active='true'] {
+  color: var(--color-text-hi);
+}
+.l-index > li[data-active='true'] .l-index-tick {
+  background: var(--color-accent);
+  width: 20px;
+}
+.l-index-tick {
+  transition:
+    width var(--dur-base) var(--ease-standard),
+    background-color var(--dur-base) var(--ease-standard);
+}
+/* the 17-entry sensor index only where there is height for it */
+.l-sensor-index {
+  display: none;
+}
+@media (min-width: 64rem) and (min-height: 50rem) {
+  .l-sensor-index {
+    display: grid;
+  }
+}
+
+/*
+ * Expandable card facts (phones): the fault card's <dl> folds behind "Show fault details" so the card never
+ * runs off a 390 px screen (the stage callout already shows the time to detect). From 768 px it is always
+ * open and the toggle is gone. Opened on a small phone, the card area scrolls instead of being cut off.
+ */
+.l-more:not([data-open='true']) {
+  display: none;
+}
+@media (min-width: 48rem) {
+  .l-more:not([data-open='true']) {
+    display: grid;
+  }
+  .l-more-toggle {
+    display: none;
+  }
+}
+
+/* ---------- below the fold: skip rendering work until near the viewport ---------- */
+.l-cv {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1200px;
+}
+.l-cv-footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
+}
+
+/* ---------- architecture: data packets ---------- */
+.l-wire {
+  position: relative;
+  overflow: hidden;
+}
+.l-wire::before {
+  content: '';
+  position: absolute;
+  inset: 50% 0 auto 0;
+  height: 1px;
+  background: var(--color-line-strong);
+}
+.l-packet {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 18px;
+  height: 3px;
+  margin-top: -1px;
+  border-radius: 2px;
+  background: var(--color-accent);
+  /* the section is content-visibility: auto, so nothing paints while it is off-screen */
+  animation: l-packet 2.4s linear infinite;
+}
+.l-wire-v::before {
+  inset: 0 auto 0 50%;
+  width: 1px;
+  height: auto;
+}
+.l-wire-v .l-packet {
+  top: 0;
+  left: 50%;
+  width: 3px;
+  height: 18px;
+  margin: 0 0 0 -1px;
+  animation-name: l-packet-v;
+}
+@keyframes l-packet {
+  from {
+    transform: translateX(-20px);
+  }
+  to {
+    transform: translateX(var(--wire-len, 200px));
+  }
+}
+@keyframes l-packet-v {
+  from {
+    transform: translateY(-20px);
+  }
+  to {
+    transform: translateY(var(--wire-len, 80px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* beats already switch as cuts: the global reduced-motion rule zeroes every transition */
+  .l-packet {
+    display: none;
+  }
+}

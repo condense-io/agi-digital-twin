@@ -1,0 +1,532 @@
+{
+  "id": "carconcept",
+  "title": "Car Concept (Khronos glTF Sample Asset) - de-badged, rig-ready web copy",
+  "file": "/models/carconcept.glb",
+  "sourceUrl": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept",
+  "downloadUrl": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/CarConcept/glTF-Binary/CarConcept.glb",
+  "upstreamSource": "https://sketchfab.com/3d-models/free-concept-car-004-public-domain-cc0-4cba124633eb494eadc3bb0c4660ad7e (Unity Fan, released as CC0)",
+  "author": "Eric Chadwick (model and textures), (c) 2024 Darmstadt Graphics Group GmbH; based on \"FREE Concept Car 004\" by Unity Fan (CC0)",
+  "license": "CC-BY-4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/legalcode",
+  "attribution": "\"Car Concept\" by Eric Chadwick, (c) 2024 Darmstadt Graphics Group GmbH, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), from the Khronos glTF-Sample-Assets repository; based on \"FREE Concept Car 004\" (CC0) by Unity Fan. Modified by QUANTARA: logos removed, licence plate replaced, wheels and steering wheel set straight, hierarchy restructured, lamps split left/right, compressed.",
+  "trademarkNote": "The upstream file carries Khronos and 3D Commerce logos, which the licence excludes. They were removed here: plate texture replaced, logo emissive overlays stripped from 6 materials, tyre-sidewall logos painted out. No manufacturer badges exist.",
+  "triangles": 213347,
+  "vertices": 162759,
+  "drawCalls": 112,
+  "bytes": 2764860,
+  "sourceBytes": 11778688,
+  "hasInterior": true,
+  "hasSeparateWheels": true,
+  "hasBrakeDiscsAndCalipers": true,
+  "hasLamps": true,
+  "hasDoors": true,
+  "hasSuspension": false,
+  "hasSensors": false,
+  "badges": "none",
+  "units": "metres",
+  "axes": {
+    "up": "+Y",
+    "forward": "+Z",
+    "left": "+X (suffix L = car-left = +X, R = -X)"
+  },
+  "dimensions": {
+    "length": 4.357,
+    "widthInclMirrors": 2.338,
+    "height": 1.149,
+    "wheelbase": 2.8,
+    "trackFront": 1.952,
+    "trackRear": 1.964,
+    "wheelRadius": 0.384,
+    "tyreWidth": 0.28,
+    "groundY": 0
+  },
+  "shape": "Low 2+2 sports-coupe concept (not SUV/hatch), 2 doors, centre-mounted steering wheel and pedals.",
+  "requiredExtensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp",
+    "KHR_mesh_quantization"
+  ],
+  "loaderNotes": "three.js GLTFLoader needs setMeshoptDecoder(MeshoptDecoder); drei useGLTF sets it by default. Groups that carry pivots (doors, hood, rear clamshell, BodyUnderside, InteriorSteeringCylinder) hold their own mesh in a child named <group>Mesh, a side effect of quantization.",
+  "materialVariants": [
+    "Carmine Candy",
+    "Pearly Swirly",
+    "Torched Graphite"
+  ],
+  "rig": {
+    "hierarchy": "Car > BodyPivot (sprung: pitch/roll) > BodyUnderside (Z-up source frame) > all body, interior, lamp, door nodes; Car > Chassis (unsprung) > Wheel*Hub (steer, suspension travel) > Wheel* (spin: rim, disc, tyre) + Wheel*BrakePad (caliper, does not spin)",
+    "bodyPivot": {
+      "node": "BodyPivot",
+      "position": [
+        0,
+        0.4,
+        0.086
+      ],
+      "pitch": "rotation.x (+ve = nose down)",
+      "roll": "rotation.z (+ve = left/+X side up)"
+    },
+    "wheels": {
+      "FL": {
+        "spinNode": "WheelFrontL",
+        "hubNode": "WheelFrontLHub",
+        "disc": "WheelFrontLBrakeDisc",
+        "caliper": "WheelFrontLBrakePad",
+        "tire": "WheelFrontLTire",
+        "rim": "WheelFrontLRim",
+        "hubPosition": [
+          0.9755,
+          0.3838,
+          1.4857
+        ],
+        "spinAxis": "spinNode local +X (axle; +X points to car-left). Forward roll = rotation.x += (speed_mps / 0.384) * dt",
+        "steerAxis": "hubNode local +Y; hub.rotation.y = steer (rad, +ve = left turn)",
+        "calipersSpin": false
+      },
+      "FR": {
+        "spinNode": "WheelFrontR",
+        "hubNode": "WheelFrontRHub",
+        "disc": "WheelFrontRBrakeDisc",
+        "caliper": "WheelFrontRBrakePad",
+        "tire": "WheelFrontRTire",
+        "rim": "WheelFrontRRim",
+        "hubPosition": [
+          -0.9767,
+          0.3838,
+          1.484
+        ],
+        "spinAxis": "spinNode local +X (axle; +X points to car-left). Forward roll = rotation.x += (speed_mps / 0.384) * dt",
+        "steerAxis": "hubNode local +Y; hub.rotation.y = steer (rad, +ve = left turn)",
+        "calipersSpin": false
+      },
+      "RL": {
+        "spinNode": "WheelRearL",
+        "hubNode": "WheelRearLHub",
+        "disc": "WheelRearLBrakeDisc",
+        "caliper": "WheelRearLBrakePad",
+        "tire": "WheelRearLTire",
+        "rim": "WheelRearLRim",
+        "hubPosition": [
+          0.9825,
+          0.3838,
+          -1.3141
+        ],
+        "spinAxis": "spinNode local +X (axle; +X points to car-left). Forward roll = rotation.x += (speed_mps / 0.384) * dt",
+        "steerAxis": "none (rear)",
+        "calipersSpin": false
+      },
+      "RR": {
+        "spinNode": "WheelRearR",
+        "hubNode": "WheelRearRHub",
+        "disc": "WheelRearRBrakeDisc",
+        "caliper": "WheelRearRBrakePad",
+        "tire": "WheelRearRTire",
+        "rim": "WheelRearRRim",
+        "hubPosition": [
+          -0.9817,
+          0.3838,
+          -1.3141
+        ],
+        "spinAxis": "spinNode local +X (axle; +X points to car-left). Forward roll = rotation.x += (speed_mps / 0.384) * dt",
+        "steerAxis": "none (rear)",
+        "calipersSpin": false
+      }
+    },
+    "suspensionTravel": "Move Wheel*Hub position.y (rest 0.3838).",
+    "steeringWheel": {
+      "node": "InteriorSteeringCylinder",
+      "axis": "local +Y (column). Keep base rotation.x = 0.3784 rad (21.7 deg column tilt), set rotation.y = angle (+ve = anticlockwise from the driver = left)"
+    },
+    "doors": {
+      "BodyDoorLColor1": "hinge at node origin (front edge); rotation.z < 0 opens",
+      "BodyDoorRColor1": "hinge at node origin; rotation.z > 0 opens"
+    },
+    "hood": "BodyHood: pivot at node origin (nose, low); rotate about local X, +ve should lift the rear edge (sign worked out from geometry, not checked visually)",
+    "rearClamshell": "BodyRearPanelsColor1: pivot at node origin (tail, low); rotate about local X, -ve should lift the front edge (sign worked out from geometry, not checked visually)",
+    "neutralPose": "Source show-pose had front wheels steered -30 deg and steering wheel turned -15 deg; both reset to straight."
+  },
+  "nodeMap": {
+    "car_root": "Car",
+    "body": "BodyPivot",
+    "body_root_zup": "BodyUnderside",
+    "chassis_unsprung": "Chassis",
+    "body_paint_primary": [
+      "BodyPillars",
+      "BodyHoodMesh",
+      "BodyRearPanelsColor1Mesh",
+      "BodyDoorLColor1Mesh",
+      "BodyDoorRColor1Mesh",
+      "BodyDoorLMirrorColor1",
+      "BodyDoorRMirrorColor1"
+    ],
+    "body_paint_secondary": [
+      "BodyPanelsColor2",
+      "BodyRoofPanel",
+      "BodyHoodTopgrill",
+      "BodyDoorLColor2",
+      "BodyDoorRColor2",
+      "BodyDoorLMirrorColor2",
+      "BodyDoorRMirrorColor2",
+      "BodyDoorLHandle02",
+      "BodyDoorRHandle02"
+    ],
+    "underbody": "BodyUndersideMesh",
+    "glass_windshield": "BodyWindshield",
+    "glass_rear": "BodyRearwindow",
+    "glass_side_L": "BodyDoorLWindow",
+    "glass_side_R": "BodyDoorRWindow",
+    "glass_rear_sides": "BodyWindowsRearSides",
+    "wipers": "BodyWindshieldWipers",
+    "wheel_FL": "WheelFrontL",
+    "wheel_FR": "WheelFrontR",
+    "wheel_RL": "WheelRearL",
+    "wheel_RR": "WheelRearR",
+    "hub_FL": "WheelFrontLHub",
+    "hub_FR": "WheelFrontRHub",
+    "hub_RL": "WheelRearLHub",
+    "hub_RR": "WheelRearRHub",
+    "tire_FL": "WheelFrontLTire",
+    "tire_FR": "WheelFrontRTire",
+    "tire_RL": "WheelRearLTire",
+    "tire_RR": "WheelRearRTire",
+    "rim_FL": "WheelFrontLRim",
+    "rim_FR": "WheelFrontRRim",
+    "rim_RL": "WheelRearLRim",
+    "rim_RR": "WheelRearRRim",
+    "disc_FL": "WheelFrontLBrakeDisc",
+    "disc_FR": "WheelFrontRBrakeDisc",
+    "disc_RL": "WheelRearLBrakeDisc",
+    "disc_RR": "WheelRearRBrakeDisc",
+    "caliper_FL": "WheelFrontLBrakePad",
+    "caliper_FR": "WheelFrontRBrakePad",
+    "caliper_RL": "WheelRearLBrakePad",
+    "caliper_RR": "WheelRearRBrakePad",
+    "axles": "Axles",
+    "engine": "Engine",
+    "steering_wheel": "InteriorSteeringCylinder",
+    "steering_wheel_rim": [
+      "InteriorSteeringWheel01",
+      "InteriorSteeringWheel02",
+      "InteriorSteeringWheel03",
+      "InteriorSteeringWheel04"
+    ],
+    "steering_column": "InteriorSteeringDashColumn",
+    "paddles": [
+      "InteriorSteeringHandleL",
+      "InteriorSteeringHandleR"
+    ],
+    "pedal_accel": "InteriorPedalAccel",
+    "pedal_brake": "InteriorPedalBrake",
+    "dashboard": "InteriorDashMid",
+    "dashboard_sides": "InteriorDashSides",
+    "instrument_cluster": "InteriorSteeringDash",
+    "seats_mesh": [
+      "InteriorSeatsColor1",
+      "InteriorSeatsColor2",
+      "InteriorSeatsFrame1",
+      "InteriorSeatsFrame2"
+    ],
+    "seat_FL": "anchor_seat_FL",
+    "seat_FR": "anchor_seat_FR",
+    "seat_RL": "anchor_seat_RL",
+    "seat_RR": "anchor_seat_RR",
+    "lamp_low_L": "BodyHeadlightL",
+    "lamp_low_R": "BodyHeadlightR",
+    "lamp_brake_L": "BodyTaillightL",
+    "lamp_brake_R": "BodyTaillightR",
+    "lamp_reverse_L": null,
+    "lamp_reverse_R": null,
+    "lamp_ind_FL": null,
+    "lamp_ind_FR": null,
+    "lamp_ind_RL": "BodyTurnsignalRearL",
+    "lamp_ind_RR": "BodyTurnsignalRearR",
+    "door_FL": "BodyDoorLColor1",
+    "door_FR": "BodyDoorRColor1",
+    "door_RL": null,
+    "door_RR": null,
+    "hood": "BodyHood",
+    "rear_clamshell": "BodyRearPanelsColor1",
+    "mirror_L": "BodyDoorLMirror",
+    "mirror_R": "BodyDoorRMirror",
+    "license_plate": "LicensePlate",
+    "badge_steering_emblem": "InteriorSteeringEmblem"
+  },
+  "lampMaterials": {
+    "lamp_low_L": "Headlight L",
+    "lamp_low_R": "Headlight R",
+    "lamp_brake_L": "Brakelight L",
+    "lamp_brake_R": "Brakelight R",
+    "lamp_ind_RL": "Signallight RL",
+    "lamp_ind_RR": "Signallight RR"
+  },
+  "missingLampFallbackAnchors": {
+    "lamp_reverse_L": "anchor_lamp_reverse_L",
+    "lamp_reverse_R": "anchor_lamp_reverse_R",
+    "lamp_ind_FL": "anchor_lamp_ind_FL",
+    "lamp_ind_FR": "anchor_lamp_ind_FR"
+  },
+  "anchors": {
+    "anchor_lidar_roof": {
+      "parent": "BodyPivot",
+      "worldAtRest": [
+        0,
+        1.1486,
+        -0.0816
+      ]
+    },
+    "anchor_gnss_roof": {
+      "parent": "BodyPivot",
+      "worldAtRest": [
+        0,
+        1.1486,
+        -0.3737
+      ]
+    },
+    "anchor_cam_front": {
+      "parent": "BodyPivot",
+      "worldAtRest": [
+        0,
+        1.0911,
+        0.199
+      ]
+    },
+    "anchor_radar_front": {
+      "parent": "BodyPivot",
+      "worldAtRest": [
+        0,
+        0.4,
+        2.3872
+      ]
+    },
+    "anchor_cam_rear": {
+      "parent": "BodyPivot",
+      "worldAtRest": [
+        0,
+        0.4163,
+        -1.9054
+      ]
+    },
+    "anchor_radar_rear": {
+      "parent": "BodyPivot",
+      "worldAtRest": [
+        0,
+        0.22,
+        -1.9003
+      ]
+    },
+    "anchor_imu": {
+      "parent": "BodyPivot",
+      "worldAtRest": [
+        0,
+        0.4,
+        0.086
+      ]
+    },
+    "anchor_cam_mirror_L": {
+      "parent": "BodyDoorLColor1",
+      "worldAtRest": [
+        1.0449,
+        0.961,
+        0.3844
+      ]
+    },
+    "anchor_cam_mirror_R": {
+      "parent": "BodyDoorRColor1",
+      "worldAtRest": [
+        -1.0449,
+        0.9611,
+        0.3843
+      ]
+    },
+    "anchor_seat_FL": {
+      "parent": "BodyPivot",
+      "worldAtRest": [
+        0.412,
+        0.468,
+        0.031
+      ]
+    },
+    "anchor_seat_FR": {
+      "parent": "BodyPivot",
+      "worldAtRest": [
+        -0.412,
+        0.468,
+        0.031
+      ]
+    },
+    "anchor_seat_RL": {
+      "parent": "BodyPivot",
+      "worldAtRest": [
+        0.204,
+        0.582,
+        -1.117
+      ]
+    },
+    "anchor_seat_RR": {
+      "parent": "BodyPivot",
+      "worldAtRest": [
+        -0.204,
+        0.582,
+        -1.117
+      ]
+    },
+    "anchor_lamp_ind_FL": {
+      "parent": "BodyHood",
+      "worldAtRest": [
+        0.8049,
+        0.6904,
+        2.0957
+      ]
+    },
+    "anchor_lamp_ind_FR": {
+      "parent": "BodyHood",
+      "worldAtRest": [
+        -0.8049,
+        0.6904,
+        2.0957
+      ]
+    },
+    "anchor_lamp_reverse_L": {
+      "parent": "BodyRearPanelsColor1",
+      "worldAtRest": [
+        0.3065,
+        0.9623,
+        -1.6077
+      ]
+    },
+    "anchor_lamp_reverse_R": {
+      "parent": "BodyRearPanelsColor1",
+      "worldAtRest": [
+        -0.3065,
+        0.9623,
+        -1.6077
+      ]
+    }
+  },
+  "suspensionHints": {
+    "note": "No suspension geometry in the model. Suggested endpoints (world, at rest) for procedural coil-over + lower arm; spring/arm mounts on BodyPivot side should follow body pitch/roll.",
+    "FL": {
+      "hub": [
+        0.9755,
+        0.3838,
+        1.4857
+      ],
+      "springBottom": [
+        0.7755,
+        0.4038,
+        1.4857
+      ],
+      "springTop": [
+        0.7055,
+        0.7238,
+        1.4857
+      ],
+      "lowerArmInnerFront": [
+        0.4255,
+        0.2838,
+        1.6657
+      ],
+      "lowerArmInnerRear": [
+        0.4255,
+        0.2838,
+        1.3057
+      ]
+    },
+    "FR": {
+      "hub": [
+        -0.9767,
+        0.3838,
+        1.484
+      ],
+      "springBottom": [
+        -0.7767,
+        0.4038,
+        1.484
+      ],
+      "springTop": [
+        -0.7067,
+        0.7238,
+        1.484
+      ],
+      "lowerArmInnerFront": [
+        -0.4267,
+        0.2838,
+        1.664
+      ],
+      "lowerArmInnerRear": [
+        -0.4267,
+        0.2838,
+        1.304
+      ]
+    },
+    "RL": {
+      "hub": [
+        0.9825,
+        0.3838,
+        -1.3141
+      ],
+      "springBottom": [
+        0.7825,
+        0.4038,
+        -1.3141
+      ],
+      "springTop": [
+        0.7125,
+        0.7238,
+        -1.3141
+      ],
+      "lowerArmInnerFront": [
+        0.4325,
+        0.2838,
+        -1.1341
+      ],
+      "lowerArmInnerRear": [
+        0.4325,
+        0.2838,
+        -1.4941
+      ]
+    },
+    "RR": {
+      "hub": [
+        -0.9817,
+        0.3838,
+        -1.3141
+      ],
+      "springBottom": [
+        -0.7817,
+        0.4038,
+        -1.3141
+      ],
+      "springTop": [
+        -0.7117,
+        0.7238,
+        -1.3141
+      ],
+      "lowerArmInnerFront": [
+        -0.4317,
+        0.2838,
+        -1.1341
+      ],
+      "lowerArmInnerRear": [
+        -0.4317,
+        0.2838,
+        -1.4941
+      ]
+    }
+  },
+  "gaps": [
+    "No suspension parts (only a 180-triangle axle bar).",
+    "No reverse lamps or front indicators (anchors provided). One headlight strip per side, so no separate low/high beam.",
+    "Seats are merged meshes; seat_* map to anchor empties at the approximate seat centres.",
+    "Only 2 doors; door_RL/RR are null.",
+    "Engine is a 60-triangle placeholder.",
+    "No sensor hardware; use anchor_* empties for procedural LiDAR, radar and camera pods."
+  ],
+  "modifications": [
+    "Licence-plate texture (Khronos logo) replaced with a neutral QUANTARA plate.",
+    "Logo emissive overlay removed from materials: Trim Dark (was unnamed), Hardware, Mirror, Brake, Rim2, Rim1.",
+    "Tyre sidewall base texture dropped (flat colour) and Khronos/3D Commerce logos flattened out of its normal map.",
+    "Front wheels un-steered, steering wheel centred.",
+    "New nodes: Car, BodyPivot, Chassis, Wheel*Hub. Calipers moved to hubs and Axles to Chassis.",
+    "Lamps split L/R (Headlight, Brakelight, Signallight) with per-side materials; anchors added.",
+    "gltf-transform optimize: meshopt + WebP, 2048 max (flatten/join/instance/palette/simplify disabled to keep the hierarchy)."
+  ]
+}

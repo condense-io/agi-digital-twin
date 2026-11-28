@@ -65,3 +65,12 @@ yarn-error.log*
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# ─── Office documents & reference material (never commit) ───────
+*.pdf
+*.doc
+*.docx
+*.xls
+*.xlsx
+*.ppt
+*.pptx

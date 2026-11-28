@@ -1,0 +1,137 @@
+{
+ "version": 1,
+ "hz": 30,
+ "seed": 1,
+ "fields": [
+  "s",
+  "p.heave",
+  "p.pitch",
+  "p.roll",
+  "p.lift0",
+  "p.lift1",
+  "p.lift2",
+  "p.lift3",
+  "p.spin0",
+  "p.spin1",
+  "p.spin2",
+  "p.spin3",
+  "p.steer",
+  "p.sw",
+  "t.heave",
+  "t.pitch",
+  "t.roll",
+  "t.lift0",
+  "t.lift1",
+  "t.lift2",
+  "t.lift3",
+  "t.spin0",
+  "t.spin1",
+  "t.spin2",
+  "t.spin3",
+  "t.steer",
+  "t.sw",
+  "p.lamps",
+  "t.lamps"
+ ],
+ "note": "Baked by scripts/bake-landing.ts from src/core (runScenario + frameAt; the motion clip's firm stop: the src/core ride model via scripts/firmStop.ts). Distance and wheel spin are clip-relative.",
+ "clips": {
+  "cruise": {
+   "file": "cruise.bin",
+   "rows": 242,
+   "duration": 8.033,
+   "loop": true,
+   "features": [],
+   "sources": [
+    {
+     "scenario": "city-breakers",
+     "t0": 26,
+     "t1": 34,
+     "note": "steady 15 km/h on the first straight"
+    }
+   ]
+  },
+  "dropout": {
+   "file": "dropout.bin",
+   "rows": 212,
+   "duration": 7.033,
+   "loop": true,
+   "features": [
+    {
+     "s": 11.288,
+     "t0": 0,
+     "t1": 7.033,
+     "length": 1.49,
+     "height": 0.17,
+     "kind": "breaker",
+     "label": "Speed breaker #2 · 17 cm"
+    }
+   ],
+   "sources": [
+    {
+     "scenario": "ws-fl-dropout",
+     "t0": 82.6,
+     "t1": 89.6,
+     "note": "speed breaker #2; ws.fl → 0 at the breaker"
+    }
+   ]
+  },
+  "motion": {
+   "file": "motion.bin",
+   "rows": 515,
+   "duration": 17.133,
+   "loop": true,
+   "features": [
+    {
+     "s": 29.871,
+     "t0": 12.067,
+     "t1": 17.133,
+     "length": 1.49,
+     "height": 0.17,
+     "kind": "breaker",
+     "label": "Speed breaker #2 · 17 cm"
+    }
+   ],
+   "phases": [
+    0,
+    6.1,
+    12.067
+   ],
+   "marks": {
+    "brakeOn": 2.933,
+    "stop": 4.567
+   },
+   "sources": [
+    {
+     "scenario": "firm-stop (src/core/ride.ts ride model, scripts/firmStop.ts)",
+     "t0": 0,
+     "t1": 5.867,
+     "note": "pull away to 30 km/h, firm stop at 6 m/s², hold (the sim's driver only plans comfort stops)"
+    },
+    {
+     "scenario": "park-reverse",
+     "t0": 31.2,
+     "t1": 33.9,
+     "note": "select R, reverse"
+    },
+    {
+     "scenario": "park-reverse",
+     "t0": 68.6,
+     "t1": 71.8,
+     "note": "reverse into bay P7, stop"
+    },
+    {
+     "scenario": "park-reverse",
+     "t0": 11.2,
+     "t1": 13,
+     "note": "pull away in D"
+    },
+    {
+     "scenario": "city-breakers",
+     "t0": 84.1,
+     "t1": 87.5,
+     "note": "speed breaker #2, front then rear axle"
+    }
+   ]
+  }
+ }
+}
