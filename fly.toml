@@ -6,6 +6,7 @@ primary_region = "sin"
 
 [env]
   PORT = "8080"
+  OPS_URL = "https://app.condense.io/394a9fbf-f947-4dd7-8a58-e427804ebaaa"
 
 [http_service]
   internal_port = 8080

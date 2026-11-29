@@ -55,7 +55,10 @@ export function liveApiPlugin(): Plugin {
     }
     const query = Object.create(null) as Record<string, string>;
     for (const [k, v] of url.searchParams) if (!Object.hasOwn(query, k)) query[k] = v;
-    const apiReq: ApiRequest = { method: req.method ?? 'GET', path: url.pathname, query, ip: req.socket.remoteAddress ?? 'unknown' };
+    // Behind fly.io every request arrives from the proxy, so rate-limit on the client address its edge sets (only trusted when running on fly).
+    const flyIp = process.env.FLY_APP_NAME ? req.headers['fly-client-ip'] : undefined;
+    const ip = (typeof flyIp === 'string' && flyIp) || req.socket.remoteAddress || 'unknown';
+    const apiReq: ApiRequest = { method: req.method ?? 'GET', path: url.pathname, query, ip };
     getHandler()
       .then((h) => h(apiReq))
       .then(send)
