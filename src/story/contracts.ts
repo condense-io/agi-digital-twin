@@ -387,6 +387,8 @@ export interface FleetMap {
   roads: readonly { id: string; label: string; kind: 'highway' | 'mountain' | 'urban'; points: readonly (readonly [number, number])[] }[];
   sites: readonly { id: string; kind: 'charger' | 'service-centre' | 'factory' | 'depot' | 'incident'; label: string; x: number; y: number; capacity?: number }[];
   regions?: readonly { id: string; label: string; climate?: string; x: number; y: number; w: number; h: number }[];
+  /** 'streets': the geometry is real (Bengaluru-anchored), so draw OpenStreetMap under it; default satellite */
+  basemap?: 'streets';
 }
 export type FleetStatus =
   | 'ok'

@@ -1,7 +1,7 @@
 /**
- * ecosystem.highway-detour: a crash closes the A2 between two junctions; traffic diverts over the pass road
+ * ecosystem.highway-detour: a crash closes the NH75 between two junctions; traffic diverts over the pass road
  * (+60 km, +800 m climb). The cloud re-checks every diverted vehicle's energy to its planned charging site and
- * re-plans: keep the plan, eco advice, a top-up before the pass, or a charge at the Summit station.
+ * re-plans: keep the plan, eco advice, a top-up before the pass, or a charge at the Nandi Hills station.
  * Pure functions of (RngSource, seed).
  */
 import type { FleetFrame, FleetMap, FleetStatus, FleetTrack, FleetVehicle, FleetVehicleState } from '@/story/contracts';
@@ -20,7 +20,7 @@ export const DETOUR_T = { crash: 12, assess: 24, plan: 36 } as const;
 /** Detour geometry and energy (synthetic). */
 export const PASS_KM = 100;
 export const PASS_CLIMB_M = 800;
-/** the A2 section the pass replaces, km */
+/** the NH75 section the pass replaces, km */
 export const CLOSED_KM = 40;
 export const PASS_KMH = 60;
 export const HIGHWAY_KMH = 110;
@@ -35,27 +35,185 @@ export const TOP_UP_MARGIN = 0.15;
 export const PASS_ENERGY_KWH = PASS_KM * KWH_PER_KM.mountain + PASS_CLIMB_M * KWH_PER_M_CLIMB; // 19.76
 export const EXTRA_KWH = PASS_ENERGY_KWH - CLOSED_KM * KWH_PER_KM.highway; // 12.96
 
+/** Real roads, from OpenStreetMap (OSRM route), projected on the km plane centred on Bengaluru: NH75 Bellur Cross →
+ *  Nelamangala → Bengaluru → Hoskote → Kolar → Mulbagal, and the detour north over Doddaballapur → Nandi Hills → Devanahalli. */
 export const DETOUR_HIGHWAY: readonly Pt[] = [
-  [0, 66],
-  [40, 63],
-  [84, 65],
-  [104, 64],
-  [124, 65],
-  [160, 62],
-  [200, 64],
+  [0, 50.8],
+  [2, 50.17],
+  [4, 50.25],
+  [6, 50.92],
+  [8, 51.0],
+  [10, 50.95],
+  [12, 50.75],
+  [14, 50.12],
+  [16, 49.86],
+  [18, 49.08],
+  [20, 49.09],
+  [22, 48.2],
+  [24, 47.62],
+  [26, 47.17],
+  [28, 47.27],
+  [30, 46.61],
+  [32, 46.61],
+  [34, 46.27],
+  [36, 46.29],
+  [38, 45.82],
+  [40, 43.9],
+  [42, 43.87],
+  [44, 43.52],
+  [46, 42.8],
+  [48, 42.19],
+  [50, 42.03],
+  [52, 41.01],
+  [54, 39.79],
+  [56, 38.88],
+  [58, 38.43],
+  [60, 38.76],
+  [62, 39.34],
+  [64, 39.78],
+  [66, 39.75],
+  [68, 39.99],
+  [70, 39.51],
+  [72, 40.14],
+  [74, 39.59],
+  [76, 37.57],
+  [78, 35.89],
+  [80, 37.31],
+  [82, 38.18],
+  [84, 39.2],
+  [86, 40.32],
+  [88, 40.93],
+  [90, 41.67],
+  [92, 42.59],
+  [94, 43.6],
+  [96, 42.02],
+  [98, 41.61],
+  [100, 42.21],
+  [102, 42.18],
+  [104, 43.58],
+  [106, 44.48],
+  [108, 45.53],
+  [110, 45.79],
+  [112, 44.91],
+  [114, 43.76],
+  [116, 42.4],
+  [118, 41.01],
+  [120, 39.42],
+  [122, 39.21],
+  [124, 37.84],
+  [126, 36.98],
+  [128, 36.16],
+  [130, 35.14],
+  [132, 33.58],
+  [134, 32.86],
+  [136, 32.29],
+  [138, 32.06],
+  [140, 32.4],
+  [142, 32.23],
+  [144, 32.69],
+  [146, 31.97],
+  [148, 32.55],
+  [150, 33.09],
+  [152, 33.43],
+  [154, 33.58],
+  [156, 33.07],
+  [158, 32.23],
+  [160, 33.61],
+  [162, 32.22],
+  [164, 31.93],
+  [166, 31.64],
+  [168, 31.36],
+  [170, 30.88],
+  [172, 30.6],
+  [174, 30.66],
+  [176, 30.34],
+  [178, 29.98],
+  [180, 29.8],
+  [182, 29.55],
+  [184, 29.34],
+  [186, 29.05],
+  [188, 27.93],
+  [190, 26.31],
+  [192, 25.48],
+  [194, 24.83],
+  [196, 24.82],
+  [198, 24.61],
+  [200, 24.9],
 ];
 export const PASS_ROAD: readonly Pt[] = [
-  [84, 65],
-  [86, 54],
-  [92, 46],
-  [90, 38],
-  [96, 30],
-  [104, 22],
-  [112, 30],
-  [118, 38],
-  [116, 46],
-  [122, 54],
-  [124, 65],
+  [84, 39.2],
+  [83.96, 37.28],
+  [83.78, 36.03],
+  [83.67, 34.83],
+  [84.89, 34.99],
+  [85.88, 34.29],
+  [85.55, 33.06],
+  [84.74, 32.18],
+  [84.5, 30.98],
+  [84.14, 29.64],
+  [84.43, 28.31],
+  [84.56, 26.99],
+  [84.75, 25.72],
+  [85.08, 24.56],
+  [84.73, 23.34],
+  [85.67, 22.54],
+  [86.8, 21.9],
+  [87.74, 21.14],
+  [88.18, 19.59],
+  [88.61, 18.13],
+  [89.7, 17.18],
+  [90.75, 16.6],
+  [91.95, 16.18],
+  [93.12, 15.79],
+  [93.41, 14.6],
+  [93.92, 13.5],
+  [94.36, 12.37],
+  [95.53, 11.85],
+  [96.64, 11.39],
+  [98.05, 11.13],
+  [99.26, 10.98],
+  [100.49, 10.48],
+  [101.77, 9.6],
+  [103.21, 8.47],
+  [104.33, 7.73],
+  [105.43, 7.23],
+  [106.64, 7.18],
+  [107.84, 7.09],
+  [109.07, 6.8],
+  [109.73, 5.79],
+  [109.07, 6.8],
+  [107.84, 7.09],
+  [106.64, 7.18],
+  [107.63, 8.25],
+  [108.83, 8.5],
+  [110.04, 8.62],
+  [110.35, 9.85],
+  [110.73, 11.22],
+  [111.18, 12.74],
+  [111.63, 14.0],
+  [112.12, 15.16],
+  [112.81, 16.16],
+  [113.51, 17.19],
+  [113.33, 18.4],
+  [112.78, 19.47],
+  [113.79, 20.2],
+  [114.54, 21.16],
+  [115.55, 21.96],
+  [116.77, 22.49],
+  [117.49, 23.48],
+  [118.58, 24.05],
+  [119.6, 24.78],
+  [120.41, 25.94],
+  [120.81, 27.15],
+  [121.26, 28.27],
+  [121.94, 29.63],
+  [122.48, 30.7],
+  [123.06, 31.85],
+  [123.74, 32.89],
+  [124.17, 34.06],
+  [124.49, 35.49],
+  [124.68, 36.89],
+  [124, 37.84],
 ];
 const PASS_DRAWN_KM = polyLength(PASS_ROAD);
 export const J_WEST_X = 84;
@@ -72,11 +230,11 @@ export interface DetourSite {
   freeAtPlan: number;
 }
 export const DETOUR_SITES: readonly DetourSite[] = [
-  { id: 'ch-westford', label: 'Westford', x: 10, y: yAt(DETOUR_HIGHWAY, 10), stalls: 8, freeAtPlan: 4 },
-  { id: 'ch-lakeview', label: 'Lakeview', x: 72, y: yAt(DETOUR_HIGHWAY, 72), stalls: 6, freeAtPlan: 4 },
-  { id: 'ch-summit', label: 'Summit station', x: 104, y: 22, stalls: 3, freeAtPlan: 3 },
-  { id: 'ch-ridgeway', label: 'Ridgeway', x: 136, y: yAt(DETOUR_HIGHWAY, 136), stalls: 6, freeAtPlan: 4 },
-  { id: 'ch-eastbury', label: 'Eastbury', x: 190, y: yAt(DETOUR_HIGHWAY, 190), stalls: 8, freeAtPlan: 4 },
+  { id: 'ch-westford', label: 'Bellur Cross', x: 10, y: yAt(DETOUR_HIGHWAY, 10), stalls: 8, freeAtPlan: 4 },
+  { id: 'ch-lakeview', label: 'Nelamangala', x: 72, y: yAt(DETOUR_HIGHWAY, 72), stalls: 6, freeAtPlan: 4 },
+  { id: 'ch-summit', label: 'Nandi Hills station', x: 105.9, y: 7.2, stalls: 3, freeAtPlan: 3 },
+  { id: 'ch-ridgeway', label: 'Narasapura', x: 136, y: yAt(DETOUR_HIGHWAY, 136), stalls: 6, freeAtPlan: 4 },
+  { id: 'ch-eastbury', label: 'Mulbagal', x: 190, y: yAt(DETOUR_HIGHWAY, 190), stalls: 8, freeAtPlan: 4 },
 ];
 const SITE = new Map(DETOUR_SITES.map((c) => [c.id, c] as const));
 export const detourSite = (id: string): DetourSite => SITE.get(id)!;
@@ -88,23 +246,24 @@ export function detourMap(): FleetMap {
   return {
     widthKm: 200,
     heightKm: 100,
+    basemap: 'streets',
     roads: [
-      { id: 'road-a2-west', label: 'A2', kind: 'highway', points: west },
-      { id: 'road-a2-closed', label: 'A2', kind: 'highway', points: closed },
-      { id: 'road-a2-east', label: 'A2', kind: 'highway', points: east },
-      { id: 'road-pass', label: 'Pass road: +60 km, +800 m', kind: 'mountain', points: PASS_ROAD },
+      { id: 'road-a2-west', label: 'NH75', kind: 'highway', points: west },
+      { id: 'road-a2-closed', label: 'NH75', kind: 'highway', points: closed },
+      { id: 'road-a2-east', label: 'NH75', kind: 'highway', points: east },
+      { id: 'road-pass', label: 'Nandi Hills detour: +60 km, +800 m climb', kind: 'mountain', points: PASS_ROAD },
     ],
     sites: [
       ...DETOUR_SITES.map((c) => ({ id: c.id, kind: 'charger' as const, label: c.label, x: c.x, y: c.y, capacity: c.stalls })),
-      { id: 'inc-a2', kind: 'incident' as const, label: 'A2 crash site', x: CRASH_X, y: yAt(DETOUR_HIGHWAY, CRASH_X) },
+      { id: 'inc-a2', kind: 'incident' as const, label: 'NH75 crash site', x: CRASH_X, y: yAt(DETOUR_HIGHWAY, CRASH_X) },
     ],
   };
 }
 
 // ───────────────────────────── route coordinate ─────────────────────────────
 //
-// Each direction has a 1D route coordinate u (km): the A2 up to its junction, then the pass (PASS_KM), then the
-// A2 again. Eastbound: u = x up to J_WEST_X (u = 84). Westbound: u = 200 − x up to J_EAST_X (u = 76).
+// Each direction has a 1D route coordinate u (km): the NH75 up to its junction, then the pass (PASS_KM), then the
+// NH75 again. Eastbound: u = x up to J_WEST_X (u = 84). Westbound: u = 200 − x up to J_EAST_X (u = 76).
 
 export type Dir = 1 | -1;
 export interface DetourSide {
@@ -132,7 +291,7 @@ export function uOfX(dir: Dir, x: number): number {
 export const summitU = (dir: Dir): number => sideOf(dir).junctionU + PASS_KM / 2;
 export const siteU = (dir: Dir, id: string): number => (id === 'ch-summit' ? summitU(dir) : uOfX(dir, detourSite(id).x));
 
-/** Map position (km) at route coordinate u; `lane` offsets the A2 lanes. */
+/** Map position (km) at route coordinate u; `lane` offsets the NH75 lanes. */
 export function pointAtU(dir: Dir, u: number): [number, number] {
   const j = sideOf(dir).junctionU;
   const lane = dir === 1 ? 1.2 : -1.2;
@@ -211,7 +370,7 @@ const byId = (a: { id: string }, b: { id: string }) => (a.id < b.id ? -1 : a.id 
 /**
  * For every diverted vehicle, in order of arrival margin (lowest first, then id): keep the plan if it reaches the
  * planned site with PLAN_SOC; else eco advice if that is enough; else top up at the corridor site before the pass
- * (if it is ahead, reachable with RESERVE_SOC and has a free stall); else charge at the Summit station (reachable
+ * (if it is ahead, reachable with RESERVE_SOC and has a free stall); else charge at the Nandi Hills station (reachable
  * with RESERVE_SOC; queue when full); else top up with a queue. A charging stop charges to the energy for the rest
  * of the trip plus TOP_UP_MARGIN (at most CHARGED_SOC).
  */
@@ -367,7 +526,7 @@ export function buildHighwayDetour(rng: RngSource, seed: number): DetourScenario
       let note = `Planned stop: ${planned}`;
       if (t >= DETOUR_T.crash) {
         status = t >= DETOUR_T.assess && dec.arrivalNow < PLAN_SOC ? 'critical' : 'watch';
-        note = status === 'critical' ? `Cannot reach ${planned} over the pass` : 'A2 closed: detour over the pass';
+        note = status === 'critical' ? `Cannot reach ${planned} over the pass` : 'NH75 closed: detour over the pass';
       }
       return { x: r2(x), y: r2(y), soc: r3(soc), status, note };
     }
@@ -440,7 +599,7 @@ export function buildHighwayDetour(rng: RngSource, seed: number): DetourScenario
   );
   const kpi = (cannot: number, eco: number, stops: number, extra: number) => ({ cannotReach: cannot, stranded: 0, newStops: stops, ecoAdvice: eco, extraKwh: Math.round(extra * 10) / 10 });
   const track: FleetTrack = {
-    title: `A2 detour: ${defs.length} vehicles, fleet time ${DETOUR_TIME_SCALE}×`,
+    title: `NH75 detour: ${defs.length} vehicles, fleet time ${DETOUR_TIME_SCALE}×`,
     map: detourMap(),
     vehicles,
     frames,

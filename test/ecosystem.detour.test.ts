@@ -1,6 +1,7 @@
 /** ecosystem.highway-detour: the energy model, the re-plan rules and the generated fleet's invariants. */
 import { describe, expect, it } from 'vitest';
 import {
+  detourSite,
   buildHighwayDetour,
   DETOUR_STORY_ID,
   DETOUR_T,
@@ -33,8 +34,8 @@ describe('detour energy model', () => {
     expect(summitU(-1)).toBe(126);
     expect(siteU(1, 'ch-summit')).toBe(134);
     const [sx, sy] = pointAtU(1, summitU(1));
-    expect(sx).toBeCloseTo(104, 0);
-    expect(sy).toBeCloseTo(22, 0);
+    expect(sx).toBeCloseTo(detourSite("ch-summit").x, 0);
+    expect(sy).toBeCloseTo(detourSite("ch-summit").y, 0);
     expect(pointAtU(1, 84)[0]).toBeCloseTo(84, 6);
     expect(pointAtU(-1, 76)[0]).toBeCloseTo(124, 6);
   });
@@ -47,7 +48,7 @@ describe('detour energy model', () => {
 
 describe('detour re-plan rules', () => {
   const base = { dir: 1 as const, planned: 'ch-ridgeway' };
-  it('keeps, advises eco, tops up before the pass or sends to the Summit station, in that order', () => {
+  it('keeps, advises eco, tops up before the pass or sends to the Nandi Hills station, in that order', () => {
     const plan = planDetour([
       { index: 0, id: 'Q1-1000', u: 70, soc: 0.9, ...base },
       { index: 1, id: 'Q1-1001', u: 70, soc: 0.665, ...base },

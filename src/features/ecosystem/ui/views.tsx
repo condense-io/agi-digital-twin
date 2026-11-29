@@ -85,7 +85,7 @@ export function GridDetail({ story }: { story: StoryHandle }) {
 
 // ───────────────────────────── highway detour ─────────────────────────────
 
-const DETOUR_ACTION_WORD: Readonly<Record<DetourAction, string>> = { keep: 'Keep the plan', eco: 'Eco advice', 'top-up': 'Top-up before the pass', summit: 'Charge at Summit station', none: 'No safe plan' };
+const DETOUR_ACTION_WORD: Readonly<Record<DetourAction, string>> = { keep: 'Keep the plan', eco: 'Eco advice', 'top-up': 'Top-up before the pass', summit: 'Charge at Nandi Hills station', none: 'No safe plan' };
 const DETOUR_PLAN_AT = 30;
 
 export function DetourDetail({ story }: { story: StoryHandle }) {

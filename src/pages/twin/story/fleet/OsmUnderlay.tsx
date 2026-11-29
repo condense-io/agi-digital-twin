@@ -14,7 +14,7 @@ const latTile = (lat: number, z: number) => {
   return Math.floor(((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * 2 ** z);
 };
 
-export function OsmUnderlay({ p, widthKm, heightKm }: { p: Projection; widthKm: number; heightKm: number }) {
+export function OsmUnderlay({ p, widthKm, heightKm, streets = false }: { p: Projection; widthKm: number; heightKm: number; streets?: boolean }) {
   const lat0 = CENTER[0] + heightKm / 2 / KM_LAT;
   const lon0 = CENTER[1] - widthKm / 2 / kmLon(CENTER[0]);
   const toX = (lon: number) => projX(p, (lon - lon0) * kmLon(CENTER[0]));
@@ -32,12 +32,12 @@ export function OsmUnderlay({ p, widthKm, heightKm }: { p: Projection; widthKm: 
   for (let x = tx0; x <= tx1; x++)
     for (let y = ty0; y <= ty1; y++) {
       const l = toX(tileLon(x, z)), r = toX(tileLon(x + 1, z)), t = toY(tileLat(y, z)), b = toY(tileLat(y + 1, z));
-      tiles.push(<image key={`${z}/${x}/${y}`} href={`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`} x={l} y={t} width={r - l + 0.5} height={b - t + 0.5} preserveAspectRatio="none" />);
+      tiles.push(<image key={`${z}/${x}/${y}`} href={streets ? `https://tile.openstreetmap.org/${z}/${x}/${y}.png` : `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`} x={l} y={t} width={r - l + 0.5} height={b - t + 0.5} preserveAspectRatio="none" />);
     }
   return (
     <g pointerEvents="none">
-      <g opacity={0.6} style={{ filter: 'grayscale(0.35) brightness(0.55) contrast(1.05)' }}>{tiles}</g>
-      <text x={p.width - 8} y={p.height - 6} textAnchor="end" fontSize={10} fill="#94a3b8">Imagery © Esri, Maxar, Earthstar Geographics</text>
+      <g opacity={streets ? 0.7 : 0.6} style={{ filter: streets ? 'invert(1) hue-rotate(180deg) brightness(0.8) contrast(0.9)' : 'grayscale(0.35) brightness(0.55) contrast(1.05)' }}>{tiles}</g>
+      <text x={p.width - 8} y={p.height - 6} textAnchor="end" fontSize={10} fill="#94a3b8">{streets ? '© OpenStreetMap contributors' : 'Imagery © Esri, Maxar, Earthstar Geographics'}</text>
     </g>
   );
 }

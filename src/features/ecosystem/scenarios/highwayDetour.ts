@@ -1,5 +1,5 @@
 /**
- * ecosystem.highway-detour: a crash closes the A2; traffic diverts over the pass road (+60 km, +800 m climb).
+ * ecosystem.highway-detour: a crash closes the NH75; traffic diverts over the pass road (+60 km, +800 m climb).
  * The cloud re-checks every vehicle's energy to its planned site and re-plans stops and speeds.
  */
 import type { EdgeRule, StoryDef } from '@/story/contracts';
@@ -23,9 +23,9 @@ export const highwayDetour: StoryDef = {
   version: 1,
   category: 'ecosystem',
   title: 'Highway closed: detour over the pass',
-  summary: 'A crash closes the A2. Traffic diverts over a pass road (+60 km, +800 m); the cloud finds who can no longer reach their charger.',
+  summary: 'A crash closes the NH75. Traffic diverts over a pass road (+60 km, +800 m); the cloud finds who can no longer reach their charger.',
   description:
-    'Synthetic fleet: 38 Q1 vehicles heading for charging sites beyond a section of the A2. A crash closes the section and traffic diverts over the pass road, 60 km longer with 800 m of climb. The cloud recomputes every vehicle’s energy to its planned site (0.17 kWh/km on the highway, 0.16 kWh/km on the pass plus the climb) and re-plans: keep the plan, eco advice (90 km/h, climate in eco mode), a top-up before the pass or a charge at the Summit station. The edge shows each driver the new range estimate. The fleet map runs 20 times faster than the vehicle view.',
+    'Synthetic fleet: 38 Q1 vehicles heading for charging sites beyond a section of the NH75. A crash closes the section and traffic diverts over the pass road, 60 km longer with 800 m of climb. The cloud recomputes every vehicle’s energy to its planned site (0.17 kWh/km on the highway, 0.16 kWh/km on the pass plus the climb) and re-plans: keep the plan, eco advice (90 km/h, climate in eco mode), a top-up before the pass or a charge at the Nandi Hills station. The edge shows each driver the new range estimate. The fleet map runs 20 times faster than the vehicle view.',
   drive: 'city',
   durationS: 240,
   stage: 'fleet',
@@ -49,10 +49,10 @@ export const highwayDetour: StoryDef = {
     const soc = s.signal('battery.soc', { mode: 'set', truth: 'process' });
     for (const f of track.frames) soc.at(f.t, f.vehicles[0]!.soc!);
 
-    s.step(0, { id: 'traffic', title: 'Traffic on the A2', detail: `${n} vehicles head for charging sites beyond the pass junctions; each reports charge and route.`, lane: 'cloud' });
-    s.step(DETOUR_T.crash, { id: 'crash', title: 'A crash closes the A2', detail: 'Traffic diverts over the pass road: 60 km longer with 800 m of climb.', lane: 'cloud' });
+    s.step(0, { id: 'traffic', title: 'Traffic on the NH75', detail: `${n} vehicles head for charging sites beyond the pass junctions; each reports charge and route.`, lane: 'cloud' });
+    s.step(DETOUR_T.crash, { id: 'crash', title: 'A crash closes the NH75', detail: 'Traffic diverts over the pass road: 60 km longer with 800 m of climb.', lane: 'cloud' });
     s.step(18, { id: 'check', title: 'Energy check for every vehicle', detail: 'Energy to each planned site via the pass: 0.17 kWh/km on the highway, 0.16 kWh/km on the pass plus the climb.', lane: 'cloud' });
-    s.step(30, { id: 'plan', title: 'Re-plan charging and speed', detail: 'Keep the plan, follow eco advice, top up before the pass or charge at the Summit station.', lane: 'cloud' });
+    s.step(30, { id: 'plan', title: 'Re-plan charging and speed', detail: 'Keep the plan, follow eco advice, top up before the pass or charge at the Nandi Hills station.', lane: 'cloud' });
     s.step(DETOUR_T.plan, { id: 'follow', title: 'Drivers see new range estimates', detail: 'The edge shows the new range estimate and the next charging stop; vehicles confirm their plans.', lane: 'edge' });
     s.step(204, { id: 'learn', title: 'Range guard tuned for climbs', detail: 'The cloud adds climb energy to the edge range guard and pushes rulebook 4.2.1.', lane: 'link' });
     s.step(228, { id: 'done', title: 'No vehicle stranded on the pass', detail: `${plan.cannotReach} vehicles re-planned: ${plan.eco} with eco advice, ${plan.stops} with a new charging stop. None runs out of charge.`, lane: 'cloud' });
@@ -63,7 +63,7 @@ export const highwayDetour: StoryDef = {
       kind: 'observation',
       severity: 'info',
       stage: 'analytics',
-      title: `Fleet of ${n} vehicles on the A2 corridor`,
+      title: `Fleet of ${n} vehicles on the NH75 corridor`,
       detail: 'Synthetic data. Each vehicle reports charge, position and its planned charging site every 60 s of fleet time.',
       evidence: [{ kind: 'fleet', metric: 'Vehicles reporting', value: n, unit: 'vehicles' }],
     });
@@ -84,7 +84,7 @@ export const highwayDetour: StoryDef = {
       kind: 'detection',
       severity: 'warning',
       stage: 'analytics',
-      title: 'Crash closes the A2 between junctions 9 and 11',
+      title: 'Crash closes the NH75 between junctions 9 and 11',
       detail: 'Road authority feed: closed for at least 3 h. Traffic diverts over the pass road: 60 km longer with 800 m of climb.',
       evidence: [
         { kind: 'fleet', metric: 'Extra distance', value: 60, unit: 'km' },
@@ -143,7 +143,7 @@ export const highwayDetour: StoryDef = {
       severity: 'critical',
       stage: 'analytics',
       title: `${plan.cannotReach} vehicles can no longer reach their planned site`,
-      detail: 'At their current speed they would arrive at Ridgeway or Lakeview below the 10 % margin.',
+      detail: 'At their current speed they would arrive at Narasapura or Nelamangala below the 10 % margin.',
       evidence: [{ kind: 'fleet', metric: 'Cannot reach', value: plan.cannotReach, unit: 'vehicles' }],
       causedBy: ['energy'],
     });
@@ -154,11 +154,11 @@ export const highwayDetour: StoryDef = {
       severity: 'advisory',
       stage: 'analytics',
       title: `Re-plan: ${plan.eco} with eco advice, ${plan.stops} with a charging stop`,
-      detail: `${topUps} top up at Lakeview or Ridgeway before the pass; ${summits} charge at the Summit station. Lowest margin first.`,
+      detail: `${topUps} top up at Nelamangala or Narasapura before the pass; ${summits} charge at the Nandi Hills station. Lowest margin first.`,
       evidence: [
         { kind: 'fleet', metric: 'Eco advice', value: plan.eco, unit: 'vehicles' },
         { kind: 'fleet', metric: 'Top-up before the pass', value: topUps, unit: 'vehicles' },
-        { kind: 'fleet', metric: 'Charge at Summit station', value: summits, unit: 'vehicles' },
+        { kind: 'fleet', metric: 'Charge at Nandi Hills station', value: summits, unit: 'vehicles' },
       ],
       actions: [
         { id: 'stops', label: `Add a charging stop for ${plan.stops} vehicles`, by: 'cloud', kind: 'reroute', status: 'done' },
@@ -222,7 +222,7 @@ export const highwayDetour: StoryDef = {
         kind: 'observation',
         severity: 'info',
         stage: 'analytics',
-        title: `All ${topUps} top-ups complete at Lakeview and Ridgeway`,
+        title: `All ${topUps} top-ups complete at Nelamangala and Narasapura`,
         detail: 'Each vehicle charged to the energy for the pass and its planned site plus a 15 % margin.',
         causedBy: ['plan'],
       });
