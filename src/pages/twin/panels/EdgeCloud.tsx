@@ -9,7 +9,7 @@ const word = (s: unknown) => String(s ?? '').replace(/_/g, ' ');
 const pct = (x: unknown) => (typeof x === 'number' ? `${Math.round(x * 100)} %` : '');
 const ago = (ts: number) => `${Math.max(0, Math.round(Date.now() / 1000 - ts))} s ago`;
 
-export function EdgeCloudChain({ vehicleId }: { vehicleId: string }) {
+export function EdgeCloudChain({ vehicleId, wide = false }: { vehicleId: string; wide?: boolean }) {
   const [evs, setEvs] = useState<LiveEvent[]>([]);
   useEffect(() => {
     const ac = new AbortController();
@@ -29,12 +29,12 @@ export function EdgeCloudChain({ vehicleId }: { vehicleId: string }) {
   const ch: P = rt.choice ?? rt.nearest ?? {};
 
   return (
-    <div className="mt-3 rounded-control border border-line bg-surface-2 px-3 py-2.5 text-body-sm">
-      <div className="mb-2 font-medium text-text-hi">Edge → Cloud chain</div>
+    <div className={wide ? 'py-2 text-body-sm' : 'mt-3 rounded-control border border-line bg-surface-2 px-3 py-2.5 text-body-sm'}>
+      <div className="mb-2 font-medium text-text-hi">Edge → Cloud chain · {vehicleId} (live from Condense)</div>
       {!edge ? (
         <p className="text-text-dim">No incident on {vehicleId} yet. Inject a fault on this car; the edge acts first and escalates only what it cannot resolve.</p>
       ) : (
-        <ol className="space-y-2.5">
+        <ol className={wide ? 'grid grid-cols-2 gap-4 xl:grid-cols-4' : 'space-y-2.5'}>
           <Step n="1" title={`Edge model · ${ago(edge.ts)}`}>
             Detected <b className="text-text-hi">{word(inc.cause)}</b>
             {inc.evidence?.dtc ? <> (DTC <span className="num">{inc.evidence.dtc}</span>)</> : null}, confidence {pct(inc.confidence)}.

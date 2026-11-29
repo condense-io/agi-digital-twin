@@ -7,6 +7,8 @@
  * PLACEHOLDER: three columns listing the latest events per lane and the ledger height.
  */
 import { LANE_OF } from '@/story/contracts';
+import { EdgeCloudChain } from '../panels/EdgeCloud';
+import { useLiveInfo } from '../live';
 import { shortHash } from '@/story/engine/ledger';
 import { useStorySelector } from './hooks';
 import { STORY_SECTIONS } from './types';
@@ -15,8 +17,13 @@ import { LANE_WORD } from './vocab';
 export function EdgeCloudDock({ mode = 'dock' }: { mode?: 'dock' | 'sheet' }) {
   const events = useStorySelector((st, t) => st.player.eventsUpTo(t), 4);
   const blocks = useStorySelector((st, t) => st.player.ledgerUpTo(t), 4);
+  const live = useLiveInfo();
   if (!events || !blocks)
-    return <p className="px-4 py-3 text-body-sm text-text-mid">The edge and cloud lanes play with scenarios. A live vehicle streams telemetry only.</p>;
+    return live ? (
+      <div className="h-full overflow-y-auto px-4 py-1"><EdgeCloudChain vehicleId={live.id} wide /></div>
+    ) : (
+      <p className="px-4 py-3 text-body-sm text-text-mid">The edge and cloud lanes play with scenarios. A live vehicle streams telemetry only.</p>
+    );
   const lane = (l: 'edge' | 'cloud') => events.filter((e) => LANE_OF[e.source] === l).slice(-3).reverse();
   const head = blocks[blocks.length - 1]!;
   return (
