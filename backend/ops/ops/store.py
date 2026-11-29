@@ -72,9 +72,10 @@ class Store:
         vid = msg.get("vehicle_id") if isinstance(msg, dict) else None
         kind = msg.get("kind") if isinstance(msg, dict) else None
         ts = msg.get("ts") if isinstance(msg, dict) and isinstance(msg.get("ts"), (int, float)) else time.time()
+        if abs(ts - time.time()) >= 86400: ts = time.time()  # edge/sim clocks send simulation seconds; the row is stamped on arrival (payload keeps its own ts)
         if topic == "vss.enriched":                       # high-rate: newest per vehicle in memory, flushed to the DB in ONE round-trip every FLUSH_S
             self._pending[f"vss:{vid}"] = msg
-            self._hist(vid, ts if abs(ts - time.time()) < 86400 else time.time(), msg.get("vss"))
+            self._hist(vid, ts, msg.get("vss"))
             if time.time() - self._last_flush >= self.FLUSH_S: self.flush()
             return None
         if kind == "feeds":                               # periodic snapshot: hot state only, so it never buries incidents/routes in the event log

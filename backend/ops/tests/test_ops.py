@@ -247,6 +247,8 @@ def test_feeds_snapshot_is_hot_state_not_an_event():
     s.add_event("cloud.fleet", {"kind": "feeds", "ts": 1.0, "grid": {}})
     s.add_event("cloud.route", {"kind": "route", "vehicle_id": "V001", "ts": 2.0, "ok": True})
     assert [e["kind"] for e in s.events()] == ["route"] and s.get_latest("feeds")["ts"] == 1.0
+    assert abs(s.events()[0]["ts"] - time.time()) < 60     # sim-clock ts (2.0) stamped with arrival time
+    assert s.events()[0]["payload"]["ts"] == 2.0
 
 
 # ---------- websocket ----------
