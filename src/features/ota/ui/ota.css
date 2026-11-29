@@ -1,0 +1,11 @@
+.q-ota-chart text {
+  font-family: var(--font-mono);
+  font-size: var(--text-data-xs);
+  fill: var(--color-text-dim);
+}
+.q-ota-chart .q-ota-chart-strong {
+  fill: var(--color-text-hi);
+}
+.q-ota-handle {
+  bottom: -5px;
+}

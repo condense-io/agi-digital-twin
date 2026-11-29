@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
+import { isValidElement, useEffect, useId, useRef, type KeyboardEvent, type ReactElement, type ReactNode } from 'react';
 import { IconButton } from '@/ui/primitives/Button';
 import { cx } from '@/ui/primitives/cx';
 import { Icon, type IconName } from './icons';
@@ -87,7 +87,8 @@ export interface RailItem {
   /** id of the section the item jumps to (focused after the panel expands). */
   target: string;
   label: string;
-  icon: IconName;
+  /** a panel glyph name, or any icon element (for example a lucide icon through the primitives Icon) */
+  icon: IconName | ReactElement;
   /** e.g. the alarm count; `tone` colours the badge, `text` is announced ("2 active alarms"). */
   badge?: { count: number; tone: 'alarm' | 'pending' | 'neutral'; text: string };
 }
@@ -140,7 +141,7 @@ export function CollapsibleRail({ panelId, title, edge, items, onExpand }: { pan
             label={it.badge ? `${it.label}, ${it.badge.text}` : it.label}
             icon={
               <span className="relative inline-flex">
-                <Icon name={it.icon} />
+                {isValidElement(it.icon) ? it.icon : <Icon name={it.icon as IconName} />}
                 {it.badge && it.badge.count > 0 && (
                   <span aria-hidden="true" className={cx('num absolute -right-2.5 -top-2 inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-data-xs', BADGE[it.badge.tone])}>
                     {it.badge.count > 99 ? '99+' : it.badge.count}

@@ -19,7 +19,7 @@
  *             (the oldest 10 % is dropped past maxSamples, without moving the car).
  *  - inject(): what-if faults applied to the incoming live channels (bias, zero, stuck, drift, …).
  *
- * INTEGRATION NOTE (TwinPage is owned by another workstream, so it is not wired here):
+ * Wiring (already done in TwinPage.tsx):
  *   1. src/sim/index.ts:  export { createLiveSim, isLiveVehicleId } from './liveSim';
  *   2. src/pages/twin/TwinPage.tsx, in the effect that creates the controller, replace
  *        const s = createSim();

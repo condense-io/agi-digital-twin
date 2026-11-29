@@ -74,3 +74,7 @@ desktop.ini
 *.xlsx
 *.ppt
 *.pptx
+
+# ─── Merge leftovers ─────────────────────────────────────────────
+*.orig
+*.rej

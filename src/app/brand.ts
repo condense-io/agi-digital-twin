@@ -2,9 +2,6 @@
 export const BRAND = {
   /** The app's name, as shown in the header, titles and footer. */
   app: 'AGI',
-  /** @deprecated The app is called QUANTARA; kept as an alias so older references render the same name. */
-  team: 'AGI',
-  short: 'AGI',
   product: 'AGI Digital Twin',
   /** What AGI stands for here. */
   agi: 'Artificial Generalised Intelligence for cars',

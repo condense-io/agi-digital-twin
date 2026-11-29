@@ -13,10 +13,35 @@ const landingRoute = createRoute({
   component: LandingPage,
 });
 
+/** The category launcher in front of the twin . */
+const scenariosRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/scenarios',
+  component: lazyRouteComponent(() => import('@/pages/scenarios/ScenariosPage')),
+});
+
+/** ?sc=<storyId>&seed=&t=… or ?live=<vehicleId> (parsed and validated by the page itself: urlState.ts, live.tsx). */
 const twinRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/twin',
   component: lazyRouteComponent(() => import('@/pages/twin/TwinPage')),
+});
+
+/** ?scene=<SceneRecord id> opens that stored scene. */
+const serviceRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/service',
+  validateSearch: (s: Record<string, unknown>): { scene?: string } =>
+    typeof s.scene === 'string' && /^[a-z0-9][a-z0-9:._-]{0,119}$/i.test(s.scene) ? { scene: s.scene } : {},
+  component: lazyRouteComponent(() => import('@/pages/service/ServicePage')),
+});
+
+/** ?code=<DTC> opens that code. */
+const dtcRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/dtc',
+  validateSearch: (s: Record<string, unknown>): { code?: string } => (typeof s.code === 'string' && /^[a-z0-9]{1,8}$/i.test(s.code) ? { code: s.code.toUpperCase() } : {}),
+  component: lazyRouteComponent(() => import('@/pages/dtc/DtcPage')),
 });
 
 const mapRoute = createRoute({
@@ -26,7 +51,7 @@ const mapRoute = createRoute({
 });
 
 export const router = createRouter({
-  routeTree: rootRoute.addChildren([landingRoute, twinRoute, mapRoute]),
+  routeTree: rootRoute.addChildren([landingRoute, scenariosRoute, twinRoute, serviceRoute, dtcRoute, mapRoute]),
   defaultPreload: 'intent',
   scrollRestoration: true,
 });

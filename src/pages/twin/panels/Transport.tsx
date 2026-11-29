@@ -1,23 +1,31 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef } from 'react';
 import type { SimController } from '@/core/contracts';
 import { Segmented } from '@/ui/panels';
 import { Button, IconButton } from '@/ui/primitives/Button';
 import { cx } from '@/ui/primitives/cx';
 import { Kbd } from '@/ui/primitives/Kbd';
 import { TOKENS } from '@/ui/tokens';
+import { useElementSize } from '@/ui/hooks/useElementSize';
+import type { EventSeverity } from '@/story/contracts';
 import { navEvents, timelineMarkers, type MarkerTone } from '../events';
 import { fmtTime } from '../format';
 import { asLive } from '../live';
 import { channelNames } from '../names';
 import { shallowArrayEq, useSim, useSimSelector, useSimStatus } from '../simHooks';
 import { useTwinUi } from '../store';
+import { useStory } from '../story/hooks';
+import { seekStoryEvent, storyMarkers } from '../story/markers';
+import { SaveSceneButton } from '../story/SaveSceneButton';
+import { SEVERITY_COLOR } from '../story/vocab';
 
 export const RATES = [0.25, 0.5, 1, 2, 4, 8, 16] as const;
 const RATE_LABEL: Record<number, string> = { 0.25: '¼×', 0.5: '½×', 1: '1×', 2: '2×', 4: '4×', 8: '8×', 16: '16×' };
 
 export { navEvents };
 
+/** Jump to the next / previous event: story events with a story loaded, else the vehicle-twin events. */
 export function seekEvent(sim: SimController, dir: 1 | -1) {
+  if (seekStoryEvent(sim, dir)) return;
   const list = navEvents(sim.events);
   const t = sim.time;
   if (dir > 0) {
@@ -39,17 +47,8 @@ const TONE: Record<MarkerTone, { color: string; opacity: number }> = {
   mode: { color: TOKENS.textDim, opacity: 0.6 },
 };
 
-function useWidth(ref: React.RefObject<HTMLElement | null>) {
-  const [w, setW] = useState(600);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const ro = new ResizeObserver(([e]) => e && setW(Math.max(1, Math.floor(e.contentRect.width))));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [ref]);
-  return w;
-}
+const STORY_TONE_OPACITY: Record<EventSeverity, number> = { critical: 0.95, warning: 0.9, advisory: 0.85, info: 0.6 };
+
 
 const play = (
   <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
@@ -73,7 +72,8 @@ export function Transport() {
   const events = useSimSelector((s) => s.events, 2, (a, b) => a === b || shallowArrayEq(a, b));
   const labels = useSimSelector((_, f) => (f ? f.sensors.map((s) => `${s.id}\u0000${s.label}`).join('\u0001') : ''), 1);
   const track = useRef<HTMLDivElement>(null);
-  const width = useWidth(track);
+  const width = useElementSize(track).width;
+  const story = useStory();
   const dur = Math.max(st.duration, 1e-6);
   const markers = useMemo(() => {
     const m = new Map(labels ? labels.split('\u0001').map((x) => x.split('\u0000') as [string, string]) : []);
@@ -81,6 +81,8 @@ export function Transport() {
     // live: the duration grows every second; ticks are re-laid at the 1 Hz label cadence, not per frame
     return timelineMarkers(events, Math.ceil(dur), width - 14, nameOf);
   }, [events, labels, Math.ceil(dur), width]); // eslint-disable-line react-hooks/exhaustive-deps
+  // with a story: one tick per story event (the whole story, not only up to the playhead)
+  const storyTicks = useMemo(() => (story ? storyMarkers(story.timeline.events, Math.max(story.timeline.durationS, 1e-6), width - 14) : null), [story, width]);
   const fill = `${((st.time / dur) * 100).toFixed(2)}%`;
   const live = asLive(sim);
   const behindLive = live && st.duration - st.time > 3;
@@ -94,7 +96,16 @@ export function Transport() {
       <Segmented<number> size="sm" label="Playback rate" value={st.rate} onChange={(v) => sim.setRate(v)} options={RATES.map((r) => ({ value: r, label: RATE_LABEL[r], title: `${r}× ([ / ])` }))} />
       <div ref={track} className="relative order-last min-w-[220px] flex-1 basis-full sm:order-none sm:basis-auto">
         <div className="relative mx-[7px] h-4" aria-hidden="true">
-          {markers.map((m) => (
+          {storyTicks?.map((m) => (
+            <span
+              key={`${m.t}-${m.severity}`}
+              className={cx('twin-tick cursor-pointer', m.count > 1 && 'rounded-t-[1px]')}
+              title={m.count > 1 ? `${m.count} events · ${m.label}` : m.label}
+              onClick={() => sim.seek(Math.max(0, m.t - 0.5))}
+              style={{ left: `${m.x * 100}%`, height: m.h, backgroundColor: SEVERITY_COLOR[m.severity], opacity: STORY_TONE_OPACITY[m.severity] }}
+            />
+          ))}
+          {!storyTicks && markers.map((m) => (
             <span
               key={`${m.t}-${m.tone}`}
               className={cx('twin-tick cursor-pointer', m.count > 1 && 'rounded-t-[1px]')}
@@ -120,6 +131,7 @@ export function Transport() {
       <div className="num shrink-0 text-data-sm text-text-mid" aria-live="off">
         <span className="text-text-hi">{fmtTime(st.time)}</span> / {fmtTime(st.duration)}
       </div>
+      {story && !live && <SaveSceneButton />}
       {live && (
         <Button variant={behindLive ? 'secondary' : 'ghost'} size="sm" disabled={!behindLive} onClick={() => live.goLive()} className="min-w-[104px]">
           {behindLive ? 'Go live' : 'At live edge'}

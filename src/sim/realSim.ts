@@ -7,7 +7,7 @@
  *  - clearFaults(): removes user faults AND the scenario's scripted fault (reload the scenario to restore it).
  *  - tick():   advances the playhead by dtWall × rate while playing and returns the interpolated frame.
  */
-import type { FaultSpec, ScenarioInfo, SimController, TrackGeometry, TwinEvent, TwinFrame } from '@/core/contracts';
+import type { FaultSpec, LoadOptions, ScenarioInfo, SimController, TrackGeometry, TwinEvent, TwinFrame } from '@/core/contracts';
 import { runScenario, type SimRequest, type SimResult } from '@/core/engine';
 import { frameAt } from '@/core/history';
 import { SCENARIOS, scenarioInfo } from '@/core/scenarios';
@@ -81,12 +81,12 @@ class RealSim implements SimController {
 
   // ── lifecycle ──
 
-  async load(scenarioId: string, seed?: number): Promise<void> {
+  async load(scenarioId: string, seed?: number, opts?: LoadOptions): Promise<void> {
     scenarioInfo(scenarioId); // throws on unknown ids
     this.scenarioId = scenarioId;
     if (seed !== undefined && Number.isFinite(seed)) this.seed = Math.trunc(seed);
     this.userFaults = [];
-    this.scripted = true;
+    this.scripted = opts?.scripted ?? true;
     this.playing = false;
     this.time = 0;
     this.result = null;

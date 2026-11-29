@@ -29,7 +29,10 @@ export const tabPanelProps = (idBase: string, key: string) => ({
   tabIndex: 0,
 });
 
-/** Underline tabs (36 px): roving tabindex, arrows / Home / End move and activate, `aria-controls` points at the panel. */
+/**
+ * @deprecated Duplicate of the panel Tabs (@/ui/panels): new code uses that one; this file is deleted in the
+ * post-integration cleanup (00-ARCHITECTURE §8).
+ * Underline tabs (36 px): roving tabindex, arrows / Home / End move and activate, `aria-controls` points at the panel. */
 export function Tabs<T extends string>({ label, idBase, tabs, value, onChange, className }: TabsProps<T>) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const idx = Math.max(0, tabs.findIndex((t) => t.key === value));

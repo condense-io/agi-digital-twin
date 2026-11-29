@@ -18,7 +18,11 @@ export interface SegmentedControlProps<T extends string> {
   className?: string;
 }
 
-/** Radio-group segmented control: roving tabindex, arrows (and Home / End) move and select. Track 32 px, 6 px radius. */
+/**
+ * @deprecated Duplicate of the panel Segmented (@/ui/panels): new code uses that one; this file is deleted in the
+ * post-integration cleanup (00-ARCHITECTURE §8).
+ * Radio-group segmented control: roving tabindex, arrows (and Home / End) move and select. Track 32 px, 6 px radius.
+ */
 export function SegmentedControl<T extends string>({ label, value, options, onChange, className }: SegmentedControlProps<T>) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const idx = Math.max(0, options.findIndex((o) => o.value === value));
