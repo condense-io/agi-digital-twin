@@ -10,7 +10,7 @@ const NAV = [
 ] as const;
 
 const TITLES: Record<string, string> = {
-  '/': `${BRAND.app} · Sensor-level EV digital twin`,
+  '/': `${BRAND.app} · AGI digital twin for connected cars`,
   '/twin': `Digital twin · ${BRAND.product}`,
 };
 

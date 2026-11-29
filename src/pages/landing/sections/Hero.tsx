@@ -19,7 +19,7 @@ export function Hero() {
       <div className="l-frame l-frame-hero" data-order="copy-first">
         <div aria-hidden="true" className="l-scrim" />
         <div data-hero-copy data-obstacle className="l-copy">
-          <Eyebrow>{BRAND.product}</Eyebrow>
+          <Eyebrow>{BRAND.product} · {BRAND.agi}</Eyebrow>
           <h1 id="hero-title" className="mt-4 text-balance text-display-1 text-text-hi">
             {BRAND.tagline}
           </h1>
