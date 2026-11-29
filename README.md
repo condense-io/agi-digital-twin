@@ -50,14 +50,14 @@ So we have tried to build the **AGI of the connected car**.
 These seven are different kinds of problem altogether, and one digital twin solves all of them. That is why it is an
 **AGI digital twin**.
 
-| | |
-|---|---|
-| ![Live edge → cloud chain on a real vehicle](docs/screenshots/twin-live-edge-cloud.png) | ![Fleet console on OpenStreetMap](docs/screenshots/fleet-console.png) |
-| **Live twin**: a fault injected through Condense; the edge detects and acts, the cloud finds the root cause, the twin confirms it. | **Fleet console**: live fleet on OpenStreetMap, incidents, reroutes, on-car warnings, edge → cloud chain per vehicle. |
-| ![Root-cause scenario on the twin](docs/screenshots/twin-rca.png) | ![Ecosystem scenario on the map](docs/screenshots/ecosystem-map.png) |
-| **Root-cause scenario**: edge self-fix, secured link, cloud RCA, played on the twin. | **Ecosystem optimisation**: parts shortage triaged by safety across six service centres. |
-| ![Edge and cloud scenarios](docs/screenshots/scenarios.png) | ![Service Center](docs/screenshots/service-center.png) |
-| **Scenarios**: RCA, ecosystem, digital twin, security, OTA, notification. | **Service Center** and DTC library. |
+![AGI digital twin: root-cause scenario on the concept coupe](docs/screenshots/twin-main.png)
+**Digital twin**: the physical car and its twin overlaid; the edge watches every rule live.
+
+![Service Center: scene replay and remote diagnostics](docs/screenshots/service-center.png)
+**Service Center**: stored failure scenes replayed and diagnosed before the car arrives, with bay booking.
+
+![Alerts: edge confirms P0A7E and derates the motor](docs/screenshots/alerts.png)
+**Alerts**: the edge confirms P0A7E, limits power to 60 % and warns the driver; the cloud then finds the root cause.
 
 ### Demo in two minutes
 
@@ -67,7 +67,6 @@ These seven are different kinds of problem altogether, and one digital twin solv
    cause with probabilities and the model's reasoning → digital-twin confirmation. Fast faults: `dcdc_fail`,
    `contactor_stuck`, `bms_comm_lost`, `battery_degraded`, `obd_dongle`, `tcu_intrusion` (≈5 s); `breakdown` is thermal
    physics and takes ≈4 min.
-3. **Fleet map**: the same car is red on the live map; click it for its signals, warnings and the edge → cloud chain.
 
 ### Deploy
 
