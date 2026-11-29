@@ -113,6 +113,59 @@
     S.board = liveBoard(); try { _rb(); } finally { S.board = null; }
   };
 
+  /* ---------- OpenStreetMap fleet view (Leaflet); falls back to the SVG map if the library cannot load ---------- */
+  const OSM = { map: null, layer: null, fitted: false, div: null };
+  const loadLeaflet = new Promise((ok, no) => {
+    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(css);
+    const js = document.createElement('script'); js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'; js.onload = ok; js.onerror = no; document.head.appendChild(js);
+  });
+  const st = document.createElement('style');
+  st.textContent = '#lvmap .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.9)}#lvmap{background:#070d18;border-radius:8px}#lvmap .leaflet-tooltip{font:600 11px system-ui}';
+  document.head.appendChild(st);
+  OSM.div = document.createElement('div'); OSM.div.id = 'lvmap';
+  OSM.div.style.cssText = 'display:none;width:100%;aspect-ratio:720/384;min-height:320px';
+  $('fleet').after(OSM.div);
+  function drawOSM() {
+    const LF = window.L, d = L.fleet; if (!LF || !d) return false;
+    if (!OSM.map) {
+      OSM.map = LF.map(OSM.div, { zoomControl: true, attributionControl: true });
+      LF.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(OSM.map);
+      OSM.layer = LF.layerGroup().addTo(OSM.map);
+    }
+    OSM.layer.clearLayers();
+    const cars = d.vehicles.filter((v) => Array.isArray(v.position));
+    const sts = (d.feeds && d.feeds.grid && d.feeds.grid.stations) || [];
+    const now = Date.now() / 1000, recent = L.events.filter((e) => now - e.ts < 900);
+    const hit = new Set(recent.filter((e) => ['escalation', 'security', 'twin', 'rca', 'route'].includes(e.kind)).map((e) => e.vehicleId));
+    sts.forEach((s) => LF.circleMarker([s.lat, s.lon], { radius: 9, color: s.online !== false ? '#54e6b0' : '#ff6b7d', weight: 3, fillColor: '#08111e', fillOpacity: 1 })
+      .bindTooltip(`${esc(s.id)} · ${s.ports ?? '?'} ports${s.online === false ? ' · OFFLINE' : ''}`, { permanent: true, direction: 'right', offset: [8, 0] }).addTo(OSM.layer));
+    const seenR = new Set();
+    recent.filter((e) => e.kind === 'route' && !seenR.has(e.vehicleId) && seenR.add(e.vehicleId)).forEach((e) => {
+      const c = cars.find((v) => v.id === e.vehicleId), s = sts.find((x) => x.id === (e.payload.choice || e.payload.nearest || {}).station);
+      if (c && s) LF.polyline([c.position, [s.lat, s.lon]], { color: '#45d9ed', weight: 3, dashArray: '6 6' }).addTo(OSM.layer);
+    });
+    cars.forEach((v) => {
+      const soc = v.signals && v.signals.soc != null ? Math.round(v.signals.soc * 100) : null, bad = hit.has(v.id);
+      LF.circleMarker(v.position, { radius: bad ? 8 : 5, color: '#04121e', weight: 1.5, fillColor: bad ? '#ff6b7d' : soc != null && soc < 20 ? '#f5b44d' : '#5aa8ff', fillOpacity: 0.95 })
+        .bindTooltip(`${esc(v.id)}${soc != null ? ' · ' + soc + ' %' : ''}${bad ? ' · incident' : ''}`, bad ? { permanent: true, direction: 'top' } : {}).addTo(OSM.layer);
+    });
+    if (!OSM.fitted) {
+      const pts = cars.map((v) => v.position).concat(sts.map((s) => [s.lat, s.lon]));
+      if (pts.length) { OSM.map.fitBounds(pts, { padding: [24, 24] }); OSM.fitted = true; }
+    }
+    return true;
+  }
+  function showOSM(on) {
+    if (!on) { OSM.div.style.display = 'none'; return; }
+    loadLeaflet.then(() => {
+      if (S.view !== 'fleet' || !L.fleet) return;
+      $('fleet').style.display = 'none'; OSM.div.style.display = '';
+      drawOSM(); OSM.map.invalidateSize();
+    }).catch(() => {});      // offline / blocked CDN: the SVG fleet map stays
+  }
+  const _sv = setView;
+  setView = function (v) { _sv(v); showOSM(v === 'fleet'); };
+
   /* ---------- live fleet map ---------- */
   function liveFleet() {
     const d = L.fleet; if (!d) return null;
@@ -176,7 +229,7 @@
       L.events = fresh.reverse().concat(L.events).slice(0, 200);
       const v = f.vehicles[Math.floor(Math.random() * f.vehicles.length)];
       if (v && v.signals) pub('vss.enriched', { vehicle_id: v.id, speed: v.signals.speed, soc: v.signals.soc, battTemp: v.signals.battTemp, coolantFlow: v.signals.coolantFlow }, { dim: true, key: '● ' + v.id });
-      if (S.view === 'fleet') renderFleet();
+      if (S.view === 'fleet') { if (OSM.div.style.display === 'none') { renderFleet(); showOSM(true); } else drawOSM(); }
       if (S.view === 'board') renderBoard();
     } catch (e) {
       $('lvstat').textContent = 'offline'; $('lvdot').style.background = '#ff6b7d';

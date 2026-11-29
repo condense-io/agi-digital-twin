@@ -12,6 +12,7 @@ import { HEALTH_RANK } from '@/ui/health';
 import { StateIcon, VirtualIcon } from '@/ui/StateIcon';
 import { PARAM_KEY, validFault } from '../faultSpec';
 import { fmt, fmtTime } from '../format';
+import { EdgeCloudChain } from './EdgeCloud';
 import { asLive, LiveSourceChip, liveSentence, useLiveInfo } from '../live';
 import { countsText, groupChannels, openGroups, type ChannelGroup, type GroupBy } from '../healthGroups';
 import { channelNames, FAULT_KIND_NAME, HEALTH_WORD } from '../names';
@@ -107,6 +108,7 @@ export function ScenarioPanel({ onLoad }: { onLoad: (id: string) => void }) {
               Samples arrive about every 9 s; between them the vehicle model predicts the motion. <span className="num">{live.samples}</span> samples so far.
             </p>
           </div>
+          <EdgeCloudChain vehicleId={live.id} />
           <Link to="/twin" search={{}} className={buttonClass('ghost', 'sm', 'mt-2 -ml-2')}>
             Back to synthetic scenarios
           </Link>
