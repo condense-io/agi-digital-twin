@@ -77,9 +77,11 @@ class Store:
             self._hist(vid, ts if abs(ts - time.time()) < 86400 else time.time(), msg.get("vss"))
             if time.time() - self._last_flush >= self.FLUSH_S: self.flush()
             return None
+        if kind == "feeds":                               # periodic snapshot: hot state only, so it never buries incidents/routes in the event log
+            self.set_latest("feeds", msg)
+            return None
         self.exec("INSERT INTO events(ts,topic,kind,vehicle_id,payload) VALUES(?,?,?,?,?)",
                   (ts, topic, kind, vid, json.dumps(msg)))
-        if kind == "feeds" or (topic == "cloud.fleet" and kind == "feeds"): self.set_latest("feeds", msg)
         return self.q("SELECT max(id) AS i FROM events")[0]["i"]
 
     FLUSH_S = 2.0
