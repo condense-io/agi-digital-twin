@@ -120,6 +120,8 @@ export function AppShell() {
                 {n.label}
               </Link>
             ))}
+            {/* Static demo page (not a router route): full page load */}
+            <a href="/nexus.html" className={navLink}>Live demo</a>
           </nav>
 
           <div className="ml-auto flex items-center gap-3">
@@ -162,6 +164,9 @@ export function AppShell() {
                   </Link>
                 </li>
               ))}
+              <li>
+                <a href="/nexus.html" className={menuLink}>Live demo</a>
+              </li>
             </ul>
           </nav>
           <div className="mt-3 flex flex-col gap-3 border-t border-line-subtle px-(--page-margin) py-4">
