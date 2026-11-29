@@ -43,7 +43,7 @@ So we have tried to build the **AGI of the connected car**.
 | 2 | Charging hub offline | Scenarios → Ecosystem optimisation → *Charging hub offline on the corridor* |
 | 3 | Drive-cycle optimisation | Scenarios → Digital twin → *Drive-cycle optimisation* |
 | 4 | ADAS sensor spoofing | Scenarios → Security → *ADAS sensor spoofing* |
-| 5 | Targeted recall | Scenarios → OTA and consent → *Targeted recall* |
+| 5 | Targeted recall | Scenarios → OTA and consent → *Targeted recall of at-risk vehicles* |
 | 6 | End-of-line twin baseline | Scenarios → Notification → *End-of-line twin baseline* (if time permits) |
 | 7 | Service centre | **Service Center** (job cards, scene replay, DTC library) |
 
