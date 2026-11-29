@@ -9,13 +9,39 @@
   <img alt="tests: passing" src="https://img.shields.io/badge/tests-passing-3FD8E0">
 </p>
 
-# Quantara
+# AGI Digital Twin: the AGI digital twin for connected cars
 
-**Team Quantara.** QUANTARA is a web application that runs a sensor-level digital twin of a connected electric vehicle. A physics model predicts what every sensor should read; the twin compares those predictions with the incoming measurements, flags disagreement, isolates the faulty channel and substitutes its own estimate.
+**AGI: Artificial Generalised Intelligence for cars.** Team Quantara, Configure 2026 (Condense × Bosch).
 
-Everything runs in the browser. A vehicle simulation generates 45 sensor channels from a scenario script, injects faults on request, and streams the result over an in-process, MQTT-style message bus to the twin. The interface renders a physical car and its twin as two overlaid 3D models, so a divergence is visible as well as listed. An optional read-only API lets the twin follow a live vehicle instead of the simulation.
+**Live:** https://quantara-twin.fly.dev (read-only live data from the Condense pipeline; sandbox fleet, no real vehicle is controlled).
 
-![Twin view during a wheel-speed fault](.github/assets/screens/twin.webp)
+A sensor-level digital twin of a connected EV with an **edge model** in the car and a **cloud model** behind Condense. The edge
+acts first and locally (derate, isolate, alert); only what it cannot resolve is escalated through Condense to the cloud, which
+ranks root causes (Bayesian ranking plus an AI model), checks them on the physics twin and reroutes the car or books service.
+
+| | |
+|---|---|
+| ![Live edge → cloud chain on a real vehicle](docs/screenshots/twin-live-edge-cloud.png) | ![Fleet console on OpenStreetMap](docs/screenshots/fleet-console.png) |
+| **Live twin**: a fault injected through Condense; the edge detects and acts, the cloud finds the root cause, the twin confirms it. | **Fleet console**: live fleet on OpenStreetMap, incidents, reroutes, on-car warnings, edge → cloud chain per vehicle. |
+| ![Root-cause scenario on the twin](docs/screenshots/twin-rca.png) | ![Ecosystem scenario on the map](docs/screenshots/ecosystem-map.png) |
+| **Root-cause scenario**: edge self-fix, secured link, cloud RCA, played on the twin. | **Ecosystem optimisation**: parts shortage triaged by safety across six service centres. |
+| ![Edge and cloud scenarios](docs/screenshots/scenarios.png) | ![Service Center](docs/screenshots/service-center.png) |
+| **Scenarios**: RCA, ecosystem, digital twin, security, OTA, notification. | **Service Center** and DTC library. |
+
+### Demo in two minutes
+
+1. **Scenarios → Root-cause analysis → "Battery over temperature in 41 °C heat"**, press play: the edge acts, the cloud explains.
+2. **Live proof**: inject a sandbox fault through the ops gateway (`scripts/inject_gw.py dcdc_fail V022` in quantara-ops),
+   then open `/twin?live=V022`. The *Edge and cloud* panel fills within ~10 s: edge detection and local action → cloud root
+   cause with probabilities and the model's reasoning → digital-twin confirmation. Fast faults: `dcdc_fail`,
+   `contactor_stuck`, `bms_comm_lost`, `battery_degraded`, `obd_dongle`, `tcu_intrusion` (≈5 s); `breakdown` is thermal
+   physics and takes ≈4 min.
+3. **Fleet map**: the same car is red on the live map; click it for its signals, warnings and the edge → cloud chain.
+
+### Deploy
+
+`fly deploy` (see `fly.toml`, `Dockerfile`): the container builds the app and serves it with the read-only `/api/*`.
+It needs `DATABASE_URL` as a secret (use a read-only database role).
 
 ## Highlights
 
