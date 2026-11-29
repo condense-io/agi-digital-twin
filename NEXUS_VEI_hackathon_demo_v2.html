@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEXUS | Quantara Vehicle Event Intelligence</title>
+<style>
+:root{--bg:#070d18;--line:#22344d;--line2:#2d4563;--text:#dce8f8;--mut:#8ba1bd;--dim:#5f7590;--cyan:#45d9ed;--green:#54e6b0;--amber:#f5b44d;--red:#ff6b7d;--violet:#a68bff;--blue:#5aa8ff;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--line);background:#0a1322;position:sticky;top:0;z-index:40;flex-wrap:wrap}
+.brand h1{margin:0;font-size:17px;letter-spacing:3px;font-weight:800}.brand h1 span{color:var(--cyan)}
+.brand small{color:var(--mut);font-size:11px}
+.hgap{flex:1}
+.ctrl{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+button{background:#0c1729;color:var(--text);border:1px solid var(--line2);border-radius:7px;padding:6px 10px;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
+button:hover{border-color:var(--cyan)}
+button.primary{background:var(--cyan);color:#04212a;border-color:var(--cyan);font-weight:700}
+button.on{border-color:var(--cyan);color:var(--cyan);background:#0d2335}
+button.sm{padding:3px 8px;font-size:11px;border-radius:5px}
+select{background:#0a1423;color:var(--text);border:1px solid var(--line2);border-radius:7px;padding:6px;font:inherit;font-size:12px}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;border-right:1px solid var(--line2);padding:6px 11px}
+.seg button:last-child{border-right:0}
+.seg button.on{background:#0d2335;color:var(--cyan)}
+.seg button.off.on{color:var(--red);background:#2a1119}
+.chip{border:1px solid var(--line2);border-radius:999px;padding:3px 9px;font-size:11px;color:var(--mut);white-space:nowrap}
+.chip b{color:var(--text);font-weight:600}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:5px}
+.dot.amber{background:var(--amber)}.dot.red{background:var(--red)}
+.wrap{padding:10px 12px;max-width:1960px;margin:auto}
+.panel{background:linear-gradient(160deg,#0f1b2d,#0b1525);border:1px solid var(--line);border-radius:11px;padding:11px;min-width:0;transition:box-shadow .3s,border-color .3s}
+.panel.pulse{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan) inset,0 0 26px #45d9ed40}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.ph h2{margin:0;font-size:11.5px;letter-spacing:1.2px;color:#a9c6e9;text-transform:uppercase;font-weight:700}
+.ph small{color:var(--mut);font-size:11px}
+/* narration */
+.narr{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:14px;align-items:center;margin-bottom:10px;padding:9px 14px;background:linear-gradient(90deg,#10233c,#0b1525 70%);border:1px solid var(--line2);border-radius:10px;min-height:64px}
+.phases{display:flex;align-items:center;gap:4px}
+.phases span{font:700 10.5px var(--mono);letter-spacing:1px;padding:5px 9px;border-radius:6px;color:var(--dim);border:1px solid #1e3048;transition:.3s}
+.phases i{color:#2d4563;font-style:normal}
+.phases span.on.b{color:var(--green);border-color:#2f7d66;background:#0f3328}
+.phases span.on.d{color:var(--red);border-color:#7d2f3c;background:#3a1520;animation:blink 1.4s infinite}
+.phases span.on.a{color:var(--cyan);border-color:#2b6a80;background:#12304a}
+@keyframes blink{50%{opacity:.6}}
+.ntag{font:700 10.5px var(--mono);letter-spacing:1px;padding:6px 10px;border-radius:6px;background:#12304a;color:var(--cyan);text-align:center;min-width:110px}
+.ntag.amber{background:#3a2c10;color:var(--amber)}.ntag.red{background:#3a1520;color:var(--red)}.ntag.green{background:#0f3328;color:var(--green)}.ntag.violet{background:#251c45;color:var(--violet)}.ntag.blue{background:#0f2747;color:var(--blue)}
+.narr h2{margin:0;font-size:16.5px;font-weight:700}
+.narr p{margin:3px 0 0;color:#a4b6cd;font-size:12.5px}
+.nright{text-align:right;font:11px var(--mono);color:var(--mut)}
+.nprog{height:4px;background:#1d2f47;border-radius:2px;margin-top:6px;overflow:hidden;width:150px;margin-left:auto}
+.nprog i{display:block;height:100%;width:0;background:var(--cyan);transition:width .3s}
+/* main grid */
+.main{display:grid;grid-template-columns:300px minmax(0,1fr) 360px;gap:10px;align-items:start}
+.lib{max-height:560px;overflow:auto;padding-right:3px}
+.fil{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.grp{margin:8px 0 3px;font:700 10px var(--mono);letter-spacing:1px;color:var(--dim);display:flex;align-items:center;gap:6px}
+.grp i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.uc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 6px;align-items:center;padding:6px 8px;border:1px solid #1b2d44;border-radius:7px;margin-bottom:4px;cursor:pointer;background:#0a1525;transition:.2s}
+.uc:hover{border-color:var(--line2);background:#0d1b2f}
+.uc b{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.uc small{grid-column:1/-1;color:var(--dim);font:10px var(--mono)}
+.uc .go{font-size:10.5px;padding:2px 7px;border-radius:5px;border:1px solid var(--line2);color:var(--mut);background:none}
+.uc.run{border-color:var(--cyan);background:#0d2335}.uc.run .go{color:var(--cyan);border-color:var(--cyan)}
+.uc.done b::after{content:" ✓";color:var(--green)}
+.env label{display:block;color:var(--mut);font-size:11px;margin:8px 0 4px}
+.env input[type=range]{width:100%;accent-color:var(--cyan)}
+.chk{display:flex;gap:7px;align-items:center;color:var(--mut);font-size:11.5px;margin-top:8px}
+/* stage */
+.stage{position:relative}
+.stabs{display:flex;gap:4px}
+.stchips{display:flex;gap:6px;flex-wrap:wrap}
+#car,#fleet{width:100%;height:auto;display:block}
+#board{min-height:420px}
+.viewbox{position:relative;background:radial-gradient(ellipse at 50% 45%,#10263c 0%,#0a1424 60%,#08111e 100%);border:1px solid #1b2e47;border-radius:10px;overflow:hidden}
+#car .body{fill:#0d1d30;stroke:#3a6c8c;stroke-width:2}
+#car .cabin{fill:none;stroke:#244a66;stroke-width:1.2;stroke-dasharray:5 4}
+#car .bus{stroke:#24506a;stroke-width:1.2;stroke-dasharray:3 3;fill:none}
+#car .bus.hot{stroke:#ff6b7d;stroke-dasharray:0;stroke-width:1.8}
+#car .pt rect{fill:#10263a;stroke:#2f5675;stroke-width:1.3;transition:fill .3s,stroke .3s;cursor:pointer}
+#car .pt text{fill:#7f9bb8;font-size:8.5px;pointer-events:none;font-weight:600}
+#car .pt:hover rect{stroke:var(--cyan)}
+#car .pt.edge rect{stroke:#45d9ed;fill:#0f2a3d}
+#car .pt.edge text{fill:#9fe6f2}
+#car .pt.watch rect{stroke:#f5b44d;fill:#2c2410;stroke-width:2}
+#car .pt.watch text{fill:#f5d08a}
+#car .pt.fault rect{stroke:#ff4d63;fill:#4a1220;stroke-width:2.4;animation:pf 1s infinite}
+#car .pt.fault text{fill:#ffd0d6}
+#car .pt.isolated rect{stroke:#ff6b7d;fill:#2a1018;stroke-width:2.2;stroke-dasharray:4 3}
+#car .pt.isolated text{fill:#ff9aa6}
+#car .pt.pending rect{stroke:#f5b44d;fill:#221d10;stroke-dasharray:4 3;stroke-width:1.8}
+#car .pt.fixed rect{stroke:#54e6b0;fill:#0f2e26;stroke-width:2}
+#car .pt.fixed text{fill:#a6f3d6}
+@keyframes pf{0%,100%{fill:#4a1220}50%{fill:#7a1a2c}}
+#car .halo{fill:#ff4d63;opacity:.18;animation:hl 1.2s infinite}
+@keyframes hl{0%,100%{opacity:.08}50%{opacity:.32}}
+#car .co rect{fill:#150b12;stroke:#ff6b7d;stroke-width:1.2}
+#car .co.watch rect,#car .co.pending rect{stroke:#f5b44d;fill:#1c160b}
+#car .co.fixed rect{stroke:#54e6b0;fill:#0b1c17}
+#car .co.isolated rect{stroke:#ff6b7d}
+#car .co text{font-size:10px;fill:#ffd0d6}
+#car .co.watch text,#car .co.pending text{fill:#f5d08a}
+#car .co.fixed text{fill:#a6f3d6}
+#car .co .c1{font-weight:700;font-size:10.5px}
+#car .co line{stroke:#ff6b7d;stroke-width:1}
+#car .co.watch line,#car .co.pending line{stroke:#f5b44d}#car .co.fixed line{stroke:#54e6b0}
+.trans{position:absolute;inset:0;background:#050b15e8;display:none;align-items:center;justify-content:center;z-index:8;text-align:center}
+.trans.show{display:flex}
+.trans small{color:var(--cyan);font:700 11px var(--mono);letter-spacing:1.5px}
+.trans h3{margin:6px 0 4px;font-size:22px}
+.trans p{color:#a4b6cd;margin:0 0 12px;max-width:520px}
+.trans .cd{font:700 40px var(--mono);color:var(--cyan)}
+.pop{position:absolute;z-index:9;background:#0f1d31;border:1px solid var(--cyan);border-radius:9px;padding:8px;min-width:240px;display:none;box-shadow:0 8px 30px #000a}
+.pop.show{display:block}
+.pop h4{margin:0 0 6px;font-size:12px;color:var(--cyan)}
+.pop div{padding:5px 6px;border-radius:5px;cursor:pointer;font-size:12px}
+.pop div:hover{background:#16304a}
+.pop div small{color:var(--dim);font:10px var(--mono);margin-left:6px}
+.bda{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:9px}
+.bc{border:1px solid #1f324b;border-radius:9px;padding:8px 10px;background:#091321;transition:.3s;min-width:0}
+.bc h4{margin:0 0 5px;font:700 10.5px var(--mono);letter-spacing:1px;display:flex;justify-content:space-between}
+.bc.b h4{color:var(--green)}.bc.d h4{color:var(--red)}.bc.a h4{color:var(--cyan)}
+.bc.live{box-shadow:0 0 0 1px currentColor inset}
+.bc.b.live{border-color:#2f7d66}.bc.d.live{border-color:#7d2f3c}.bc.a.live{border-color:#2b6a80}
+.bc .st{font-size:11.5px;color:#c3d2e4;min-height:16px;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bc .kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 8px;font-size:11.5px}
+.bc .kv span{color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bc .kv b{font:600 11.5px var(--mono);text-align:right}
+.bc .kv b.bad{color:var(--red)}.bc .kv b.good{color:var(--green)}
+/* workflow */
+.wfh{border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:6px}
+.wfh .code{font:700 11px var(--mono);color:var(--dim)}
+.wfh h3{margin:2px 0 4px;font-size:15px}
+.wfh p{margin:0;color:var(--mut);font-size:11.5px}
+.wfh .tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.tg{font:600 10px var(--mono);padding:2px 7px;border-radius:4px;background:#132a40;color:#9fd8e3}
+.tg.red{background:#3a1520;color:#ff9aa6}.tg.amber{background:#3a2c10;color:var(--amber)}
+.wf{max-height:452px;overflow:auto}
+.wph{font:700 10px var(--mono);letter-spacing:1.2px;margin:8px 0 3px;padding-left:2px}
+.wph.b{color:var(--green)}.wph.d{color:var(--red)}.wph.a{color:var(--cyan)}
+.ws{display:grid;grid-template-columns:20px minmax(0,1fr);gap:7px;padding:5px 6px;border-radius:7px;border:1px solid transparent;transition:.25s;opacity:.55}
+.ws .n{width:20px;height:20px;border-radius:50%;border:1px solid var(--line2);font:700 10px/18px var(--mono);text-align:center;color:var(--mut)}
+.ws .l{font:700 9px var(--mono);letter-spacing:.8px;color:var(--dim)}
+.ws .t{font-size:12px;line-height:1.3}
+.ws .d{display:none;color:#a4b6cd;font-size:11.5px;margin-top:3px}
+.ws.done{opacity:.85}.ws.done .n{background:#0f3328;border-color:#2f7d66;color:var(--green)}
+.ws.cur{opacity:1;border-color:var(--cyan);background:#0d2335}
+.ws.cur .n{background:var(--cyan);color:#04212a;border-color:var(--cyan)}
+.ws.cur .d{display:block}
+.wctl{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap}
+/* flow svg */
+.row2{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:10px;margin-top:10px;align-items:start}
+#flow{width:100%;height:auto;display:block}
+#flow text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#flow .band{fill:#0a1424;stroke:#22344d;stroke-dasharray:4 4}
+#flow .bl,#flow .side{fill:#6f87a5;font-size:9.5px;letter-spacing:1.3px;font-weight:700}
+#flow .side2{fill:#4f6580;font-size:9px}
+#flow .nb>rect.b{fill:#0f1c2f;stroke:#2c4462;stroke-width:1.2;transition:fill .3s,stroke .3s}
+#flow .nb .t{fill:#dce8f8;font-size:11px;font-weight:700}
+#flow .nb .s{fill:#7f95b1;font-size:9px}
+#flow .nb .st{fill:#45d9ed;font-size:9px;font-weight:600;font-family:var(--mono)}
+#flow .nb.active>rect.b{stroke:#45d9ed;fill:#0f2a3d;stroke-width:2}
+#flow .nb.warn>rect.b{stroke:#f5b44d;fill:#2a2412;stroke-width:2}#flow .nb.warn .st{fill:#f5b44d}
+#flow .nb.alert>rect.b{stroke:#ff6b7d;fill:#2e1219;stroke-width:2}#flow .nb.alert .st{fill:#ff8a98}
+#flow .nb.ok>rect.b{stroke:#54e6b0;fill:#0f2a24;stroke-width:2}#flow .nb.ok .st{fill:#54e6b0}
+#flow .nb.done>rect.b{stroke:#33617a}
+#flow .nb.active>rect.b,#flow .nb.alert>rect.b,#flow .nb.warn>rect.b{filter:url(#glow)}
+#flow .gwt{fill:#f5d27a;font-size:10.5px;font-weight:700;letter-spacing:.6px}
+#flow .gws{fill:#a39373;font-size:9.5px}
+#flow .e{fill:none;stroke:#233954;stroke-width:1.4;transition:stroke .25s}
+#flow .e.ghost{stroke-opacity:0}
+#flow .e.hot{stroke:#4aa6c9;stroke-opacity:1;stroke-width:2}
+#flow .e.down{stroke:#ff6b7d;stroke-dasharray:5 4;stroke-opacity:1}
+#flow .lx{fill:#ff8a98;font-size:10px;font-weight:700}
+.legend{display:flex;gap:11px;flex-wrap:wrap;font-size:11px;color:var(--mut)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+/* stream */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
+.stats div{background:#091422;border:1px solid #23364d;border-radius:7px;padding:5px 8px}
+.stats small{display:block;color:var(--mut);font-size:10px}
+.stats b{font:600 14px var(--mono);color:var(--cyan)}
+#stream{height:430px;overflow:auto}
+.msg{border:1px solid #1d3049;border-left:3px solid var(--dim);border-radius:6px;padding:5px 7px;margin-bottom:6px;background:#091321;animation:fin .35s}
+@keyframes fin{from{opacity:0;transform:translateY(-4px)}to{opacity:1}}
+.msg .mh{display:flex;gap:6px;align-items:center;font:10px var(--mono);color:var(--dim)}
+.msg .tp{font-weight:700;color:var(--text);background:#16273d;border-radius:4px;padding:1px 6px}
+.msg .ts{margin-left:auto}
+.msg pre{margin:4px 0 0;font:10px/1.45 var(--mono);color:#a9bdd6;white-space:pre-wrap;word-break:break-all;max-height:110px;overflow:hidden}
+.msg.dim{opacity:.5}.msg.dim pre{max-height:15px}
+.m-events{border-left-color:var(--amber)}.m-alerts,.m-commands_ota{border-left-color:var(--green)}.m-security_events{border-left-color:var(--red)}
+.m-cloud_rca,.m-cloud_route,.m-cloud_twin,.m-cloud_ota{border-left-color:var(--cyan)}.m-weather,.m-grid_status,.m-traffic{border-left-color:var(--violet)}
+/* personas */
+.personas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.15fr);gap:10px;margin-top:10px;align-items:start}
+.cluster{position:relative;background:radial-gradient(ellipse at 50% 0%,#132a44,#070f1c 75%);border:1px solid #23405f;border-radius:16px;padding:10px 12px;min-height:330px;overflow:hidden}
+.cl-top{display:flex;justify-content:space-between;font:600 10.5px var(--mono);color:var(--mut)}
+.cl-mid{display:grid;grid-template-columns:1fr 1.1fr 1fr;align-items:center;margin:4px 0}
+.spd{text-align:center}.spd b{display:block;font:300 44px/1 system-ui}.spd small{color:var(--mut)}
+.gauge small{display:block;color:var(--mut);font-size:10px;letter-spacing:1px}
+.gauge b{font-size:16px}
+.gauge .bar{height:5px;background:#1d2f47;border-radius:3px;overflow:hidden;margin:3px 0}
+.gauge .bar i{display:block;height:100%;background:var(--green);transition:width .4s,background .4s}
+.gauge.r{text-align:right}
+.ar{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;align-items:center;background:#0a1626;border:1px solid #1b2e47;border-radius:9px;padding:6px 8px;margin:4px 0}
+.ar svg{width:150px;height:auto}
+.ar .dtc{font:700 13px var(--mono)}
+.ar .dtc.on{color:var(--red)}
+.ar small{display:block;color:var(--mut);font-size:11px}
+.dal{display:none;margin:5px 0;border-radius:8px;padding:6px 10px;font-size:12px;background:#132a44;border-left:3px solid var(--cyan)}
+.dal b{display:block;font-size:12.5px}
+.dal.warn{background:#2c2410;border-color:var(--amber)}.dal.alert{background:#2e1219;border-color:var(--red)}.dal.ok{background:#0f2a24;border-color:var(--green)}
+.coach{display:none;font-size:11.5px;color:#cfe9ff;background:#10263c;border:1px dashed #2b6a80;border-radius:8px;padding:5px 9px;margin:4px 0}
+.coach b{color:var(--cyan)}
+.savebtn{width:100%;margin-top:6px;border-color:#6a4fd0;color:#cfc2ff}
+.consent{position:absolute;inset:0;background:#050b15e6;display:none;align-items:center;justify-content:center;padding:14px;z-index:5}
+.consent.show{display:flex}
+.cbox{background:#0f1d31;border:1px solid var(--cyan);border-radius:12px;padding:14px;width:100%;max-width:330px;box-shadow:0 0 30px #45d9ed40}
+.cbox small{color:var(--cyan);font:700 10px var(--mono);letter-spacing:1px}
+.cbox h4{margin:4px 0 6px;font-size:15px}
+.cbox p{margin:0 0 8px;color:#b3c4d9;font-size:12px}
+.cbox .sig{font:10px var(--mono);color:var(--green);margin-bottom:10px}
+.cbox .btns{display:flex;gap:8px}.cbox .btns button{flex:1}
+.cbar{height:3px;background:#1d2f47;border-radius:2px;margin-top:10px;overflow:hidden}.cbar i{display:block;height:100%;width:0;background:var(--cyan)}
+.toast{position:absolute;left:12px;right:12px;bottom:12px;background:#251c45;border:1px solid #6a4fd0;color:#e2dbff;border-radius:8px;padding:7px 10px;font-size:12px;display:none;z-index:6}
+.svc-empty{color:var(--mut);font-size:12px;padding:14px 4px;text-align:center}
+.svc-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px}
+.svc-h b{font-size:13.5px;display:block}.svc-h small{color:var(--mut);font-size:11px}
+.badge{font:700 10.5px var(--mono);padding:3px 8px;border-radius:5px;background:#0f3328;color:var(--green);white-space:nowrap}
+.badge.amber{background:#3a2c10;color:var(--amber)}.badge.red{background:#3a1520;color:var(--red)}.badge.cyan{background:#12304a;color:var(--cyan)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:11.5px;margin:5px 0}
+.kv span{color:var(--mut)}
+.rank .r{display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:4px 6px;align-items:center;font-size:11.5px;margin:3px 0}
+.rank .r .bar{grid-column:1/-1;height:5px;background:#1d2f47;border-radius:3px;overflow:hidden}
+.rank .r .bar i{display:block;height:100%;background:var(--amber);width:0;transition:width .9s}
+.rank .r:first-child .bar i{background:var(--red)}
+.rank .r b{text-align:right;font:600 11px var(--mono)}
+.h5{font-size:10px;letter-spacing:1.1px;color:var(--dim);font-weight:700;margin-top:8px;text-transform:uppercase}
+ul.fix{margin:4px 0 0;padding-left:16px;font-size:11.5px;color:#c3d2e4}ul.fix li{margin:2px 0}
+.replay{margin-top:8px;border:1px solid #3c2f78;border-radius:9px;padding:8px;background:#0e0b1f}
+.replay .rh{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11.5px}
+.replay .rh b{color:#cfc2ff}
+.replay canvas{height:90px;margin-top:6px}
+.replay .rt{font:10.5px var(--mono);color:var(--mut);margin-top:4px;display:flex;justify-content:space-between}
+.replay .rev{font-size:11px;color:#cfc2ff;min-height:15px;margin-top:3px}
+.tabs{display:flex;gap:3px;flex-wrap:wrap}
+.tabs button{padding:3px 8px;font-size:11px;border-radius:5px}
+.oemc{min-height:280px}
+.tl{max-height:280px;overflow:auto}
+.tl div{display:grid;grid-template-columns:52px 54px 1fr;gap:6px;padding:4px 0;border-bottom:1px solid #182a40;font-size:11.5px}
+.tl .t{font:10.5px var(--mono);color:var(--dim)}.tl .v{font:600 10.5px var(--mono);color:var(--mut)}
+.tl .warn{color:var(--amber)}.tl .alert{color:var(--red)}.tl .ok{color:var(--green)}
+.checks{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:8px 0}
+.checks div{background:#091422;border:1px solid #23364d;border-radius:7px;padding:6px 8px;font-size:11px;color:var(--mut)}
+.checks b{display:block;font-size:12px;color:var(--text)}.checks .y b{color:var(--green)}.checks .p b{color:var(--amber)}
+.wave{display:grid;grid-template-columns:120px 1fr 52px;gap:8px;align-items:center;font-size:11.5px;margin:5px 0}
+.wave .bar{height:7px;background:#1d2f47;border-radius:4px;overflow:hidden}.wave .bar i{display:block;height:100%;background:var(--green);transition:width .5s}
+.wave.halt .bar i{background:var(--red)}
+.wave b{font:600 11px var(--mono);text-align:right}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.tile{background:#091422;border:1px solid #23364d;border-radius:8px;padding:8px 9px}
+.tile small{color:var(--mut);font-size:10.5px;display:block;min-height:26px}
+.tile b{font-size:20px;color:var(--cyan)}.tile b em{font-style:normal;font-size:11px;color:var(--mut);margin-left:3px}
+.note{color:var(--dim);font-size:10.5px;margin-top:8px}
+canvas{display:block;width:100%}
+.tbl{width:100%;border-collapse:collapse;font-size:11.5px}
+.tbl td,.tbl th{padding:5px 6px;border-bottom:1px solid #182a40;text-align:left;vertical-align:middle}
+.tbl th{color:var(--dim);font-weight:600;font-size:10.5px;text-transform:uppercase;letter-spacing:.6px}
+.tbl tr.hl td{background:#2a1119}.tbl tr.ok td{background:#0e2620}.tbl tr.cy td{background:#0d2335}
+.cbar2{height:7px;background:#1d2f47;border-radius:4px;overflow:hidden;min-width:60px}.cbar2 i{display:block;height:100%;transition:width .6s}
+.hm{display:inline-block;min-width:46px;text-align:center;border-radius:4px;padding:2px 4px;font:600 11px var(--mono)}
+/* charts */
+.charts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
+.chart{background:#091422;border:1px solid #23364d;border-radius:9px;padding:8px}
+.chart small{color:var(--mut);font-size:11px}
+.chart strong{display:block;font-size:17px;margin:1px 0 3px}
+.chart canvas{height:110px}
+.row5{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:10px;align-items:start}
+.chain{max-height:250px;overflow:auto}
+.blk{display:grid;grid-template-columns:30px 1fr;gap:6px;padding:5px 0;border-bottom:1px solid #182a40;font-size:11px}
+.blk .n{font:600 10.5px var(--mono);color:var(--dim)}.blk .a{color:#c3d2e4}
+.blk .h{font:9.5px var(--mono);color:var(--dim)}.blk .h b{color:var(--green);font-weight:500}
+.blk.bad .a,.blk.bad .h b{color:var(--red)}
+.vres{font-size:11.5px;margin:6px 0;padding:6px 8px;border-radius:6px;background:#0f2a24;color:var(--green);display:none}.vres.bad{background:#2e1219;color:var(--red)}
+.dtcl{max-height:290px;overflow:auto}
+footer{color:var(--dim);font-size:11px;padding:8px 2px 18px}
+kbd{font:10px var(--mono);border:1px solid var(--line2);border-radius:3px;padding:0 4px;color:var(--mut)}
+.ov{position:fixed;inset:0;background:#040912ee;z-index:60;display:none;align-items:center;justify-content:center;padding:20px}
+.ov.show{display:flex}
+.ovbox{max-width:960px;width:100%;background:linear-gradient(160deg,#111f35,#0b1525);border:1px solid var(--line2);border-radius:16px;padding:24px 26px;max-height:94vh;overflow:auto}
+.ovbox h2{margin:0 0 4px;font-size:24px}
+.ovbox .lead{color:#b3c4d9;font-size:14px;margin:0 0 14px}
+.ovgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 16px}
+.ovgrid div{background:#091422;border:1px solid #23364d;border-radius:9px;padding:10px 12px}
+.ovgrid b{display:block;font-size:13px;margin-bottom:3px}.ovgrid span{color:var(--mut);font-size:12px}
+.ovbtns{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ovbtns button{padding:10px 16px;font-size:13px}
+.ovcd{color:var(--mut);font-size:12.5px}
+@media(max-width:1500px){.main{grid-template-columns:260px minmax(0,1fr)}.wfp{grid-column:1/-1}.wf{max-height:none}.row2{grid-template-columns:1fr}.charts{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:1100px){.personas{grid-template-columns:1fr 1fr}.personas>.panel:last-child{grid-column:1/-1}.row5{grid-template-columns:1fr}}
+@media(max-width:860px){.main{grid-template-columns:1fr}.personas{grid-template-columns:1fr}.charts{grid-template-columns:1fr 1fr}.narr{grid-template-columns:1fr}.nright{text-align:left}.bda{grid-template-columns:1fr}.ovgrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><h1>NEXUS <span>/</span> VEI</h1><small>Quantara Vehicle Event Intelligence on the Condense real-time pipeline · Configure 2026</small></div>
+  <div class="seg" id="modeSeg"><button data-m="auto" class="on" title="A">Auto tour</button><button data-m="manual" title="M">Manual control</button></div>
+  <select id="tourSel" title="Which scenarios the auto tour plays"><option value="hl">Tour: 6 highlights (~6 min)</option><option value="all">Tour: full library (26 use cases)</option></select>
+  <div class="hgap"></div>
+  <span class="chip"><span class="dot" id="ldot"></span>Edge link <b id="lstat">5G</b></span>
+  <span class="chip">Sim <b id="clock">T+00:00</b></span>
+  <div class="ctrl">
+    <button id="bPause" title="Space">Pause</button>
+    <button id="bStep" title="S">Step mode: off</button>
+    <button id="bNext" title="N or →">Next step ›</button>
+    <button id="bRestart" title="Restart this scenario">↺ Restart</button>
+    <button id="bSpeed">Speed 1×</button>
+    <button id="bReset" title="R">Reset</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="narr">
+    <div class="phases" id="phases"><span class="b">BEFORE</span><i>›</i><span class="d">DURING</span><i>›</i><span class="a">AFTER</span></div>
+    <div class="ntag" id="ntag">READY</div>
+    <div><h2 id="ntitle">Pick a scenario or let the auto tour run</h2><p id="ndetail">Each scenario shows the car before the fault, while it happens and after it is resolved, with the full edge → Condense → cloud → people workflow.</p></div>
+    <div class="nright"><div id="ncount">—</div><div class="nprog"><i id="nprog"></i></div><div id="nmode" style="margin-top:4px">AUTO TOUR</div></div>
+  </section>
+
+  <div class="main">
+    <aside class="panel">
+      <div class="ph"><h2>Scenario library</h2><small>click to induce</small></div>
+      <div class="fil" id="fil"></div>
+      <div class="lib" id="lib"></div>
+      <div class="env" style="border-top:1px solid var(--line);margin-top:8px;padding-top:4px">
+        <label>Edge link</label>
+        <div class="seg" id="lseg" style="display:flex"><button data-l="5g" class="on" style="flex:1">5G</button><button data-l="lte" style="flex:1">LTE</button><button data-l="offline" class="off" style="flex:1">Offline</button></div>
+        <label>Ambient temperature · <span id="ambv">32</span> °C</label><input type="range" id="amb" min="0" max="48" value="32">
+        <label class="chk"><input type="checkbox" id="autoc" checked> Driver accepts consent prompts after 4 s</label>
+        <label class="chk"><input type="checkbox" id="idleresume" checked> Resume auto tour after 60 s idle</label>
+      </div>
+    </aside>
+
+    <section class="panel stage" id="pstage">
+      <div class="ph">
+        <div class="stabs" id="stabs"><button data-v="car" class="sm on">Vehicle</button><button data-v="fleet" class="sm">Fleet map</button><button data-v="board" class="sm">Ops board</button></div>
+        <div class="stchips"><span class="chip">Vehicle <b id="svh">EV-042</b></span><span class="chip">DTC <b id="sdtc">none</b></span><span class="chip">Risk <b id="srisk">6 %</b></span><span class="chip">Edge <b id="sedge">monitoring</b></span></div>
+      </div>
+      <div class="viewbox">
+        <svg id="car" viewBox="0 0 720 384" role="img" aria-label="Top view of the vehicle with component status"></svg>
+        <svg id="fleet" viewBox="0 0 720 384" style="display:none"></svg>
+        <div id="board" style="display:none;padding:12px"></div>
+        <div class="trans" id="trans"><div><small id="trk">NEXT SCENARIO</small><h3 id="trt"></h3><p id="trp"></p><div class="cd" id="trc">5</div><div style="display:flex;gap:8px;justify-content:center;margin-top:10px"><button class="primary" id="trGo">Start now</button><button id="trStop">Stop tour</button></div></div></div>
+        <div class="pop" id="pop"></div>
+      </div>
+      <div class="bda">
+        <div class="bc b" id="bcB"><h4>BEFORE<span id="btB"></span></h4><div class="st" id="bsB">—</div><div class="kv" id="bkB"></div></div>
+        <div class="bc d" id="bcD"><h4>DURING · worst<span id="btD"></span></h4><div class="st" id="bsD">—</div><div class="kv" id="bkD"></div></div>
+        <div class="bc a" id="bcA"><h4>AFTER<span id="btA"></span></h4><div class="st" id="bsA">—</div><div class="kv" id="bkA"></div></div>
+      </div>
+    </section>
+
+    <aside class="panel wfp">
+      <div class="ph"><h2>Workflow</h2><small id="wfs">—</small></div>
+      <div class="wfh" id="wfh"><div class="code">NO SCENARIO</div><h3>Waiting to start</h3><p>The steps of the running scenario appear here, grouped by phase. The current step is expanded.</p></div>
+      <div class="wf" id="wf"></div>
+      <div class="wctl"><button class="sm" id="wNext">Next step ›</button><button class="sm" id="wPause">Pause</button><button class="sm" id="wRestart">Restart</button><button class="sm" id="wSkip">Skip scenario »</button></div>
+    </aside>
+  </div>
+
+  <div class="row2">
+    <div class="panel" id="pflow">
+      <div class="ph"><h2>Live system flow · edge → Condense → cloud → people</h2>
+        <div class="legend"><span><i style="background:#45d9ed"></i>Telemetry</span><span><i style="background:#f5b44d"></i>Event / DTC</span><span><i style="background:#54e6b0"></i>Command / result</span><span><i style="background:#ff6b7d"></i>Attack / security</span><span><i style="background:#a68bff"></i>External feed</span></div></div>
+      <svg id="flow" viewBox="0 0 1200 524" role="img" aria-label="Architecture flow"></svg>
+    </div>
+    <div class="panel">
+      <div class="ph"><h2>Condense topic stream</h2><label class="chk" style="margin:0"><input type="checkbox" id="hidetele"> hide telemetry</label></div>
+      <div class="stats"><div><small>Fleet msgs/s</small><b id="mrate">2.1k</b></div><div><small>p95 latency</small><b id="mlat">42 ms</b></div><div><small>Consumer lag</small><b id="mlag">0</b></div></div>
+      <div id="stream"></div>
+    </div>
+  </div>
+
+  <div class="personas">
+    <div class="panel" id="pdriver">
+      <div class="ph"><h2>Driver cluster / app</h2><small id="dveh">EV-042</small></div>
+      <div class="cluster">
+        <div class="cl-top"><span id="dmode" style="color:var(--green)">NORMAL</span><span id="dtime">09:02</span><span id="dlink">5G ▪▪▪</span></div>
+        <div class="cl-mid">
+          <div class="gauge"><small>CHARGE</small><b id="dsoc">68%</b><div class="bar"><i id="dsocb"></i></div><small id="drange">250 km</small></div>
+          <div class="spd"><b id="dspd">60</b><small>km/h</small></div>
+          <div class="gauge r"><small>BATTERY</small><b id="dtemp">34°C</b><div class="bar"><i id="dtempb"></i></div><small id="dpow">Power 100%</small></div>
+        </div>
+        <div class="ar"><svg id="mini" viewBox="0 0 720 384"></svg><div><div class="dtc" id="ddtc">No active codes</div><small id="ddtcx">Edge DTC library: 412 codes on the vehicle</small></div></div>
+        <div class="dal" id="dal"><b id="dalt"></b><span id="dalx"></span></div>
+        <div class="coach" id="coach"><b>Eco-coaching · </b><span id="coachx"></span></div>
+        <button class="savebtn" id="bSave">● Save last 30 min for my service centre</button>
+        <div class="toast" id="toast"></div>
+        <div class="consent" id="consent"><div class="cbox"><small>CONSENT REQUIRED</small><h4 id="ctitle"></h4><p id="ctext"></p><div class="sig">✓ Signed by Quantara · verified on the vehicle before install</div><div class="btns"><button class="primary" id="cyes">Accept</button><button id="cno">Not now</button></div><div class="cbar"><i id="cbar"></i></div></div></div>
+      </div>
+    </div>
+    <div class="panel" id="pservice">
+      <div class="ph"><h2>Service-centre portal</h2><small id="sjob">No open job cards</small></div>
+      <div id="svc"></div>
+      <div id="replayBox"></div>
+    </div>
+    <div class="panel" id="poem">
+      <div class="ph"><h2>Quantara OEM console</h2><div class="tabs" id="otabs"></div></div>
+      <div class="oemc" id="oem"></div>
+    </div>
+  </div>
+
+  <section class="panel" style="margin-top:10px">
+    <div class="ph"><h2>Live telemetry · <span id="tveh">EV-042</span></h2><small>Shaded red = during the event · shaded blue = after · dashed = threshold · labelled markers = fault, DTC, edge action, command</small></div>
+    <div class="charts" id="charts"></div>
+  </section>
+
+  <div class="row5">
+    <div class="panel"><div class="ph"><h2>DTC simulation library</h2><small>click a code to simulate it on the car</small></div><div class="dtcl"><table class="tbl" id="dtcTbl"></table></div></div>
+    <div class="panel" id="paudit"><div class="ph"><h2>Hash-chained audit log</h2><small id="ccount">0 blocks</small></div>
+      <div style="display:flex;gap:6px"><button class="sm" id="bVerify">Verify chain</button><button class="sm" id="bTamper">Tamper test</button></div>
+      <div class="vres" id="vres"></div><div class="chain" id="chain"></div></div>
+  </div>
+  <footer>All vehicles, signals, DTC events, costs and AI decisions are synthetic and run in the browser. No real vehicle commands are issued. Quantara is a demo OEM name. Keys: <kbd>A</kbd> auto tour · <kbd>M</kbd> manual · <kbd>Space</kbd> pause · <kbd>N</kbd>/<kbd>→</kbd> next step · <kbd>S</kbd> step mode · <kbd>R</kbd> reset · <kbd>F</kbd> full screen</footer>
+</div>
+
+<div class="ov show" id="intro"><div class="ovbox">
+  <small style="color:var(--cyan);font:700 11px var(--mono);letter-spacing:1.5px">CONFIGURE 2026 · CONDENSE × BOSCH MPS MOBILITY HACKATHON</small>
+  <h2>Quantara Vehicle Event Intelligence</h2>
+  <p class="lead">26 real-world EV events across 6 services. For each one you see the car before, during and after the event, and every hop from the edge to Condense, the cloud services and back to the driver, service centre and Quantara engineering.</p>
+  <div class="ovgrid">
+    <div><b>Edge first</b><span>Kuksa VSS signals, an on-car DTC library and IDS act in about 100 ms, even with no network.</span></div>
+    <div><b>Condense in the middle</b><span>Ingest → process → transform → route. Every DTC, scene capture, command and alert is a topic.</span></div>
+    <div><b>Safe way back to the car</b><span>Every command passes OTA + consent and the edge guard check. Signed, staged, with rollback.</span></div>
+  </div>
+  <div id="ovsvc" class="ovgrid" style="grid-template-columns:repeat(6,1fr);margin-top:0"></div>
+  <div class="ovbtns"><button class="primary" id="iAuto">▶ Start auto tour</button><button id="iManual">I will pick scenarios myself</button><span class="ovcd" id="iCd">Auto tour starts in 10 s</span></div>
+</div></div>
+
+<div class="ov" id="summary"><div class="ovbox">
+  <small style="color:var(--green);font:700 11px var(--mono);letter-spacing:1.5px">TOUR COMPLETE</small>
+  <h2>One pipeline. Every event handled before, during and after.</h2>
+  <p class="lead">What ran end to end on Condense in this session (synthetic values):</p>
+  <div class="tiles" id="sumtiles" style="margin-bottom:16px"></div>
+  <div class="ovbtns"><button class="primary" id="sClose">Back to dashboard</button><button id="sAgain">Run the tour again</button><button id="sAll">Run the full library</button></div>
+</div></div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const r1=x=>Math.round(x*10)/10;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const hex=n=>Array.from({length:n},()=>'0123456789abcdef'[Math.floor(Math.random()*16)]).join('');
+const COL={tele:'#45d9ed',evt:'#f5b44d',cmd:'#54e6b0',atk:'#ff6b7d',ext:'#a68bff'};
+const TIER={cli:'#a68bff',gw:'#f5c65b',svc:'#54e6b0',cnd:'#5aa8ff',veh:'#ff9f5a',ds:'#f5c65b',ext:'#8ba1bd'};
+
+/* ---------- SHA-256 for the audit chain ---------- */
+const isP=x=>{for(let i=2;i*i<=x;i++)if(x%i===0)return false;return true};
+const SHA_K=(()=>{const k=[];let n=2;while(k.length<64){if(isP(n)){const c=Math.cbrt(n);k.push(Math.floor((c-Math.floor(c))*4294967296)>>>0)}n++}return k})();
+const SHA_H=(()=>{const h=[];let n=2;while(h.length<8){if(isP(n)){const c=Math.sqrt(n);h.push(Math.floor((c-Math.floor(c))*4294967296)>>>0)}n++}return h})();
+function sha256(str){const m=new TextEncoder().encode(str),l=m.length,len=((l+9+63)>>6)<<6,b=new Uint8Array(len);b.set(m);b[l]=0x80;const dv=new DataView(b.buffer);dv.setUint32(len-4,(l*8)>>>0);dv.setUint32(len-8,Math.floor(l*8/4294967296));
+  const ror=(x,n)=>(x>>>n)|(x<<(32-n));let H=SHA_H.slice();const w=new Uint32Array(64);
+  for(let i=0;i<len;i+=64){for(let j=0;j<16;j++)w[j]=dv.getUint32(i+j*4);for(let j=16;j<64;j++){const x=w[j-15],y=w[j-2];w[j]=(w[j-16]+(ror(x,7)^ror(x,18)^(x>>>3))+w[j-7]+(ror(y,17)^ror(y,19)^(y>>>10)))>>>0}
+    let[a,bb,c,d,e,f,g,h]=H;for(let j=0;j<64;j++){const t1=(h+(ror(e,6)^ror(e,11)^ror(e,25))+((e&f)^(~e&g))+SHA_K[j]+w[j])>>>0;const t2=((ror(a,2)^ror(a,13)^ror(a,22))+((a&bb)^(a&c)^(bb&c)))>>>0;h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=bb;bb=a;a=(t1+t2)>>>0}
+    H=[H[0]+a,H[1]+bb,H[2]+c,H[3]+d,H[4]+e,H[5]+f,H[6]+g,H[7]+h].map(x=>x>>>0)}
+  return H.map(x=>x.toString(16).padStart(8,'0')).join('')}
+
+/* ---------- Architecture flow geometry ---------- */
+const N={},E={};
+function def(id,x,y,w,h,tier,title,sub){N[id]={id,x,y,w,h,cx:x+w/2,cy:y+h/2,tier,title,sub}}
+def('driver',170,10,270,50,'cli','Driver app / cluster',['Alerts, DTC on dial, consent, eco-coaching']);
+def('service',465,10,270,50,'cli','Service-centre portal',['Job card, RCA, 30-min scene replay']);
+def('oem',760,10,270,50,'cli','Quantara OEM console',['Timeline, OTA, twin, security, quality DB']);
+N.gw={id:'gw',x:170,y:84,w:860,h:28,cx:600,cy:98,tier:'gw'};
+const SVCS=['rca','route','twin','sec','ota','notif'];
+[['rca','RCA service',['Freeze frame + 2 h history','Ranked causes']],['route','Route optimiser',['Fleet (location, SoC) search','OSRM + station status']],['twin','Digital twin',['Physics model, profiles','Before / after compare']],
+ ['sec','Security service',['Trace, correlate','Patch builder, signer']],['ota','OTA + consent',['Guard ranges','Staged rollout, rollback']],['notif','Notification',['Cluster, service centre','Dashboard push']]].forEach((s,i)=>def(s[0],170+i*145,140,135,66,'svc',s[1],s[2]));
+[['ingest','1 · INGEST',['telemetry, gps, weather,','grid.status, events']],['process','2 · PROCESS',['Validate, dedupe','1–2 h sliding windows']],['transform','3 · TRANSFORM',['Map to VSS names','Enrich: weather + route']],['croute','4 · ROUTE',['cloud.rca · route · twin · ota','security.events · commands.ota']]].forEach((s,i)=>def(s[0],186+i*214,266,186,74,'cnd',s[1],s[2]));
+[['sim','Vehicle simulator',['EV + thermal physics, CAN','Event injector: faults,','grid, degradation, attack']],['kuksa','Kuksa databroker',['VSS signal tree','Speed, Battery.Temp,','Coolant.Flow, Motor.Current']],['rules','Edge rule engine',['DTC library > cause tree > fix','Thresholds + hysteresis','Freeze frame + 30 min scene']],['ids','Edge IDS',['Whitelist, rate, timing','Autoencoder score','Isolate segment, safe mode']],['act','Local actions + OTA client',['Cap current, cluster alert','Verify signature, guard','ranges, consent, rollback']]].forEach((s,i)=>def(s[0],186+i*169,414,152,82,'veh',s[1],s[2]));
+def('wx',18,266,128,60,'ext','Open-Meteo',['Weather API']);def('sumo',18,336,128,60,'ext','SUMO + OpenStreetMap',['Traffic, routes, altitude']);def('grid',18,406,128,60,'ext','Station + grid status',['Simulated feed']);
+[['tsdb','Time-series DB','Telemetry history'],['pg','Postgres','Events, consent, quality DB'],['hash','Hash-chained log','Append-only audit'],['obj','Object store','Freeze frames, scenes'],['redis','Redis','Live state, fan-out']].forEach((s,i)=>def(s[0],1054,166+i*66,128,54,'ds',s[1],[s[2]]));
+const STORES=['tsdb','pg','hash','obj','redis'];
+function edge(id,pts,ghost){E[id]={pts,ghost:!!ghost}}
+edge('sim-kuksa',[[262,455],[431,455]]);edge('kuksa-rules',[[431,455],[600,455]]);edge('rules-ids',[[600,455],[769,455]]);edge('ids-act',[[769,455],[938,455]]);
+edge('uplink',[[600,455],[600,372],[279,372],[279,303]]);edge('idsup',[[769,455],[769,379],[289,379],[289,303]]);edge('downlink',[[921,303],[921,384],[938,384],[938,455]]);
+edge('ingest-process',[[279,303],[493,303]]);edge('process-transform',[[493,303],[707,303]]);edge('transform-croute',[[707,303],[921,303]]);
+edge('wx-ingest',[[82,296],[279,296]]);edge('sumo-ingest',[[82,366],[162,366],[162,312],[279,312]]);edge('grid-ingest',[[82,436],[166,436],[166,320],[279,320]]);
+edge('croute-tsdb',[[921,303],[921,228],[1036,228],[1036,193],[1118,193]]);
+SVCS.forEach(s=>{const n=N[s];edge('c-'+s,[[921,303],[921,228],[n.cx,228],[n.cx,173]]);edge(s+'-gw',[[n.cx,173],[n.cx,98]]);
+  STORES.forEach(b=>edge(s+'-'+b,[[n.cx,173],[n.cx,216],[1042,216],[1042,N[b].cy],[1118,N[b].cy]]))});
+['driver','service','oem'].forEach(c=>edge('gw-'+c,[[N[c].cx,98],[N[c].cx,35]]));
+for(let i=0;i<SVCS.length;i++)for(let j=i+1;j<SVCS.length;j++){const a=SVCS[i],b=SVCS[j];edge(a+'~'+b,[[N[a].cx,173],[N[a].cx,126],[N[b].cx,126],[N[b].cx,173]],true)}
+const lk=(a,b)=>E[a+'~'+b]?a+'~'+b:'!'+b+'~'+a;
+const CND=['ingest-process','process-transform','transform-croute'];
+function buildFlow(){
+  let s=`<defs><filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+  const band=(x,y,w,h,l)=>`<rect class="band" x="${x}" y="${y}" width="${w}" height="${h}" rx="9"/><text class="bl" x="${x+10}" y="${y+15}">${l}</text>`;
+  s+=band(170,240,860,108,'CONDENSE PIPELINE · REAL TIME')+band(170,388,860,126,'VEHICLE (SIMULATED) · EDGE AGENT ON EACH CAR')+band(8,240,148,234,'EXTERNAL FEEDS')+band(1044,140,148,374,'DATA STORES');
+  s+=`<text class="side" x="14" y="30">CLIENTS</text><text class="side2" x="14" y="44">Driver · service · OEM</text><text class="side" x="14" y="96">GATEWAY</text><text class="side" x="14" y="166">BACKEND SERVICES</text><text class="side2" x="14" y="180">FastAPI · one container each</text>`;
+  s+='<g>';const drawn=new Set();
+  for(const id in E){const e=E[id],k=e.pts.map(p=>p.join(',')).join(' ');if(!e.ghost&&drawn.has(k))continue;drawn.add(k);s+=`<polyline id="e-${id}" class="e${e.ghost?' ghost':''}" points="${k}"/>`}
+  s+='</g>';
+  for(const id in N){const n=N[id];
+    if(id==='gw'){s+=`<g class="nb" id="n-gw"><rect class="b" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="7"/><text class="gwt" x="186" y="${n.y+18}">API GATEWAY</text><text class="gws" x="282" y="${n.y+18}">Auth + signed requests  ·  REST for commands and history  ·  WebSocket / SSE live stream  ·  Rate limiting</text><text class="st" id="st-gw" x="1018" y="${n.y+18}" text-anchor="end"></text></g>`;continue}
+    let t=`<g class="nb" id="n-${id}"><rect class="b" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="7"/><rect x="${n.x+6}" y="${n.y+1}" width="${n.w-12}" height="2.5" rx="1" fill="${TIER[n.tier]}" opacity=".85"/><text class="t" x="${n.x+8}" y="${n.y+17}">${n.title}</text>`;
+    n.sub.forEach((l,i)=>t+=`<text class="s" x="${n.x+8}" y="${n.y+30+i*11}">${l}</text>`);s+=t+`<text class="st" id="st-${id}" x="${n.x+8}" y="${n.y+n.h-7}"></text></g>`}
+  s+=`<g id="linkx" style="display:none"><circle cx="440" cy="372" r="8" fill="#2e1219" stroke="#ff6b7d"/><path d="M436 368l8 8M444 368l-8 8" stroke="#ff6b7d" stroke-width="2"/><text class="lx" x="453" y="368">LINK DOWN · edge acts alone, data queued</text></g><g id="pk"></g>`;
+  $('flow').innerHTML=s}
+/* packets on the flow diagram */
+const packets=[],hot={};
+function pathPts(spec){let pts=[];spec.forEach(s=>{const r=s[0]==='!',id=r?s.slice(1):s,e=E[id];if(!e){console.warn('edge?',id);return}pts=pts.concat(r?e.pts.slice().reverse():e.pts)});return pts}
+function send(spec,c='tele',o={}){const pts=pathPts(spec);if(pts.length<2)return;const seg=[];let L=0;for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);seg.push(d);L+=d}
+  const el=document.createElementNS('http://www.w3.org/2000/svg','circle');el.setAttribute('r',o.faint?2.4:4.2);el.setAttribute('fill',COL[c]);el.setAttribute('opacity',o.faint?.55:1);if(!o.faint)el.setAttribute('filter','url(#glow)');el.style.display='none';
+  $('pk').appendChild(el);packets.push({pts,seg,L,t:-(o.delay||0),dur:o.dur||clamp(L/300,.7,3.2),el,spec:o.faint?[]:spec.map(s=>s.replace('!','')),started:false})}
+function edgeEl(id){return $('e-'+id)||(E[id]?document.querySelector(`#flow polyline[points="${E[id].pts.map(p=>p.join(',')).join(' ')}"]`):null)}
+function stepPackets(dt){for(let i=packets.length-1;i>=0;i--){const p=packets[i];p.t+=dt;if(p.t<0)continue;
+  if(!p.started){p.started=true;p.el.style.display='';p.spec.forEach(id=>{hot[id]=(hot[id]||0)+1;const el=edgeEl(id);if(el)el.classList.add('hot')})}
+  const f=Math.min(1,p.t/p.dur);let d=f*p.L,k=0;while(k<p.seg.length-1&&d>p.seg[k]){d-=p.seg[k];k++}const a=p.pts[k],b=p.pts[k+1],q=p.seg[k]?d/p.seg[k]:1;
+  p.el.setAttribute('cx',a[0]+(b[0]-a[0])*q);p.el.setAttribute('cy',a[1]+(b[1]-a[1])*q);
+  if(f>=1){p.el.remove();packets.splice(i,1);p.spec.forEach(id=>{hot[id]--;if(hot[id]<=0){const el=edgeEl(id);if(el)el.classList.remove('hot')}})}}}
+function flows(list){(list||[]).forEach(f=>{const n=f[2]&&f[2].n||1;for(let k=0;k<n;k++)send(f[0],f[1],{delay:((f[2]&&f[2].d)||0)+k*.35})})}
+const NSt={};
+const DEF_ST={sim:'CAN @ 100 Hz',kuksa:'412 VSS signals',rules:'412 DTC rules armed',ids:'score 0.05',act:'standing by',process:'window 2 h',transform:'VSS 4.0 map',croute:'8 topics',rca:'idle',route:'idle',twin:'idle',sec:'idle',ota:'no campaign',notif:'idle',wx:'poll 15 min',sumo:'graph loaded',grid:'142 stations',driver:'connected',service:'connected',oem:'connected',gw:'p95 38 ms'};
+function setNode(id,cls){if(!N[id])return;NSt[id]=cls;$('n-'+id).setAttribute('class','nb '+(cls||''))}
+function setSt(id,txt){const e=$('st-'+id);if(e)e.textContent=txt}
+function clearNodes(){for(const id in N){setNode(id,'');setSt(id,DEF_ST[id]||'')}}
+
+/* ---------- Car stage (top view, front to the right, driver on the right side) ---------- */
+const PARTS={
+ motor:{l:'Rear motor',x:110,y:160,w:56,h:60,t:'Motor'},inverter:{l:'Inverter',x:172,y:160,w:46,h:60,t:'Inverter'},
+ obc:{l:'On-board charger',x:104,y:96,w:60,h:34,t:'OBC'},chargeport:{l:'Charge port',x:72,y:100,w:24,h:36,t:'CP'},
+ tcu:{l:'Telematics unit (TCU)',x:104,y:250,w:64,h:32,t:'TCU'},
+ pack:{l:'HV battery pack / enclosure',x:236,y:102,w:232,h:176,t:'',big:1},module3:{l:'Battery module 3',x:342,y:110,w:42,h:68,t:'M3'},
+ bms:{l:'BMS / BECM',x:440,y:110,w:24,h:68,t:'BMS'},contactor:{l:'HV contactors',x:440,y:186,w:24,h:68,t:'K'},
+ edge:{l:'NEXUS edge agent',x:478,y:104,w:46,h:52,t:'Edge',edge:1},gateway:{l:'Central gateway',x:478,y:164,w:46,h:52,t:'Gateway'},
+ obd:{l:'OBD-II port',x:484,y:254,w:36,h:24,t:'OBD'},cluster:{l:'Cluster / head unit',x:532,y:226,w:40,h:32,t:'HMI'},
+ camera:{l:'ADAS camera',x:540,y:170,w:30,h:38,t:'Cam'},dcdc:{l:'DC/DC converter (ICCU)',x:580,y:96,w:50,h:40,t:'DC/DC'},
+ pump:{l:'Coolant pump',x:582,y:164,w:42,h:48,t:'Pump'},lv:{l:'12 V battery',x:580,y:240,w:50,h:40,t:'12 V'},
+ radiator:{l:'Radiator',x:636,y:104,w:18,h:172,t:''},radar:{l:'Front radar',x:658,y:166,w:14,h:48,t:''},
+ wFL:{l:'Front-left wheel + suspension',x:520,y:48,w:72,h:26,t:'FL'},wFR:{l:'Front-right wheel + suspension',x:520,y:306,w:72,h:26,t:'FR'},
+ wRL:{l:'Rear-left wheel + suspension',x:140,y:48,w:72,h:26,t:'RL'},wRR:{l:'Rear-right wheel + suspension',x:140,y:306,w:72,h:26,t:'RR'}};
+for(const k in PARTS){const p=PARTS[k];p.cx=p.x+p.w/2;p.cy=p.y+p.h/2}
+const BUS=['bms','inverter','obc','tcu','obd','camera','radar','dcdc','cluster','edge','contactor'];
+const PS={};// part states {st, co, t}
+function setPart(id,st,co){if(!PARTS[id])return;if(!st||st==='ok'){delete PS[id]}else PS[id]={st,co:co||PS[id]&&PS[id].co||PARTS[id].l,t:performance.now()};renderCarParts()}
+function bodyPath(){return'M66 112 Q66 70 112 66 L604 66 Q664 70 676 128 L676 256 Q664 314 604 318 L112 318 Q66 314 66 272 Z'}
+function buildCar(){
+  let s=`<defs><radialGradient id="gHeat"><stop offset="0" stop-color="#ff4d63" stop-opacity=".9"/><stop offset="1" stop-color="#ff4d63" stop-opacity="0"/></radialGradient><radialGradient id="gCool"><stop offset="0" stop-color="#45d9ed" stop-opacity=".6"/><stop offset="1" stop-color="#45d9ed" stop-opacity="0"/></radialGradient></defs>`;
+  s+=`<path class="body" d="${bodyPath()}"/><rect class="cabin" x="252" y="86" width="290" height="212" rx="40"/>`;
+  s+=`<text x="694" y="196" fill="#4f6580" font-size="10" font-weight="700" transform="rotate(90 694 196)" text-anchor="middle">FRONT</text><text x="40" y="196" fill="#4f6580" font-size="10" font-weight="700" transform="rotate(-90 40 196)" text-anchor="middle">REAR</text>`;
+  s+=`<text x="560" y="300" fill="#3f5a78" font-size="9">driver</text>`;
+  s+='<g id="busg">'+BUS.map(b=>`<line class="bus" id="bus-${b}" x1="${PARTS.gateway.cx}" y1="${PARTS.gateway.cy}" x2="${PARTS[b].cx}" y2="${PARTS[b].cy}"/>`).join('')+'</g>';
+  s+=`<ellipse id="heatPack" cx="${PARTS.pack.cx}" cy="${PARTS.pack.cy}" rx="140" ry="100" fill="url(#gHeat)" opacity="0"/><ellipse id="heatInv" cx="${PARTS.inverter.cx}" cy="${PARTS.inverter.cy}" rx="70" ry="60" fill="url(#gHeat)" opacity="0"/><ellipse id="coolFx" cx="${PARTS.pump.cx}" cy="${PARTS.pump.cy}" rx="70" ry="70" fill="url(#gCool)" opacity="0"/>`;
+  s+='<g id="parts"></g><g id="halos"></g><g id="co"></g><g id="cpk"></g>';
+  $('car').innerHTML=s;renderCarParts()}
+function renderCarParts(){
+  let s='';
+  for(const k in PARTS){const p=PARTS[k],st=PS[k]?PS[k].st:'';
+    if(k==='pack'){s+=`<g class="pt ${st}" data-p="pack"><rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="8" style="fill-opacity:${st?1:.55}"/><text x="${p.x+8}" y="${p.y+p.h-7}">HV BATTERY PACK · 77 kWh</text></g>`;
+      for(let c=0;c<4;c++)for(let r=0;r<2;r++){if(c===2&&r===0)continue;s+=`<rect x="${246+c*48}" y="${110+r*76}" width="42" height="68" rx="4" fill="#0f2233" stroke="#24476a" pointer-events="none"/>`}continue}
+    s+=`<g class="pt ${st}${p.edge&&!st?' edge':''}" data-p="${k}"><rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="${k[0]==='w'?6:5}"/>${p.t?`<text x="${p.cx}" y="${p.cy+3}" text-anchor="middle">${p.t}</text>`:''}<title>${p.l}</title></g>`}
+  $('parts').innerHTML=s;
+  // halos + callouts
+  let h='',c='';const list=Object.entries(PS).sort((a,b)=>b[1].t-a[1].t).slice(0,3);const lanes={top:[],bot:[]};
+  list.forEach(([k,v])=>{const p=PARTS[k];if(v.st==='fault')h+=`<ellipse class="halo" cx="${p.cx}" cy="${p.cy}" rx="${p.w/2+16}" ry="${p.h/2+16}"/>`;
+    const lane=p.cy<192?'top':'bot';let x=clamp(p.cx-104,6,506);const L=lanes[lane];
+    for(let tries=0;tries<4&&L.some(o=>Math.abs(o-x)<214);tries++){x=x+214>506?Math.max(6,x-214):x+214}
+    L.push(x);const y=lane==='top'?6:344,ly=lane==='top'?42:344,py=lane==='top'?p.y:p.y+p.h;
+    const tag={fault:'FAULT',watch:'WATCH',isolated:'ISOLATED',pending:'SERVICE BOOKED',fixed:'FIXED ✓'}[v.st]||'';
+    c+=`<g class="co ${v.st}"><line x1="${x+104}" y1="${ly}" x2="${p.cx}" y2="${py}"/><rect x="${x}" y="${y}" width="208" height="34" rx="6"/><text class="c1" x="${x+8}" y="${y+14}">${tag} · ${p.l}</text><text x="${x+8}" y="${y+27}">${v.co}</text></g>`});
+  $('halos').innerHTML=h;$('co').innerHTML=c;
+  document.querySelectorAll('#car .pt').forEach(g=>g.onclick=e=>partPop(g.dataset.p,e));
+  renderMini();
+}
+function renderMini(){const col={fault:'#ff4d63',watch:'#f5b44d',isolated:'#ff6b7d',pending:'#f5b44d',fixed:'#54e6b0'};
+  let s=`<path d="${bodyPath()}" fill="#0d1d30" stroke="#3a6c8c" stroke-width="6"/>`;
+  for(const k in PARTS){const p=PARTS[k],st=PS[k]?PS[k].st:'';s+=`<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="6" fill="${st?col[st]:'#163049'}" opacity="${st?1:.7}"${st==='fault'?' class="mfault"':''}/>`}
+  $('mini').innerHTML=s}
+const carPk=[];
+function carSend(from,to,c='atk',n=3){for(let i=0;i<n;i++){const a=PARTS[from],g=PARTS.gateway,b=PARTS[to]||g;const pts=[[a.cx,a.cy],[g.cx,g.cy],[b.cx,b.cy]];
+  const el=document.createElementNS('http://www.w3.org/2000/svg','circle');el.setAttribute('r',4);el.setAttribute('fill',COL[c]);el.style.display='none';$('cpk').appendChild(el);carPk.push({pts,t:-i*.3,dur:1.3,el});
+  [from,to].forEach(x=>{const l=$('bus-'+x);if(l){l.classList.add('hot');setTimeout(()=>l.classList.remove('hot'),2500)}})}}
+function stepCarPk(dt){for(let i=carPk.length-1;i>=0;i--){const p=carPk[i];p.t+=dt;if(p.t<0)continue;p.el.style.display='';const f=Math.min(1,p.t/p.dur),seg=f<.5?0:1,q=f<.5?f*2:(f-.5)*2,a=p.pts[seg],b=p.pts[seg+1];
+  p.el.setAttribute('cx',a[0]+(b[0]-a[0])*q);p.el.setAttribute('cy',a[1]+(b[1]-a[1])*q);if(f>=1){p.el.remove();carPk.splice(i,1)}}}
+function carFx(){const v=AV();$('heatPack').setAttribute('opacity',clamp((v.temp-38)/16,0,.85));$('heatInv').setAttribute('opacity',clamp((v.invT-55)/25,0,.85));$('coolFx').setAttribute('opacity',v.flowT>14?.55:0)}
+function partPop(id,e){const list=UCS.filter(u=>u.parts.includes(id));const pop=$('pop'),box=$('pstage').querySelector('.viewbox').getBoundingClientRect();
+  pop.innerHTML=`<h4>${PARTS[id].l}</h4>`+(list.length?list.map(u=>`<div data-u="${u.id}">${u.name}<small>${u.dtc||u.id}</small></div>`).join(''):'<div style="color:var(--dim)">No scenario on this part yet</div>');
+  pop.style.left=clamp(e.clientX-box.left+8,0,box.width-250)+'px';pop.style.top=clamp(e.clientY-box.top+8,0,box.height-120)+'px';pop.classList.add('show');
+  pop.querySelectorAll('div[data-u]').forEach(d=>d.onclick=ev=>{ev.stopPropagation();pop.classList.remove('show');manualRun(d.dataset.u)});e.stopPropagation()}
+
+/* ---------- Fleet map ---------- */
+function renderFleet(){const F=S.fleet,sv=$('fleet');if(!F){sv.innerHTML=`<text x="360" y="190" text-anchor="middle" fill="#5f7590" font-size="13">Fleet view is used by ecosystem scenarios (grid failure, highway detour).</text>`;return}
+  let s=`<text x="14" y="22" fill="#6f87a5" font-size="11" font-weight="700" letter-spacing="1.2">${F.title}</text>`;
+  (F.zones||[]).forEach(z=>s+=`<rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="10" fill="${z.c}" opacity=".1" stroke="${z.c}" stroke-dasharray="4 3" stroke-opacity=".5"/><text x="${z.x+8}" y="${z.y+14}" fill="${z.c}" font-size="10" font-weight="700">${z.l}</text>`);
+  F.roads.forEach(r=>s+=`<polyline points="${r.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#17283e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`);
+  (F.paths||[]).forEach(p=>s+=`<polyline points="${p.pts.map(q=>q.join(',')).join(' ')}" fill="none" stroke="${p.c}" stroke-width="${p.w||3}" stroke-dasharray="${p.dash||''}" stroke-linecap="round" opacity=".9"/>`);
+  F.stations.forEach(st=>{const c=st.on?'#54e6b0':'#ff6b7d';s+=`<rect x="${st.x-8}" y="${st.y-8}" width="16" height="16" rx="3" fill="#08111e" stroke="${c}" stroke-width="2"/>${st.on?'':`<path d="M${st.x-5} ${st.y-5}l10 10M${st.x+5} ${st.y-5}l-10 10" stroke="#ff6b7d" stroke-width="2"/>`}<text x="${st.x+12}" y="${st.y-2}" fill="${c}" font-size="10" font-weight="700">${st.id}</text><text x="${st.x+12}" y="${st.y+10}" fill="#8ba1bd" font-size="9">${st.n}${st.on?' · '+st.free+' free':' · OFFLINE'}</text>`});
+  if(F.inc)s+=`<circle cx="${F.inc.x}" cy="${F.inc.y}" r="14" fill="#ff4d63" opacity=".25"/><path d="M${F.inc.x-7} ${F.inc.y-7}l14 14M${F.inc.x+7} ${F.inc.y-7}l-14 14" stroke="#ff6b7d" stroke-width="3"/><text x="${F.inc.x+16}" y="${F.inc.y+4}" fill="#ff8a98" font-size="10" font-weight="700">${F.inc.l}</text>`;
+  F.cars.forEach(c=>{const col=c.flag==='risk'?'#ff6b7d':c.flag==='ok'?'#54e6b0':c.soc<20?'#ff6b7d':c.soc<35?'#f5b44d':'#5aa8ff';
+    s+=`<g id="fc-${c.id}" transform="translate(${c.x},${c.y})">${c.flag?`<circle r="12" fill="${col}" opacity=".22"/>`:''}<circle r="5.5" fill="${col}" stroke="#04121e" stroke-width="1.5"/><text x="9" y="-4" fill="#dce8f8" font-size="9.5" font-weight="600">${c.id}</text><text x="9" y="8" fill="#8ba1bd" font-size="9">${Math.round(c.soc)} %${c.tag?' · '+c.tag:''}</text></g>`});
+  if(F.note)s+=`<rect x="12" y="338" width="696" height="34" rx="7" fill="#0b1830" stroke="#23405f"/><text x="24" y="359" fill="#cfe1f5" font-size="11.5">${F.note}</text>`;
+  sv.innerHTML=s}
+function fleetTick(dt){const F=S.fleet;if(!F)return;let moved=false;F.cars.forEach(c=>{if(c.tx==null)return;const dx=c.tx-c.x,dy=c.ty-c.y,d=Math.hypot(dx,dy);if(d<2)return;const st=Math.min(d,dt*14);c.x+=dx/d*st;c.y+=dy/d*st;c.soc=Math.max(3,c.soc-dt*.03);moved=true;const g=$('fc-'+c.id);if(g)g.setAttribute('transform',`translate(${c.x},${c.y})`)})}
+/* ---------- Ops board ---------- */
+function renderBoard(){const B=S.board,el=$('board');if(!B){el.innerHTML='<div class="svc-empty" style="padding-top:120px">The ops board is used by fleet-level scenarios: service triage, warranty risk, staged OTA, targeted recalls, regional calibration and factory baselines.</div>';return}
+  const cell=c=>typeof c==='object'&&c!==null?(c.bar!=null?`<div style="display:flex;align-items:center;gap:6px"><div class="cbar2" style="flex:1"><i style="width:${c.bar}%;background:${c.c||'#54e6b0'}"></i></div><b style="font:600 11px var(--mono);min-width:38px;text-align:right">${c.t||c.bar+'%'}</b></div>`:c.hm!=null?`<span class="hm" style="background:${c.hm>8?'#5a1626':c.hm>4?'#4a3510':'#0f3328'};color:${c.hm>8?'#ff9aa6':c.hm>4?'#f5d08a':'#a6f3d6'}">${c.hm.toFixed(1)} %</span>`:`<span style="color:${c.c}">${c.t}</span>`):c;
+  el.innerHTML=`<div class="svc-h"><div><b style="font-size:14px">${B.title}</b><small>${B.sub||''}</small></div>${B.badge?`<span class="badge ${B.badge[1]}">${B.badge[0]}</span>`:''}</div>
+   <table class="tbl"><tr>${B.cols.map(c=>`<th>${c}</th>`).join('')}</tr>${B.rows.map((r,i)=>`<tr class="${(B.cls&&B.cls[i])||''}">${r.map(c=>`<td>${cell(c)}</td>`).join('')}</tr>`).join('')}</table>${B.note?`<div class="note" style="font-size:11.5px;color:#a4b6cd;margin-top:10px">${B.note}</div>`:''}`}
+function setView(v){S.view=v;['car','fleet','board'].forEach(k=>$(k).style.display=k===v?'':'none');$('stabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='fleet')renderFleet();if(v==='board')renderBoard()}
+
+/* ---------- Vehicles + physics ---------- */
+const VEH={'EV-042':{label:'Quantara SUV',loc:'Hinjewadi, Pune',kmPct:3.7},'EV-063':{label:'Quantara hatchback',loc:'Kothrud, Pune',kmPct:3.2},'EV-018':{label:'Quantara delivery van',loc:'Wakad, Pune',kmPct:2.4},'EV-107':{label:'Quantara fleet taxi',loc:'Swargate, Pune',kmPct:3.4},'EV-089':{label:'Quantara SUV (new build)',loc:'Pimpri plant, end of line',kmPct:3.7}};
+const VS={},H={},MK={};
+function baseOf(){return{speedSet:60,speed:60,speedCap:130,soc:68,temp:34,flow:12,flowT:12,load:1,cap:1,cur:134,invT:44,v12:13.9,v12T:13.9,cell:18,cellT:18,ids:.05,idsT:.05,risk:6,riskT:6,regen:95,regenT:95,tp:35,tpT:35,amb:32,ambEff:32,chill:0,tau:6,drain:1,mode:'NORMAL'}}
+const HK=['t','temp','invT','flow','cur','soc','v12','cell','ids','risk','speed','regen','tp'];
+function initVehicles(){for(const id in VEH){VS[id]=baseOf();H[id]={};HK.forEach(k=>H[id][k]=[]);MK[id]=[]}}
+const AV=()=>VS[S.active];
+function phys(dt){S.t+=dt;
+  for(const id in VS){const v=VS[id];
+    v.speed=Math.max(0,v.speed+(Math.min(v.speedSet,v.speedCap)-v.speed)*.18+(v.speedSet>0?(Math.random()-.5)*.5:0));
+    v.flow=Math.max(0,v.flow+(v.flowT-v.flow)*.22+(Math.random()-.5)*.08);v.ambEff+=(v.amb-v.ambEff)*.06;
+    const I=(v.speed>0.5?(20+v.speed*1.9)*v.load*v.cap:4);v.cur=Math.max(0,I+(Math.random()-.5)*3);
+    v.temp+=(v.ambEff-v.chill+.00245*I*I/Math.max(v.flow,.8)-v.temp)*(dt/v.tau)+(Math.random()-.5)*.06;
+    v.invT+=(v.ambEff+6-v.chill*.5+.0035*I*I/Math.max(v.flow,.8)-v.invT)*(dt/5)+(Math.random()-.5)*.08;
+    v.soc=Math.max(3,v.soc-I*dt*.00012*v.drain);
+    v.v12+=(v.v12T-v.v12)*.12+(Math.random()-.5)*.02;v.cell=Math.max(0,v.cell+(v.cellT-v.cell)*.08+(Math.random()-.5)*.5);
+    v.ids=clamp(v.ids+(v.idsT-v.ids)*.35+(Math.random()-.5)*.02,0,1);v.risk=clamp(v.risk+(v.riskT-v.risk)*.18+(Math.random()-.5)*.4,0,100);
+    v.regen=clamp(v.regen+(v.regenT-v.regen)*.2+(Math.random()-.5)*.4,0,100);v.tp+=(v.tpT-v.tp)*.05+(Math.random()-.5)*.03;
+    const h=H[id];h.t.push(S.t);HK.slice(1).forEach(k=>h[k].push(v[k]));if(h.t.length>360)HK.forEach(k=>h[k].shift())}}
+function setVeh(p){Object.assign(AV(),p)}
+
+/* ---------- Global state ---------- */
+const S={speed:1,stepMode:false,mode:'auto',tour:'hl'};
+function resetState(){Object.assign(S,{paused:false,link:'5g',active:'EV-042',t:0,view:'car',oemTab:'timeline',twin:null,ota:null,sec:null,svc:null,fleet:null,board:null,consent:null,consentT:0,consentRetry:0,consentHold:null,timeline:[],
+  values:{incidents:0,avoided:0,downtime:0,cost:0,patched:0,edgeMs:[]},lag:0,topics:new Set(),done:new Set(),offsets:{},chain:[],tampered:null,teleT:0,gpsT:0,wxT:0,qdb:[],captures:[],replay:null,idle:0,trans:null,coach:'',dtc:null,filter:'all',lastConsent:'n/a'})}
+
+/* ---------- Driver cluster ---------- */
+function alertD(level,title,text){const d=$('dal');if(!level){d.style.display='none';return}d.className='dal '+level;d.style.display='block';$('dalt').textContent=title;$('dalx').textContent=text}
+function setCoach(t){S.coach=t;$('coach').style.display=t?'block':'none';$('coachx').textContent=t||''}
+function renderDriver(){const v=AV();$('dveh').textContent=S.active+' · '+VEH[S.active].label;$('dspd').textContent=Math.round(v.speed);$('dsoc').textContent=Math.round(v.soc)+'%';
+  const sb=$('dsocb');sb.style.width=v.soc+'%';sb.style.background=v.soc<20?'#ff6b7d':v.soc<35?'#f5b44d':'#54e6b0';$('drange').textContent=Math.round(v.soc*VEH[S.active].kmPct)+' km range';
+  $('dtemp').textContent=Math.round(v.temp)+'°C';const tb=$('dtempb');tb.style.width=clamp((v.temp-15)/45*100,0,100)+'%';tb.style.background=v.temp>48?'#ff6b7d':v.temp>42?'#f5b44d':'#54e6b0';
+  $('dpow').textContent='Power '+Math.round(v.cap*100)+'%';const md=$('dmode');md.textContent=v.mode;md.style.color=v.mode==='NORMAL'?'#54e6b0':/SAFE|STOP|LIMP/.test(v.mode)?'#ff6b7d':'#f5b44d';
+  $('dlink').textContent=S.link==='offline'?'NO SIGNAL ✕':S.link==='lte'?'LTE ▪▪':'5G ▪▪▪';$('dlink').style.color=S.link==='offline'?'#ff6b7d':'';
+  const now=new Date(Date.UTC(2026,11,1,9,2)+S.t*1000);$('dtime').textContent=String(now.getUTCHours()).padStart(2,'0')+':'+String(now.getUTCMinutes()).padStart(2,'0');
+  const d=$('ddtc');if(S.dtc){d.textContent=S.dtc.code;d.className='dtc on';$('ddtcx').textContent=S.dtc.txt}else{d.textContent='No active codes';d.className='dtc';$('ddtcx').textContent='Edge DTC library: 412 codes on the vehicle'}}
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',3500)}
+/* consent */
+function showConsent(c){S.consent=c;S.consentT=4;$('ctitle').textContent=c.title;$('ctext').textContent=c.text;$('cyes').textContent=c.accept||'Accept';$('consent').classList.add('show');pulse('pdriver');send(['ota-gw','gw-driver'],'cmd');setNode('driver','warn');setSt('driver','consent pending')}
+function acceptConsent(){if(!S.consent)return;const c=S.consent;S.consent=null;$('consent').classList.remove('show');send(['!gw-driver','!ota-gw'],'cmd');setNode('driver','ok');setSt('driver','consent accepted');setNode('ota','active');setSt('ota','consent ✓ · signing');
+  S.lastConsent='driver_accepted';audit('Driver '+S.active,'Consent accepted: '+c.title);tl('Driver accepted: '+c.title,'ok');pub('alerts',{type:'consent',vehicle:S.active,request:c.title,decision:'accepted'});
+  if(S.ota){S.ota.consent='accepted';renderOem()}if(RUN&&RUN.hold==='consent'){RUN.hold=null;RUN.wait=1.4}}
+function deferConsent(){if(!S.consent)return;const c=S.consent;$('consent').classList.remove('show');audit('Driver '+S.active,'Consent deferred: '+c.title);tl('Driver deferred: '+c.title+' (asked again shortly)','warn');S.consentRetry=3;S.consentHold=c;S.consent=null}
+
+/* ---------- Scene capture + replay ---------- */
+function saveScene(src){const v=S.active,h=H[v],n=h.t.length,keys=S.chartKeys.slice(0,3),from=Math.max(0,n-180);const data={t:h.t.slice(from)};keys.forEach(k=>data[k]=h[k].slice(from));
+  const cap={id:'SC-'+hex(4).toUpperCase(),src,veh:v,uc:RUN?RUN.uc.id:'—',ucName:RUN?RUN.uc.name:'Manual capture',t:fmtT(S.t),data,keys,marks:MK[v].filter(m=>m.t>=data.t[0]).map(m=>({...m}))};
+  S.captures.unshift(cap);if(S.captures.length>6)S.captures.pop();renderReplayBox();return cap}
+function renderReplayBox(){const c=S.captures[0],el=$('replayBox');if(!c){el.innerHTML='';return}
+  el.innerHTML=`<div class="replay"><div class="rh"><div><b>Scene replay · ${c.id}</b><br><span style="color:var(--mut)">${c.src==='customer'?'Saved by customer':'Auto-captured on DTC'} · ${c.veh} · ${c.ucName}</span></div><button class="sm" id="bReplay">▶ Replay 30 min in 4 min</button></div>
+  <canvas id="rpc"></canvas><div class="rt"><span>−30:00</span><span id="rpt">ready</span><span>00:00</span></div><div class="rev" id="rpe">Technician sees the critical 30 minutes before the car arrives. Demo replay runs in 20 s.</div></div>`;
+  $('bReplay').onclick=()=>{S.replay={c,p:0};pulse('pservice')};drawReplay()}
+function drawReplay(){const cv=$('rpc');if(!cv||!S.captures[0])return;const c=S.replay?S.replay.c:S.captures[0],g=prep(cv);if(!g)return;const{x,w,h}=g,L=4,R=w-4,T=6,B=h-6,t0=c.data.t[0],t1=c.data.t[c.data.t.length-1]||t0+1,xx=t=>L+(t-t0)/(t1-t0||1)*(R-L);
+  const cols=['#ff6b7d','#45d9ed','#f5b44d'];c.keys.forEach((k,i)=>{const arr=c.data[k],lo=Math.min(...arr),hi=Math.max(...arr),sp=(hi-lo)||1;x.strokeStyle=cols[i];x.lineWidth=1.6;x.beginPath();arr.forEach((v,j)=>{const px=xx(c.data.t[j]),py=B-(v-lo)/sp*(B-T);j?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()});
+  c.marks.forEach(m=>{x.strokeStyle=m.c;x.lineWidth=1;x.beginPath();x.moveTo(xx(m.t),T);x.lineTo(xx(m.t),B);x.stroke()});
+  x.font='9px system-ui';c.keys.forEach((k,i)=>{x.fillStyle=cols[i];x.fillText(CS[k][0],L+4+i*110,T+8)});
+  if(S.replay){const pt=t0+(t1-t0)*S.replay.p;x.fillStyle='#ffffff20';x.fillRect(L,T,xx(pt)-L,B-T);x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.moveTo(xx(pt),T);x.lineTo(xx(pt),B);x.stroke();
+    const mins=30-30*S.replay.p;$('rpt').textContent='−'+String(Math.floor(mins)).padStart(2,'0')+':'+String(Math.floor((mins%1)*60)).padStart(2,'0');
+    const past=c.marks.filter(m=>m.t<=pt);$('rpe').textContent=past.length?'Now at: '+past[past.length-1].l:'Normal driving, no events yet'}}
+
+/* ---------- Service centre ---------- */
+function renderSvc(){const r=S.svc,el=$('svc');
+  if(!r){$('sjob').textContent='No open job cards';el.innerHTML=`<div class="svc-empty">No open job cards.<br>RCA results, security incidents and battery reports land here with the recommended fix, parts and the scene replay.</div>`;return}
+  $('sjob').textContent=r.id;
+  el.innerHTML=`<div class="svc-h"><div><b>${r.title}</b><small>${r.kind} · ${r.vehicle}</small></div><span class="badge ${r.badge||'amber'}">${r.status}</span></div>
+  ${r.dtc?`<div class="kv"><span>DTC</span><div><b style="font-family:var(--mono);color:var(--red)">${r.dtc}</b> · ${r.part}</div></div>`:''}
+  <div class="h5">${r.rankTitle||'Ranked causes'}</div><div class="rank">${r.rank.map(c=>`<div class="r"><span>${c[0]}</span><b>${c[1]}%</b><div class="bar"><i data-w="${c[1]}"></i></div></div>`).join('')}</div>
+  <div class="h5">Evidence</div><div class="kv">${r.ev.map(e=>`<span>${e[0]}</span><div>${e[1]}</div>`).join('')}</div>
+  <div class="h5">Recommended action</div><ul class="fix">${r.fix.map(f=>`<li>${f}</li>`).join('')}</ul>
+  ${r.parts?`<div class="kv" style="margin-top:6px"><span>Parts</span><div>${r.parts}</div><span>Labour</span><div>${r.labour}</div></div>`:''}`;
+  requestAnimationFrame(()=>el.querySelectorAll('.bar i').forEach(i=>i.style.width=i.dataset.w+'%'))}
+
+/* ---------- OEM console ---------- */
+const OTABS=[['timeline','Timeline'],['ota','OTA'],['twin','Twin'],['security','Security'],['quality','Quality DB'],['value','Value']];
+function setOemTab(t){S.oemTab=t;$('otabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));renderOem()}
+function renderOem(){const el=$('oem'),t=S.oemTab;
+  if(t==='timeline')el.innerHTML=`<div class="tl">${S.timeline.map(e=>`<div><span class="t">${e.t}</span><span class="v">${e.v}</span><span class="${e.l}">${e.x}</span></div>`).join('')||'<div class="svc-empty">No events yet</div>'}</div>`;
+  else if(t==='ota'){const o=S.ota;if(!o){el.innerHTML='<div class="svc-empty">No active OTA campaign. Commands and updates appear here with signature, guard-range and consent checks, wave progress and rollback state.</div>';return}
+    const ck=(lbl,val)=>`<div class="${val===true||val==='accepted'?'y':'p'}"><small>${lbl}</small><b>${val===true?'✓ passed':val==='accepted'?'✓ accepted':val==='n/a'?'not needed':val===false?'✕ failed':'pending'}</b></div>`;
+    el.innerHTML=`<div class="svc-h"><div><b>${o.name}</b><small>${o.pkg}</small></div><span class="badge ${/Complete/.test(o.status)?'':/Halt|Roll/.test(o.status)?'red':'cyan'}">${o.status}</span></div>
+     <div class="kv"><span>Signature</span><div>ECDSA P-256 · key in HSM-01</div><span>Target</span><div>${o.target}</div></div><div class="checks">${ck('Signature',o.sigOk)}${ck('Guard ranges',o.guard)}${ck('Driver consent',o.consent)}</div>
+     ${o.waves.map(w=>`<div class="wave${w.halt?' halt':''}"><span>${w.n}</span><div class="bar"><i style="width:${w.p}%"></i></div><b>${w.halt?'HALT':w.p+'%'}</b></div>`).join('')}
+     <div class="kv" style="margin-top:6px"><span>Rollback</span><div>${o.rollback}</div></div>`}
+  else if(t==='twin'){el.innerHTML=`<canvas id="twinc" style="height:200px"></canvas><div class="kv" id="twinkv"></div>`;drawTwin()}
+  else if(t==='security'){const s=S.sec;el.innerHTML=`<canvas id="idsc" style="height:80px"></canvas>${s?`<div class="kv" style="margin-top:6px"><span>Threat</span><div>${s.threat}</div><span>Entry point</span><div>${s.src}</div><span>Containment</span><div>${s.block}</div></div><table class="tbl"><tr><th>Vehicle</th><th>Detail</th><th>Status</th></tr>${s.rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td style="color:${/Patched|Clean|Removed|Safe/.test(r[2])?'#54e6b0':'#f5b44d'}">${r[2]}</td></tr>`).join('')}</table>`:'<div class="svc-empty">No security incidents. Edge IDS score of the selected vehicle is shown above.</div>'}`;drawIds()}
+  else if(t==='quality'){const q=S.qdb;el.innerHTML=`<div class="note" style="margin:0 0 6px;color:#a4b6cd">Quantara quality database · every DTC, cause and fix from the field, for quality and engineering teams.</div>`+(q.length?`<table class="tbl"><tr><th>DTC</th><th>Part</th><th>Field cases</th><th>Engineering lead</th></tr>${q.map(r=>`<tr class="${RUN&&RUN.uc.id===r.uc?'cy':''}"><td style="font-family:var(--mono)">${r.dtc}</td><td>${r.part}</td><td><div style="display:flex;gap:6px;align-items:center"><div class="cbar2" style="flex:1"><i style="width:${Math.min(100,r.cases/14)}%;background:#f5b44d"></i></div><b style="font:600 11px var(--mono)">${r.cases}</b></div></td><td>${r.note}</td></tr>`).join('')}</table>`:'<div class="svc-empty">Cases are added as scenarios run.</div>')}
+  else if(t==='value')el.innerHTML=valueTiles()+'<div class="note">Synthetic demo values. Replace with Quantara fleet baselines (tow cost, downtime cost per hour, warranty exposure) for a real business case.</div>'}
+function valueTiles(){const v=S.values,med=v.edgeMs.length?v.edgeMs.slice().sort((a,b)=>a-b)[Math.floor(v.edgeMs.length/2)]:0;
+  return `<div class="tiles"><div class="tile"><small>Events handled end to end</small><b>${v.incidents}</b></div><div class="tile"><small>Breakdowns / roadside events avoided</small><b>${v.avoided.toLocaleString('en-IN')}</b></div><div class="tile"><small>Vehicle downtime avoided</small><b>${Math.round(v.downtime).toLocaleString('en-IN')}<em>h</em></b></div>
+  <div class="tile"><small>Cost avoided</small><b>₹${r1(v.cost)}<em>lakh</em></b></div><div class="tile"><small>Vehicles updated OTA with consent</small><b>${v.patched.toLocaleString('en-IN')}</b></div><div class="tile"><small>Median edge response</small><b>${med||'—'}<em>${med?'ms':''}</em></b></div></div>`}
+function drawTwin(){const c=$('twinc');if(!c)return;const g=prep(c);if(!g)return;const{x,w,h}=g,tw=S.twin;
+  if(!tw){x.fillStyle='#5f7590';x.font='12px system-ui';x.fillText('Digital twin projections appear here when a scenario uses the twin.',10,h/2);$('twinkv').innerHTML='';return}
+  const L=34,R=w-10,T=22,B=h-20,yy=v=>B-(v-tw.min)/(tw.max-tw.min)*(B-T),xx=i=>L+i/(tw.before.length-1)*(R-L);x.font='10px system-ui';x.strokeStyle='#1e2f45';x.fillStyle='#6f87a5';
+  for(let j=0;j<=4;j++){const v=tw.min+(tw.max-tw.min)*j/4,y=yy(v);x.beginPath();x.moveTo(L,y);x.lineTo(R,y);x.stroke();x.fillText(Math.round(v),4,y+3)}
+  x.fillText(tw.x0,L,h-5);x.textAlign='right';x.fillText(tw.x1,R,h-5);x.textAlign='left';
+  x.setLineDash([5,4]);x.strokeStyle='#ff6b7d';x.beginPath();x.moveTo(L,yy(tw.limit));x.lineTo(R,yy(tw.limit));x.stroke();x.setLineDash([]);x.fillStyle='#ff8a98';x.fillText(tw.limitL,L+4,yy(tw.limit)-4);
+  const line=(a,col)=>{x.strokeStyle=col;x.lineWidth=2.2;x.beginPath();a.forEach((v,i)=>i?x.lineTo(xx(i),yy(v)):x.moveTo(xx(i),yy(v)));x.stroke();x.lineWidth=1};
+  line(tw.before,'#f5b44d');if(tw.after)line(tw.after,'#54e6b0');x.fillStyle='#f5b44d';x.fillText('■ '+tw.bL,L+4,11);if(tw.after){x.fillStyle='#54e6b0';x.fillText('■ '+tw.aL,L+4+Math.min(240,(R-L)/2),11)}
+  $('twinkv').innerHTML=(tw.kv||[]).map(k=>`<span>${k[0]}</span><div>${k[1]}</div>`).join('')}
+function drawIds(){const c=$('idsc');if(!c)return;const g=prep(c);if(!g)return;const{x,w,h}=g,a=H[S.active].ids.slice(-180),L=24,R=w-6,T=14,B=h-4,yy=v=>B-v*(B-T);
+  x.font='10px system-ui';x.fillStyle='#6f87a5';x.fillText('IDS anomaly score · '+S.active,L,10);x.setLineDash([4,4]);x.strokeStyle='#ff6b7d';x.beginPath();x.moveTo(L,yy(.7));x.lineTo(R,yy(.7));x.stroke();x.setLineDash([]);x.fillText('0.7',2,yy(.7)+3);
+  x.strokeStyle='#ff6b7d';x.lineWidth=2;x.beginPath();a.forEach((v,i)=>{const px=L+i/Math.max(1,a.length-1)*(R-L);i?x.lineTo(px,yy(v)):x.moveTo(px,yy(v))});x.stroke();x.lineWidth=1}
+
+/* ---------- timeline, audit, topics ---------- */
+function fmtT(t){const m=Math.floor(t/60),s=Math.floor(t%60);return 'T+'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')}
+function tl(x,l='info',v){S.timeline.unshift({t:fmtT(S.t),v:v||S.active,x,l});if(S.timeline.length>80)S.timeline.pop();if(S.oemTab==='timeline')renderOem()}
+function audit(actor,action){const prev=S.chain.length?S.chain[S.chain.length-1].hash:'0'.repeat(64),b={seq:S.chain.length,t:fmtT(S.t),actor,action,v:S.active,prev};b.hash=sha256([b.seq,b.t,b.actor,b.action,b.v,b.prev].join('|'));S.chain.push(b);renderChain()}
+function renderChain(bad){$('ccount').textContent=S.chain.length+' blocks';$('chain').innerHTML=S.chain.slice(-40).reverse().map(b=>`<div class="blk${bad!==undefined&&b.seq>=bad?' bad':''}"><span class="n">#${b.seq}</span><div><div class="a">${b.actor} · ${b.action}</div><div class="h">hash <b>${b.hash.slice(0,16)}</b> · prev ${b.prev.slice(0,10)}…</div></div></div>`).join('')}
+function verifyChain(){for(let i=0;i<S.chain.length;i++){const b=S.chain[i];if(sha256([b.seq,b.t,b.actor,b.action,b.v,b.prev].join('|'))!==b.hash||(i>0&&b.prev!==S.chain[i-1].hash))return i}return -1}
+function showVerify(){const i=verifyChain(),r=$('vres');r.style.display='block';if(i<0){r.className='vres';r.textContent='✓ Chain intact · '+S.chain.length+' blocks re-hashed with SHA-256, every link matches.';renderChain()}else{r.className='vres bad';r.textContent='✕ Break detected at block #'+i+' · its content no longer matches its hash. Every later block is untrusted.';renderChain(i)}}
+function pub(topic,payload,o={}){S.topics.add(topic);if(o.dim&&$('hidetele').checked)return;S.offsets[topic]=(S.offsets[topic]||18200+Math.floor(Math.random()*900))+1;
+  const d=document.createElement('div');d.className='msg m-'+topic.replace('.','_')+(o.dim?' dim':'');
+  const body=o.dim?JSON.stringify(payload):JSON.stringify(payload,null,1).replace(/\n\s*/g,'\n ').replace(/^\{\n /,'{ ').replace(/\n \}$/,' }');
+  d.innerHTML=`<div class="mh"><span class="tp">${topic}</span><span>key=${o.key||S.active}</span><span>off ${S.offsets[topic].toLocaleString('en-IN')}</span><span class="ts">${fmtT(S.t)}</span></div><pre></pre>`;d.querySelector('pre').textContent=body;
+  const st=$('stream');st.prepend(d);while(st.children.length>40)st.lastChild.remove()}
+function vss(v){return{'Vehicle.Speed':Math.round(v.speed),'Vehicle.Powertrain.TractionBattery.StateOfCharge.Current':r1(v.soc),'Vehicle.Powertrain.TractionBattery.Temperature.Average':r1(v.temp)}}
+function mark(c,l){MK[S.active].push({t:S.t,c,l:l||''})}
+function pulse(id){const e=$(id);if(!e)return;e.classList.add('pulse');setTimeout(()=>e.classList.remove('pulse'),2600)}
+
+/* ---------- Charts ---------- */
+const CS={temp:['Pack temperature','°C',15,70,45,'hi','#45d9ed',0],invT:['Inverter temperature','°C',20,95,70,'hi','#ff9f5a',0],flow:['Coolant flow','L/min',0,22,6,'lo','#5aa8ff',1],cur:['Motor current','A',0,300,null,'hi','#a68bff',0],
+  soc:['State of charge','%',0,100,15,'lo','#54e6b0',0],v12:['12 V system','V',10,15,12,'lo','#f5c65b',1],cell:['Cell voltage delta','mV',0,120,50,'hi','#f5b44d',0],ids:['IDS anomaly score','',0,1,.7,'hi','#ff6b7d',2],
+  risk:['Risk index','%',0,100,60,'hi','#ff6b7d',0],speed:['Vehicle speed','km/h',0,130,null,'none','#8ba1bd',0],regen:['Regen available','%',0,100,50,'lo','#54e6b0',0],tp:['Tyre pressure FL','psi',18,40,30,'lo','#5aa8ff',1],range:['Range','km',0,500,null,'lo','#54e6b0',0]};
+const DEF_CH=['risk','speed','temp','soc','cur','ids'];
+function chartKeys(uc){const k=(uc&&uc.sig||[]).slice();DEF_CH.forEach(d=>{if(k.length<6&&!k.includes(d))k.push(d)});return k.slice(0,6)}
+function buildCharts(){$('charts').innerHTML=S.chartKeys.map((k,i)=>`<div class="chart"><small>${CS[k][0]}</small><strong id="cv${i}">--</strong><canvas id="c${i}"></canvas></div>`).join('')}
+function prep(c){const r=c.getBoundingClientRect();if(!r.width)return null;const d=devicePixelRatio||1;c.width=r.width*d;c.height=r.height*d;const x=c.getContext('2d');x.scale(d,d);return{x,w:r.width,h:r.height}}
+function fmtV(k,v){const s=CS[k];return(s[7]===2?v.toFixed(2):s[7]===1?r1(v).toFixed(1):Math.round(v))}
+function drawCharts(){const h=H[S.active],mk=MK[S.active],t1=h.t.length?h.t[h.t.length-1]:0;let t0=RUN?Math.max(RUN.t0-6,t1-170):t1-60;if(t1-t0<40)t0=t1-40;
+  S.chartKeys.forEach((k,i)=>{const s=CS[k],arr=h[k],cur=arr.length?arr[arr.length-1]:0,bad=s[4]!=null&&(s[5]==='lo'?cur<s[4]:s[5]==='hi'?cur>s[4]:false);
+    $('cv'+i).textContent=fmtV(k,cur)+(s[1]?' '+s[1]:'');$('cv'+i).style.color=bad?'#ff8a98':'';
+    const g=prep($('c'+i));if(!g)return;const{x,w,h:HH}=g,L=28,R=w-4,T=16,B=HH-14;
+    // auto range around visible data + threshold
+    let lo=Infinity,hi=-Infinity;for(let j=0;j<arr.length;j++)if(h.t[j]>=t0){lo=Math.min(lo,arr[j]);hi=Math.max(hi,arr[j])}
+    if(!isFinite(lo)){lo=s[2];hi=s[3]}if(s[4]!=null){lo=Math.min(lo,s[4]);hi=Math.max(hi,s[4])}const pad=Math.max((hi-lo)*.15,(s[3]-s[2])*.04);lo=Math.max(s[2],lo-pad);hi=Math.min(s[3],hi+pad);if(hi-lo<1e-6)hi=lo+1;
+    const yy=v=>B-(clamp(v,lo,hi)-lo)/(hi-lo)*(B-T),xx=t=>L+(t-t0)/(t1-t0)*(R-L);
+    if(RUN&&RUN.tD!=null){const a=Math.max(RUN.tD,t0),b=RUN.tA!=null?RUN.tA:t1;if(b>t0){x.fillStyle='rgba(255,77,99,.10)';x.fillRect(xx(a),T,xx(b)-xx(a),B-T)}}
+    if(RUN&&RUN.tA!=null){const a=Math.max(RUN.tA,t0);x.fillStyle='rgba(69,217,237,.07)';x.fillRect(xx(a),T,xx(RUN.tEnd||t1)-xx(a),B-T)}
+    x.font='9px system-ui';x.fillStyle='#5f7590';x.strokeStyle='#1b2b40';
+    for(let j=0;j<3;j++){const v=lo+(hi-lo)*j/2,y=yy(v);x.beginPath();x.moveTo(L,y);x.lineTo(R,y);x.stroke();x.fillText(s[7]===2?v.toFixed(2):s[7]===1?v.toFixed(1):Math.round(v),0,y+3)}
+    if(s[4]!=null){x.setLineDash([4,4]);x.strokeStyle='#7d92a8';x.beginPath();x.moveTo(L,yy(s[4]));x.lineTo(R,yy(s[4]));x.stroke();x.setLineDash([]);x.fillStyle='#9fb2c8';x.fillText('limit '+s[4],R-38,yy(s[4])-3)}
+    let lab=0;mk.forEach(m=>{if(m.t<t0)return;x.strokeStyle=m.c;x.lineWidth=1.3;x.beginPath();x.moveTo(xx(m.t),T);x.lineTo(xx(m.t),B);x.stroke();x.lineWidth=1;if(m.l){x.fillStyle=m.c;x.fillText(m.l,Math.min(xx(m.t)+2,R-40),T-5+(lab%2)*0);lab++}});
+    x.strokeStyle=s[6];x.lineWidth=2;x.beginPath();let st=false;arr.forEach((v,j)=>{if(h.t[j]<t0)return;const px=xx(h.t[j]),py=yy(v);st?x.lineTo(px,py):x.moveTo(px,py);st=true});x.stroke();x.lineWidth=1;
+    x.fillStyle='#5f7590';const rel=RUN?RUN.t0:t1;x.fillText(Math.round(t0-rel)+' s',L,HH-3);x.textAlign='right';x.fillText(RUN?'+'+Math.round(t1-rel)+' s':'now',R,HH-3);x.textAlign='left'})}
+
+/* ---------- Before / During / After ---------- */
+function kval(k,v){return k==='range'?v.soc*VEH[S.active].kmPct:v[k]}
+function worse(k,a,b){const d=CS[k][5];return d==='lo'?Math.min(a,b):d==='hi'?Math.max(a,b):Math.min(a,b)}
+function bdaRender(){const uc=RUN&&RUN.uc,v=AV();if(!uc){['B','D','A'].forEach(p=>{$('bk'+p).innerHTML='';$('bs'+p).textContent='—';$('bt'+p).textContent='';$('bc'+p).classList.remove('live')});return}
+  const ks=uc.kpi,row=(k,val)=>{const s=CS[k],bad=s[4]!=null&&(s[5]==='lo'?val<s[4]:s[5]==='hi'?val>s[4]:false);return`<span>${s[0]}</span><b class="${bad&&val!=null?'bad':''}">${val==null?'—':fmtV(k,val)+' '+s[1]}</b>`};
+  if(RUN.phase==='b')RUN.kb=Object.fromEntries(ks.map(k=>[k,kval(k,v)]));
+  if(RUN.phase==='d'){ks.forEach(k=>RUN.kd[k]=worse(k,RUN.kd[k]==null?kval(k,v):RUN.kd[k],kval(k,v)))}
+  if(RUN.phase==='a'&&!RUN.finishedKpi)RUN.ka=Object.fromEntries(ks.map(k=>[k,kval(k,v)]));
+  $('bkB').innerHTML=ks.map(k=>row(k,RUN.kb[k])).join('');$('bkD').innerHTML=ks.map(k=>row(k,RUN.kd[k])).join('');$('bkA').innerHTML=ks.map(k=>row(k,RUN.ka?RUN.ka[k]:null)).join('');
+  $('bsB').textContent=uc.bst||'Normal · no active DTC';$('bsD').textContent=RUN.phase==='b'?'waiting for the event':(uc.dtc?uc.dtc+' · ':'')+(uc.dst||PARTS[uc.parts[0]].l);$('bsA').textContent=RUN.ka?(uc.ast||uc.outcome[0]):'—';
+  $('btB').textContent=RUN.tB||'';$('btD').textContent=RUN.tD!=null?fmtT(RUN.tD):'';$('btA').textContent=RUN.tA!=null?fmtT(RUN.tA):'';
+  ['B','D','A'].forEach(p=>$('bc'+p).classList.toggle('live',RUN.phase===p.toLowerCase()&&!RUN.finished||(p==='A'&&RUN.finished)));
+  const ph=$('phases').querySelectorAll('span');ph.forEach(s=>s.classList.toggle('on',s.classList.contains(RUN.phase)))}
+
+/* ---------- Stage defaults for workflow steps ---------- */
+const SVN={rca:'RCA',route:'ROUTE OPTIMISER',twin:'DIGITAL TWIN',sec:'SECURITY',ota:'OTA + CONSENT',notif:'NOTIFICATION'};
+const STORE={rca:'tsdb',route:'redis',twin:'tsdb',sec:'hash',ota:'obj',notif:'pg'};
+const TOPIC={rca:'cloud.rca',route:'cloud.route',twin:'cloud.twin',sec:'security.events',ota:'cloud.ota',notif:'alerts'};
+function stg(st,uc){const svc=st.svc||uc.svc,o={layer:'',c:'',nodes:{},sts:{},f:[],link:false,tp:null,title:'',detail:''};
+  switch(st.s){
+    case'inject':{o.layer='VEHICLE · FAULT';o.c='red';o.nodes={sim:'alert'};o.sts={sim:st.simst||'fault injected'};o.f=st.atk?[[['sim-kuksa','kuksa-rules','rules-ids'],'atk',{n:4}]]:[[['sim-kuksa'],'evt',{n:2}]];break}
+    case'load':{o.layer='VEHICLE · USAGE';o.c='amber';o.nodes={sim:'warn'};o.sts={sim:st.simst||'usage pattern'};o.f=[[['sim-kuksa'],'tele',{n:3}]];break}
+    case'ext':{const fd=st.feed||'grid';o.layer='EXTERNAL FEED';o.c='violet';o.nodes={[fd]:'alert'};o.sts={[fd]:st.simst||'event'};o.f=[[[fd+'-ingest'],'ext',{n:2}]];o.tp=[{wx:'weather',sumo:'traffic',grid:'grid.status'}[fd],null];break}
+    case'kuksa':{o.layer='EDGE · KUKSA';o.nodes={kuksa:'active'};o.sts={kuksa:'VSS @ 10 Hz'};o.f=[[['kuksa-rules'],'tele',{n:3}]];o.title='Kuksa databroker streams the VSS signals';o.detail=(uc.signals||'The affected signals')+' reach the edge rule engine at 10 Hz.';break}
+    case'detect':{o.layer='EDGE · DTC';o.c='amber';o.nodes={rules:'warn'};o.sts={rules:(uc.dtc||'rule')+' set'};o.f=[[['kuksa-rules'],'evt']];break}
+    case'ids':{o.layer='EDGE · IDS';o.c='red';o.nodes={ids:'alert'};o.sts={ids:'score 0.9+ · ALERT'};o.f=[[['rules-ids'],'atk',{n:3}]];break}
+    case'act':{o.layer='EDGE · ACTION';o.c=st.fix?'green':'amber';o.nodes={act:st.fix?'ok':'active'};o.sts={act:st.actst||'local action'};o.f=[[['rules-ids','ids-act'],'cmd']];break}
+    case'capture':{o.layer='DRIVER · SAVE 30 MIN';o.c='violet';o.nodes={driver:'warn',rules:'active'};o.sts={rules:'scene capture 30 min'};o.f=[[['uplink'],'evt']];break}
+    case'up':{o.layer='EDGE → CONDENSE';o.link=true;o.nodes={rules:'active'};o.sts={rules:'freeze frame + 30 min'};o.f=[[['uplink'],'evt',{n:2}]];o.title='Freeze frame and last 30 min sent through Condense';o.detail='The edge publishes the DTC, a freeze frame (120 s before, 30 s after) and a 30-minute scene capture to the events topic.';o.tp=['events',null];break}
+    case'upsec':{o.layer='EDGE → CONDENSE';o.c='red';o.link=true;o.nodes={ids:'active'};o.sts={ids:'trace sent'};o.f=[[['idsup'],'atk',{n:2}]];o.title='Security event sent to Condense';o.detail='The edge sends the trace (frame samples, timing, firmware versions) to security.events and asks the cloud for a fleet-level answer.';o.tp=['security.events',null];break}
+    case'condense':{const tp=st.topic||TOPIC[svc];o.layer='CONDENSE';o.c='blue';o.nodes={ingest:'active',process:'active',transform:'active',croute:'active'};if(st.wx)o.nodes.wx='active';o.sts={croute:'→ '+tp};o.f=[[CND,uc.svc==='sec'?'atk':'evt']];if(st.wx)o.f.push([['wx-ingest','ingest-process','process-transform'],'ext',{d:.3}]);
+      o.title='Condense validates, windows, enriches and routes';o.detail='Process deduplicates and keeps a 1–2 h window. Transform maps signals to VSS names and adds weather and route. Route publishes to '+tp+'.';o.tp=[tp,null];break}
+    case'svc':{const sto=st.store||STORE[svc];o.layer='CLOUD · '+SVN[svc];o.nodes={[svc]:'active',[sto]:'active'};o.sts={[svc]:st.svst||'working'};o.f=st.from?[[[lk(st.from,svc)],'cmd'],[[svc+'-'+sto],'tele',{d:.6}]]:[[['c-'+svc],uc.svc==='sec'?'atk':'evt'],[[svc+'-'+sto],'tele',{d:.7}]];break}
+    case'consent':{o.layer='CONSENT';o.c='amber';o.nodes={ota:'active',gw:'active'};o.sts={ota:'consent requested'};o.f=svc==='ota'?[]:[[[lk(svc,'ota')],'cmd']];break}
+    case'down':{o.layer='CLOUD → EDGE';o.c='green';o.link=true;o.nodes={croute:'active',act:'ok',ota:'ok'};o.sts={act:st.actst||'signed ✓ applied',croute:'→ commands.ota'};o.f=[[['!c-ota','downlink'],'cmd',{n:2}]];
+      o.title='Signed command verified at the edge and applied';o.detail='The OTA client checks the signature, guard ranges and consent, then applies the change. The previous version stays on the car for rollback.';o.tp=['commands.ota',null];break}
+    case'notify':{const to=st.to||['driver','service','oem'],fr=st.from||svc;o.layer='CLIENTS';o.c='green';o.nodes={notif:'active',gw:'active'};to.forEach(t=>o.nodes[t]='ok');o.f=to.map((t,i)=>[[...(fr!=='notif'?[lk(fr,'notif')]:[]),'notif-gw','gw-'+t],'cmd',{d:i*.2}]);
+      o.title='Results pushed to the right people';o.detail='Notification sends the result through the API gateway.';o.tp=['alerts',null];break}}
+  if(st.nodes)Object.assign(o.nodes,st.nodes);if(st.sts)Object.assign(o.sts,st.sts);if(st.f)o.f=o.f.concat(st.f);if(st.c)o.c=st.c;if(st.layer)o.layer=st.layer;
+  o.title=st.t||o.title;o.detail=st.d||o.detail;if(st.tp)o.tp=st.tp;if(st.notp)o.tp=null;return o}
+function autoPayload(topic,st,uc){const v=AV(),veh=S.active;
+  if(topic==='events')return{dtc:uc.dtc||null,use_case:uc.id,vehicle:veh,severity:uc.sev,freeze_frame:{signals:38,pre_s:120,post_s:30,uri:`obj://ff/${veh}/${hex(4)}`},scene_capture:{minutes:30,uri:`obj://scene/${veh}/${hex(4)}`},vss:vss(v)};
+  if(topic==='security.events')return{vehicle:veh,threat:uc.name,entry:PARTS[uc.parts[0]].l,ids_score:+v.ids.toFixed(2),edge_action:'isolated',use_case:uc.id};
+  if(topic==='commands.ota')return{vehicle:veh,cmd:uc.cmd||'apply_fix',package:S.ota?S.ota.pkg:undefined,sig:'ecdsa-p256:3045…'+hex(4),guard:'ok',consent:S.lastConsent,rollback:'armed'};
+  if(topic==='alerts')return{vehicle:veh,to:st.to||['driver','service','oem'],message:st.t||'result ready'};
+  if(topic==='weather'||topic==='traffic'||topic==='grid.status')return{source:{weather:'open-meteo',traffic:'sumo+osm','grid.status':'station-feed'}[topic],event:st.t,use_case:uc.id};
+  return{vehicle:veh,use_case:uc.id,dtc:uc.dtc||null,window:'2h',enrich:{ambient_c:Math.round(v.amb),route:VEH[veh].loc}}}
+
+/* ---------- Engine ---------- */
+let RUN=null;
+const SEVC={Critical:'red',High:'red',Medium:'amber',Low:''};
+function phaseOf(uc,i){const f=uc.steps.findIndex(s=>s.fix);return f<0?(i===uc.steps.length-1?'a':'d'):(i>=f?'a':'d')}
+function renderWorkflow(){const el=$('wf'),uc=RUN&&RUN.uc;if(!uc){el.innerHTML='';return}
+  $('wfh').innerHTML=`<div class="code">${uc.id} · ${SVC_LIST.find(s=>s[0]===uc.svc)[1].toUpperCase()}</div><h3>${uc.name}</h3><p>${uc.short}</p><div class="tags">${uc.dtc?`<span class="tg red">${uc.dtc}</span>`:''}<span class="tg ${SEVC[uc.sev]||''}">${uc.sev}</span><span class="tg">${uc.veh}</span>${uc.parts.slice(0,3).map(p=>`<span class="tg">${PARTS[p].l}</span>`).join('')}</div>`;
+  let s=`<div class="wph b">BEFORE</div><div class="ws ${RUN.idx>=0?'done':'cur'}"><div class="n">0</div><div><div class="l">BASELINE</div><div class="t">${uc.bst||'Normal operation, no active DTC'}</div><div class="d">${uc.before}</div></div></div>`;let lastPh='b';
+  uc.steps.forEach((st,i)=>{const ph=phaseOf(uc,i),o=stg(st,uc);if(ph!==lastPh){s+=`<div class="wph ${ph}">${ph==='d'?'DURING · detect and contain':'AFTER · resolve and learn'}</div>`;lastPh=ph}
+    s+=`<div class="ws ${i<RUN.idx||RUN.finished?'done':i===RUN.idx?'cur':''}" id="ws${i}"><div class="n">${i<RUN.idx||RUN.finished?'✓':i+1}</div><div><div class="l">${o.layer}</div><div class="t">${o.title}</div><div class="d">${o.detail}</div></div></div>`});
+  if(RUN.finished)s+=`<div class="ws cur"><div class="n">★</div><div><div class="l">OUTCOME</div><div class="t">${uc.outcome[0]}</div><div class="d">${uc.outcome[1]}</div></div></div>`;
+  el.innerHTML=s;const cur=el.querySelector('.ws.cur');if(cur)cur.scrollIntoView({block:'nearest',behavior:'smooth'});
+  $('wfs').textContent=RUN.finished?'complete':RUN.idx<0?'before':`step ${RUN.idx+1} of ${uc.steps.length}`;
+  $('ncount').textContent=`${uc.id} · `+(RUN.finished?'outcome':RUN.idx<0?'before':`step ${RUN.idx+1}/${uc.steps.length}`);$('nprog').style.width=(RUN.finished?100:((RUN.idx+1)/(uc.steps.length+1)*100))+'%'}
+function narr(tag,c,title,detail){const t=$('ntag');t.textContent=tag;t.className='ntag'+(c?' '+c:'');$('ntitle').textContent=title;$('ndetail').textContent=detail}
+function startUC(id){const uc=UCS.find(u=>u.id===id);if(!uc)return;
+  $('trans').classList.remove('show');S.trans=null;$('pop').classList.remove('show');
+  if(S.consent){S.consent=null;$('consent').classList.remove('show')}S.consentHold=null;
+  for(const k in PS)delete PS[k];clearNodes();S.active=uc.veh;const v=VS[uc.veh];Object.assign(v,baseOf(),uc.base||{});v.ambEff=v.amb;v.cur=(20+v.speed*1.9)*v.load;v.invT=v.ambEff+6+.0035*v.cur*v.cur/12;v.temp=uc.base&&uc.base.temp||v.amb+.00245*v.cur*v.cur/12;
+  const h=H[uc.veh];HK.forEach(k=>h[k]=[]);MK[uc.veh]=[];
+  for(let k=16;k>=1;k--){h.t.push(S.t-k*.5);HK.slice(1).forEach(q=>h[q].push(v[q]))}
+  setLink('5g');alertD(null);setCoach('');S.dtc=null;S.svc=null;S.ota=null;S.twin=null;S.sec=null;S.fleet=uc.fleet?uc.fleet():null;S.board=uc.board?uc.board():null;S.lastConsent='n/a';
+  S.chartKeys=chartKeys(uc);buildCharts();renderCarParts();renderSvc();setView(uc.view||'car');$('svh').textContent=uc.veh;
+  RUN={uc,idx:-1,wait:4.5,hold:null,finished:false,phase:'b',t0:S.t,tD:null,tA:null,kb:{},kd:{},ka:null,tB:fmtT(S.t)};
+  narr('BEFORE','green','Before: '+(uc.bst||'all systems normal'),uc.before);
+  renderLib();renderWorkflow();bdaRender();setOemTab(S.oemTab==='value'?'timeline':S.oemTab);
+  tl('Scenario started: '+uc.id+' '+uc.name,'info');audit('Operator','Scenario started: '+uc.id+' '+uc.name)}
+function execStep(st){const uc=RUN.uc,o=stg(st,uc),v=AV();
+  if(RUN.phase==='b'){RUN.phase='d';RUN.tD=S.t;RUN.kd=Object.fromEntries(uc.kpi.map(k=>[k,kval(k,v)]))}
+  for(const id in NSt)if(NSt[id]==='active')setNode(id,'done');for(const id in o.nodes)setNode(id,o.nodes[id]);for(const id in o.sts)setSt(id,o.sts[id]);
+  if(st.v)setVeh(st.v);if(st.risk!=null)v.riskT=st.risk;
+  (st.part||[]).forEach(p=>setPart(p[0],p[1],p[2]));
+  if(st.drv)alertD(...st.drv);if(st.coach!==undefined)setCoach(st.coach);
+  if(st.dtcOn)S.dtc={code:uc.dtc,txt:st.dtcOn};if(st.dtcOff)S.dtc=null;
+  if(st.view)setView(st.view);
+  if(st.rep){S.svc=Object.assign({dtc:uc.dtc,part:PARTS[uc.parts[0]].l,vehicle:uc.veh+' · '+VEH[uc.veh].label},uc.rep);renderSvc();pulse('pservice')}
+  if(st.twin){const T=uc.twin,b=[],a=[];for(let i=0;i<=T.n;i++){b.push(T.b(i));a.push(T.a(i))}S.twin={...T,before:b,after:st.twin==='a'?a:null};setOemTab('twin')}
+  if(st.ota==='stage'){const O=uc.ota;S.ota={name:O.name,pkg:O.pkg,target:O.target,sigOk:true,guard:true,consent:O.noConsent?'n/a':'pending',waves:O.waves.map(w=>({n:w,p:0})),rollback:O.rollback||'Armed · previous version kept on the vehicle',status:'Staged'};setOemTab('ota')}
+  if(st.ota==='down'&&S.ota){S.ota.waves.forEach((w,i)=>w.p=i===0?100:i===1?(S.ota.waves.length>2?46:100):12);S.ota.status=S.ota.waves.length===1?'Complete':'Wave '+Math.min(2,S.ota.waves.length)+' running';renderOem()}
+  if(st.sec){S.sec=JSON.parse(JSON.stringify(uc.secinfo));setOemTab('security')}
+  if(st.qdb){const q=uc.qdb;const ex=S.qdb.find(r=>r.dtc===q.dtc);if(ex){ex.cases+=q.cases;ex.note=q.note;ex.uc=uc.id}else S.qdb.unshift({dtc:q.dtc,part:PARTS[uc.parts[0]].l,cases:q.cases,note:q.note,uc:uc.id});setOemTab('quality')}
+  if(st.tab)setOemTab(st.tab);
+  if(st.bus)carSend(st.bus[0],st.bus[1],st.bus[2]||'atk',3);
+  if(st.s==='capture'){saveScene('customer');toast('Scene saved: last 30 minutes shared with your service centre');}
+  if(st.s==='up'){saveScene('auto')}
+  if(st.run)st.run();
+  if(S.view==='fleet')renderFleet();if(S.view==='board')renderBoard();
+  flows(o.f);
+  if(o.tp)setTimeout(()=>pub(o.tp[0],o.tp[1]||autoPayload(o.tp[0],st,uc)),350/S.speed);
+  const mkl={inject:['#ff6b7d','fault'],ext:['#a68bff','feed'],detect:['#f5b44d',uc.dtc||'DTC'],ids:['#ff6b7d','IDS'],act:['#54e6b0','edge'],down:['#54e6b0','OTA'],capture:['#a68bff','saved']}[st.s];if(mkl||st.mk)mark(st.mkc||(mkl?mkl[0]:'#54e6b0'),st.mk||(mkl&&mkl[1]));
+  const ad={detect:['Edge '+S.active,'DTC '+(uc.dtc||'')+' set: '+o.title],ids:['Edge IDS '+S.active,o.title],act:['Edge '+S.active,o.title],down:['OTA client '+S.active,o.title],svc:[SVN[st.svc||uc.svc],o.title],notify:['Notification',o.title],upsec:['Edge '+S.active,o.title]}[st.s];if(ad)audit(ad[0],ad[1]);
+  tl(o.title,o.c==='red'?'alert':o.c==='amber'?'warn':o.c==='green'?'ok':'info');
+  if(st.fix&&RUN.phase!=='a'){RUN.phase='a';RUN.tA=S.t}
+  if(st.focus)pulse(st.focus);
+  $('sedge').textContent=st.s==='act'||st.s==='ids'?'acting':st.s==='down'?'applying update':S.link==='offline'?'offline · autonomous':'monitoring';
+  narr(o.layer,o.c,o.title,o.detail);renderWorkflow();renderDriver()}
+function advance(){if(!RUN)return;
+  if(RUN.finished){nextInTour(true);return}
+  if(RUN.hold==='consent'){acceptConsent();return}
+  const uc=RUN.uc,nx=RUN.idx+1;if(nx>=uc.steps.length){finish();return}
+  const st=uc.steps[nx],o=stg(st,uc);
+  if(o.link&&S.link==='offline'){if(RUN.hold!=='link'){RUN.hold='link';narr('WAITING','amber','Waiting for the link · data queued on the vehicle','Edge actions keep running. The next step needs Condense, so it holds until the link comes back. Switch the link to 5G or LTE to continue.')}return}
+  RUN.hold=null;RUN.idx=nx;execStep(st);RUN.wait=st.dwell||4.6;
+  if(st.consent){RUN.hold='consent';setTimeout(()=>{if(RUN&&RUN.hold==='consent'&&RUN.uc.steps[RUN.idx]===st)showConsent(st.consent)},700/S.speed)}}
+function finish(){const uc=RUN.uc;if(RUN.phase!=='a'){RUN.phase='a';RUN.tA=S.t}bdaRender();RUN.finished=true;RUN.finishedKpi=true;RUN.tEnd=S.t;RUN.wait=6;S.done.add(uc.id);
+  for(const id in NSt)if(NSt[id]==='active')setNode(id,'done');
+  narr('AFTER · OUTCOME','green',uc.outcome[0],uc.outcome[1]);const v=S.values,a=uc.value||{};v.incidents++;v.avoided+=a.avoided||0;v.downtime+=a.downtime||0;v.cost+=a.cost||0;v.patched+=a.patched||0;if(a.edgeMs)v.edgeMs.push(a.edgeMs);
+  tl('Outcome: '+uc.outcome[0],'ok');audit('Operator','Scenario closed: '+uc.id+' '+uc.outcome[0]);renderLib();renderWorkflow();bdaRender();if(!uc.keepTab)setOemTab('value');
+  $('sedge').textContent='monitoring';S.idle=0;
+  if(S.mode==='auto')scheduleNext()}
+function tourList(){return S.tour==='all'?UCS.map(u=>u.id):TOUR_HL}
+function scheduleNext(){const L=tourList(),i=RUN?L.indexOf(RUN.uc.id):-1;if(i>=L.length-1&&RUN){S.trans={summary:true,t:7};}else S.trans={id:L[i+1]||L[0],t:7};
+  const nx=S.trans.summary?null:UCS.find(u=>u.id===S.trans.id);$('trk').textContent=nx?'NEXT IN THE AUTO TOUR':'TOUR COMPLETE';$('trt').textContent=nx?nx.id+' · '+nx.name:'All scenarios in this tour have run';$('trp').textContent=nx?nx.short:'Showing the summary next.'}
+function nextInTour(now){if(!S.trans)scheduleNext();if(now)S.trans.t=0}
+function transTick(dt){if(!S.trans)return;const T=S.trans;T.t-=dt;if(T.t<5.5)$('trans').classList.add('show');$('trc').textContent=Math.max(0,Math.ceil(T.t));
+  if(T.t<=0){$('trans').classList.remove('show');S.trans=null;if(T.summary)showSummary();else startUC(T.id)}}
+function setMode(m){S.mode=m;$('modeSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('nmode').textContent=m==='auto'?'AUTO TOUR':'MANUAL CONTROL';$('nmode').style.color=m==='auto'?'var(--cyan)':'var(--amber)';
+  if(m==='manual'){S.trans=null;$('trans').classList.remove('show')}else if(!RUN||RUN.finished)scheduleNext()}
+function manualRun(id){setMode('manual');$('intro').classList.remove('show');startUC(id)}
+function setLink(l){S.link=l;$('lseg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));const off=l==='offline';['uplink','idsup','downlink'].forEach(id=>{const e=edgeEl(id);if(e)e.classList.toggle('down',off)});$('linkx').style.display=off?'':'none';
+  $('lstat').textContent=l==='5g'?'5G':l==='lte'?'LTE':'Offline';$('ldot').className='dot'+(off?' red':l==='lte'?' amber':'');if(!off&&RUN&&RUN.hold==='link'){RUN.hold=null;S.lag=320;advance()}renderDriver()}
+function showSummary(){$('sumtiles').innerHTML=valueTiles().replace('<div class="tiles">','').replace(/<\/div>$/,'');$('summary').classList.add('show');S.sumT=25}
+
+/* ---------- Library + DTC table ---------- */
+const SVC_LIST=[['rca','RCA service','#f5b44d'],['route','Ecosystem optimisation','#5aa8ff'],['twin','Digital twin','#a68bff'],['sec','Security service','#ff6b7d'],['ota','OTA + consent','#54e6b0'],['notif','Notification','#45d9ed']];
+function renderLib(){const f=S.filter;$('fil').innerHTML=[['all','All 26']].concat(SVC_LIST.map(s=>[s[0],s[1].split(' ')[0]])).map(x=>`<button class="sm${f===x[0]?' on':''}" data-f="${x[0]}">${x[1]}</button>`).join('');
+  $('fil').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.filter=b.dataset.f;renderLib()});
+  let s='';SVC_LIST.forEach(sv=>{if(f!=='all'&&f!==sv[0])return;s+=`<div class="grp"><i style="background:${sv[2]}"></i>${sv[1].toUpperCase()}</div>`;
+    UCS.filter(u=>u.svc===sv[0]).forEach(u=>{const run=RUN&&RUN.uc.id===u.id&&!RUN.finished;s+=`<div class="uc${run?' run':''}${S.done.has(u.id)?' done':''}" data-u="${u.id}"><b title="${u.short}">${u.name}</b><button class="go">${run?'running':'Induce'}</button><small>${u.id}${u.dtc?' · '+u.dtc:''} · ${u.veh}</small></div>`})});
+  $('lib').innerHTML=s;$('lib').querySelectorAll('.uc').forEach(d=>d.onclick=()=>manualRun(d.dataset.u))}
+function renderDtcTable(){const rows=UCS.filter(u=>u.dtc);$('dtcTbl').innerHTML=`<tr><th>DTC</th><th>Meaning</th><th>Part</th><th>Severity</th><th>Edge response</th><th></th></tr>`+rows.map(u=>`<tr><td style="font-family:var(--mono);color:#ff9aa6">${u.dtc}</td><td>${u.dtcText||u.name}</td><td>${PARTS[u.parts[0]].l}</td><td><span class="tg ${SEVC[u.sev]||''}">${u.sev}</span></td><td style="color:#a4b6cd">${u.edgeResp||'—'}</td><td><button class="sm" data-u="${u.id}">Simulate</button></td></tr>`).join('');
+  $('dtcTbl').querySelectorAll('button').forEach(b=>b.onclick=()=>{manualRun(b.dataset.u);$('pstage').scrollIntoView({behavior:'smooth',block:'center'})})}
+
+/* ---------- ticks ---------- */
+function secondTick(){const rate=2.05+Math.random()*.35+(S.lag>0?.6:0);$('mrate').textContent=rate.toFixed(1)+'k';$('mlat').textContent=Math.round(36+Math.random()*14+(S.lag>0?40:0))+' ms';S.lag=Math.max(0,Math.round(S.lag*.55-4));$('mlag').textContent=S.lag;
+  setSt('ingest',rate.toFixed(1)+'k msg/s');setSt('tsdb','writes '+(rate*.92).toFixed(1)+'k/s');setSt('redis','fan-out '+Math.round(180+Math.random()*40)+'/s');setSt('pg',(S.timeline.length+212)+' events');setSt('hash',S.chain.length+' blocks');setSt('obj',(84+S.captures.length)+' scenes');
+  if(!(RUN&&!RUN.finished&&NSt.ids))setSt('ids','score '+AV().ids.toFixed(2));$('clock').textContent=fmtT(S.t).slice(2);
+  const v=AV();$('srisk').textContent=Math.round(v.risk)+' %';$('srisk').style.color=v.risk>60?'#ff8a98':v.risk>30?'#f5b44d':'';$('sdtc').textContent=S.dtc?S.dtc.code:Object.values(PS).some(p=>p.st==='isolated')?'IDS event':'none';$('sdtc').style.color=S.dtc?'#ff8a98':'';
+  if(S.oemTab==='security')drawIds()}
+function ambient(dt){S.teleT-=dt;S.gpsT-=dt;S.wxT-=dt;
+  if(S.teleT<=0){S.teleT=1.3;if(S.link!=='offline')send(['sim-kuksa','kuksa-rules','uplink','ingest-process','process-transform','transform-croute','croute-tsdb'],'tele',{faint:true,dur:3.4});else send(['sim-kuksa','kuksa-rules'],'tele',{faint:true,dur:1.4})}
+  if(S.gpsT<=0){S.gpsT=3.4;if(S.link!=='offline'){if(Math.random()<.7)pub('telemetry',vss(AV()),{dim:true});else pub('gps',{lat:+(18.59+Math.random()*.01).toFixed(5),lon:+(73.73+Math.random()*.01).toFixed(5)},{dim:true})}}
+  if(S.wxT<=0){S.wxT=14;send(['wx-ingest'],'ext',{faint:true,dur:1.2})}}
+let last=performance.now(),acc=0,secAcc=0;
+function loop(now){const real=Math.min(.1,(now-last)/1000);last=now;S.idle+=real;
+  if(!S.paused){const dt=real*S.speed;stepPackets(dt);stepCarPk(dt);ambient(dt);fleetTick(dt);acc+=dt;secAcc+=dt;
+    while(acc>=.5){acc-=.5;phys(.5);renderDriver();carFx();drawCharts();bdaRender()}
+    if(secAcc>=1){secAcc=0;secondTick()}
+    if(S.consent&&$('autoc').checked){S.consentT-=dt;$('cbar').style.width=clamp((4-S.consentT)/4*100,0,100)+'%';if(S.consentT<=0)acceptConsent()}else if(S.consent)$('cbar').style.width='0';
+    if(S.consentRetry>0){S.consentRetry-=dt;if(S.consentRetry<=0&&S.consentHold){const c=S.consentHold;S.consentHold=null;showConsent(c)}}
+    if(RUN&&!S.stepMode&&!RUN.hold&&!RUN.finished){RUN.wait-=dt;if(RUN.wait<=0)advance()}
+    if(S.mode==='auto')transTick(dt);
+    if(S.replay){S.replay.p+=dt/20;if(S.replay.p>=1){S.replay.p=1;drawReplay();S.replay=null}else drawReplay()}
+    if($('summary').classList.contains('show')&&S.mode==='auto'){S.sumT-=dt;if(S.sumT<=0){$('summary').classList.remove('show');RUN=null;startUC(tourList()[0])}}
+    if(S.mode==='manual'&&$('idleresume').checked&&S.idle>60&&(!RUN||RUN.finished)){S.idle=0;setMode('auto');tl('No input for 60 s · auto tour resumed','info','TOUR')}}
+  requestAnimationFrame(loop)}
+
+/* ---------- wiring ---------- */
+function resetAll(){RUN=null;packets.forEach(p=>p.el.remove());packets.length=0;for(const k in hot)delete hot[k];document.querySelectorAll('#flow .e.hot').forEach(e=>e.classList.remove('hot'));
+  resetState();initVehicles();clearNodes();for(const k in PS)delete PS[k];$('stream').innerHTML='';$('vres').style.display='none';$('replayBox').innerHTML='';
+  audit('System','Audit chain initialised');tl('System online · Quantara fleet streaming','info','FLEET');S.chartKeys=chartKeys(null);buildCharts();
+  setLink('5g');alertD(null);setCoach('');$('consent').classList.remove('show');$('trans').classList.remove('show');renderCarParts();renderSvc();setOemTab('timeline');setView('car');renderLib();renderWorkflow();bdaRender();
+  narr('READY','','Pick a scenario or let the auto tour run','Each scenario shows the car before the fault, while it happens and after it is resolved, with the full edge → Condense → cloud → people workflow.');
+  for(let i=0;i<20;i++)phys(.5);drawCharts();$('phases').querySelectorAll('span').forEach(s=>s.classList.remove('on'))}
+function setStepMode(on){S.stepMode=on;$('bStep').textContent='Step mode: '+(on?'on':'off');$('bStep').classList.toggle('on',on)}
+function togglePause(){S.paused=!S.paused;['bPause','wPause'].forEach(id=>{$(id).textContent=S.paused?'Resume':'Pause';$(id).classList.toggle('on',S.paused)})}
+function startTour(kind){$('intro').classList.remove('show');$('summary').classList.remove('show');if(kind)S.tour=kind;$('tourSel').value=S.tour;setMode('auto');startUC(tourList()[0])}
+function init(){buildFlow();buildCar();resetState();initVehicles();
+  $('otabs').innerHTML=OTABS.map(t=>`<button data-t="${t[0]}">${t[1]}</button>`).join('');$('otabs').querySelectorAll('button').forEach(b=>b.onclick=()=>setOemTab(b.dataset.t));
+  $('stabs').querySelectorAll('button').forEach(b=>b.onclick=()=>setView(b.dataset.v));
+  $('ovsvc').innerHTML=SVC_LIST.map(s=>`<div style="border-color:${s[2]}55"><b style="color:${s[2]}">${s[1]}</b><span>${UCS.filter(u=>u.svc===s[0]).length} use cases</span></div>`).join('');
+  $('modeSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.m==='auto'){if(!RUN||RUN.finished)startTour();else setMode('auto')}else setMode('manual')});
+  $('tourSel').onchange=e=>{S.tour=e.target.value};
+  $('lseg').querySelectorAll('button').forEach(b=>b.onclick=()=>{setLink(b.dataset.l);tl('Operator set edge link: '+b.textContent,b.dataset.l==='offline'?'warn':'info')});
+  $('amb').oninput=e=>{$('ambv').textContent=e.target.value;AV().amb=+e.target.value};
+  $('cyes').onclick=acceptConsent;$('cno').onclick=deferConsent;
+  $('bSave').onclick=()=>{const c=saveScene('customer');toast('Saved '+c.id+': last 30 minutes shared with your service centre');audit('Driver '+S.active,'Saved last 30 min scene '+c.id);tl('Customer saved a 30-min scene','info');pub('events',{type:'scene_capture',source:'customer',vehicle:S.active,minutes:30,uri:'obj://scene/'+S.active+'/'+c.id});if(S.link!=='offline')send(['kuksa-rules','uplink','ingest-process'],'evt');pulse('pservice')};
+  $('iAuto').onclick=()=>startTour();$('iManual').onclick=()=>{$('intro').classList.remove('show');setMode('manual');S.introT=null};
+  $('sClose').onclick=()=>{$('summary').classList.remove('show');setMode('manual')};$('sAgain').onclick=()=>startTour('hl');$('sAll').onclick=()=>startTour('all');
+  $('trGo').onclick=()=>{if(S.trans)S.trans.t=0};$('trStop').onclick=()=>setMode('manual');
+  const nxt=()=>{if(!RUN){startTour();return}if(RUN.finished){if(S.mode==='auto'){if(!S.trans)scheduleNext();S.trans.t=0}else{const L=UCS.map(u=>u.id);startUC(L[(L.indexOf(RUN.uc.id)+1)%L.length])}return}advance()};
+  $('bNext').onclick=nxt;$('wNext').onclick=nxt;$('bPause').onclick=togglePause;$('wPause').onclick=togglePause;
+  const rst=()=>{if(RUN)startUC(RUN.uc.id)};$('bRestart').onclick=rst;$('wRestart').onclick=rst;
+  $('wSkip').onclick=()=>{if(!RUN)return;const L=S.mode==='auto'?tourList():UCS.map(u=>u.id),i=L.indexOf(RUN.uc.id);startUC(L[(i+1)%L.length])};
+  $('bStep').onclick=()=>setStepMode(!S.stepMode);
+  $('bSpeed').onclick=()=>{const o=[.5,1,2,4];S.speed=o[(o.indexOf(S.speed)+1)%o.length];$('bSpeed').textContent='Speed '+S.speed+'×'};
+  $('bReset').onclick=()=>{resetAll();setMode('manual')};
+  $('bVerify').onclick=showVerify;
+  $('bTamper').onclick=()=>{if(S.tampered){S.chain[S.tampered.i].action=S.tampered.a;S.tampered=null;$('bTamper').textContent='Tamper test';showVerify();return}if(S.chain.length<3){showVerify();return}const i=Math.floor(S.chain.length/2);S.tampered={i,a:S.chain[i].action};S.chain[i].action+=' (edited)';$('bTamper').textContent='Undo tamper';showVerify()};
+  document.addEventListener('pointerdown',e=>{S.idle=0;if(!e.target.closest('#pop')&&!e.target.closest('#car .pt'))$('pop').classList.remove('show')});
+  document.addEventListener('keydown',e=>{S.idle=0;if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;const k=e.key.toLowerCase();
+    if(k===' '){e.preventDefault();togglePause()}else if(k==='n'||e.key==='ArrowRight')nxt();else if(k==='s')setStepMode(!S.stepMode);else if(k==='r'){resetAll();setMode('manual')}
+    else if(k==='a'){$('intro').classList.remove('show');if(!RUN||RUN.finished)startTour();else setMode('auto')}else if(k==='m'){$('intro').classList.remove('show');setMode('manual')}
+    else if(k==='f'){document.fullscreenElement?document.exitFullscreen():(document.documentElement.requestFullscreen?document.documentElement.requestFullscreen().catch(()=>{}):0)}
+    else if(k==='escape'){$('intro').classList.remove('show');$('summary').classList.remove('show');$('pop').classList.remove('show')}});
+  window.addEventListener('resize',()=>{drawCharts();if(S.oemTab==='twin')drawTwin()});
+  resetAll();renderDtcTable();
+  S.introT=10;const iv=setInterval(()=>{if(S.introT==null||!$('intro').classList.contains('show')){clearInterval(iv);return}S.introT--;$('iCd').textContent='Auto tour starts in '+S.introT+' s';if(S.introT<=0){clearInterval(iv);startTour()}},1000);
+  requestAnimationFrame(loop)}
+
+/* ================= Scenario library (26 use cases across 6 services) ================= */
+const TOUR_HL=["RCA-4","ECO-1","SEC-2","DT-1","OTA-1","NOT-2"];
+const T_RCA=["temp","flow","risk","range"];
+function fleetGrid(){return{title:"PUNE WEST · 12 FLEET EVs · LIVE CHARGE STATE",roads:[[[20,300],[160,250],[300,130],[470,70],[700,40]],[[40,90],[250,110],[420,190],[540,200],[700,260]],[[250,300],[260,200],[300,130],[320,30]],[[420,190],[470,70]],[[540,200],[600,330]]],
+  stations:[{id:"CS-114",n:"Wakad",x:300,y:130,on:true,free:4},{id:"CS-209",n:"Baner",x:540,y:200,on:true,free:2},{id:"CS-031",n:"Aundh",x:250,y:290,on:true,free:3},{id:"CS-150",n:"Balewadi",x:470,y:70,on:true,free:2}],
+  cars:[{id:"EV-018",x:430,y:180,soc:19},{id:"EV-022",x:370,y:60,soc:16},{id:"EV-031",x:200,y:210,soc:33},{id:"EV-044",x:150,y:110,soc:58},{id:"EV-051",x:620,y:110,soc:72},{id:"EV-057",x:660,y:250,soc:47},{id:"EV-063",x:90,y:270,soc:66},{id:"EV-070",x:380,y:300,soc:54},{id:"EV-074",x:560,y:300,soc:81},{id:"EV-081",x:110,y:180,soc:39},{id:"EV-093",x:660,y:60,soc:61},{id:"EV-096",x:330,y:230,soc:44}],paths:[]}}
+function fleetHwy(){return{title:"MUMBAI–PUNE EXPRESSWAY · 6 EVs ON ROUTE",roads:[[[20,320],[200,262],[360,190],[520,130],[700,70]],[[200,262],[230,150],[330,86],[470,60],[520,130]]],
+  stations:[{id:"CS-401",n:"Planned stop",x:600,y:104,on:true,free:4},{id:"CS-305",n:"Lonavala",x:330,y:86,on:true,free:3},{id:"CS-318",n:"Khandala",x:470,y:60,on:true,free:2}],
+  cars:[{id:"EV-042",x:60,y:307,soc:31},{id:"EV-047",x:110,y:291,soc:64},{id:"EV-058",x:150,y:278,soc:22},{id:"EV-066",x:190,y:265,soc:55},{id:"EV-071",x:250,y:243,soc:27},{id:"EV-079",x:300,y:219,soc:71}],paths:[],
+  zones:[{x:205,y:40,w:330,h:80,l:"Ghat detour · +60 km · +800 m climb",c:"#f5b44d"}]}}
+
+const UCS=[
+/* ---------------- RCA SERVICE ---------------- */
+{id:"RCA-1",svc:"rca",name:"Battery over-temperature",short:"Radiator blocked, pack heating on the move",dtc:"P0A7E",dtcText:"Battery pack over temperature",sev:"High",veh:"EV-042",parts:["pack","radiator","pump"],
+ signals:"Battery.Temperature.Average and Coolant.Flow",sig:["temp","flow","cur","risk"],kpi:["temp","flow","risk","range"],base:{speedSet:65,speed:65,amb:34},
+ before:"EV-042 cruises at 65 km/h on a 34 °C afternoon. Pack at 36 °C, coolant flow 12 L/min, no active codes.",bst:"Cruising 65 km/h · pack 36 °C",dst:"pack over temperature",ast:"Pack protected · radiator service booked",edgeResp:"Cap current 60 %, pump to max, cluster warning",
+ steps:[
+  {s:"inject",t:"Fault: radiator airflow blocked, coolant flow falls",d:"The simulator restricts the radiator loop. Coolant flow drops from 12 to 2.5 L/min and pack temperature climbs.",v:{flowT:2.5},risk:45,part:[["radiator","fault","Flow restricted · debris"]],simst:"fault: radiator"},
+  {s:"kuksa"},
+  {s:"detect",t:"Edge identifies DTC P0A7E · battery over-temperature",d:"The on-car DTC library matches pack above 45 °C with low coolant flow. Severity high. The code and the affected part appear on the driver's dial.",risk:74,part:[["pack","fault","P0A7E · pack above 45 °C"]],dtcOn:"Battery temperature high · pack highlighted",drv:["alert","P0A7E · Battery temperature high","The battery is highlighted on your dial. The car is taking action."],focus:"pdriver"},
+  {s:"act",fix:1,t:"The car fixes it itself: current capped, pump to maximum",d:"The edge caps motor current at 60 % and runs the coolant pump flat out. Eco-coaching tells the driver how to help. Pack temperature turns down.",v:{cap:.6,speedCap:55,flowT:5.5},risk:32,actst:"current 60 % · pump max",part:[["pack","watch","Cooling down · power limited"],["pump","watch","Running at maximum"]],coach:"Ease off to 55 km/h and set AC to eco for 10 minutes. This protects the battery.",drv:["warn","Battery protection active","Power limited to 60 %. Safe to continue. Service needed within 48 h."]},
+  {s:"up"},{s:"condense",wx:1},
+  {s:"svc",rep:1,t:"RCA ranks causes using the freeze frame and 2 h of history",d:"Radiator blockage 72 %, fan relay 18 %, coolant pump 10 %. Evidence and the 30-minute scene go to the service centre.",svst:"3 causes ranked"},
+  {s:"notify",to:["service","driver"],t:"Service centre gets the job card and the scene replay",d:"The technician can replay the critical 30 minutes (4 minutes compressed) before the car arrives. Radiator core reserved, driver offered a slot.",part:[["radiator","pending","Radiator clean / replace booked"]],drv:["ok","Service booked · tomorrow 10:30","Hinjewadi service centre. Car is safe to drive meanwhile."],focus:"pservice"},
+  {s:"svc",store:"pg",qdb:1,t:"Quality and engineering see the pattern",d:"The cloud model links this case to 14 similar ones in the Quantara quality database, all with radiators from one supplier batch.",svst:"quality DB updated",nodes:{oem:"ok"}}],
+ rep:{kind:"RCA report",id:"JC-24117",title:"Radiator flow restriction",status:"Booked · 10:30",rank:[["Radiator blockage (debris)",72],["Radiator fan relay",18],["Coolant pump wear",10]],ev:[["Pack peak","52 °C, falling after derate"],["Coolant flow","12 → 2.5 L/min in 40 s"],["Fan duty","100 % with low airflow"],["Ambient","34 °C (Open-Meteo)"]],fix:["Clean or replace radiator core","Check fan relay","15-minute thermal validation drive"],parts:"Radiator core (reserved)",labour:"1.5 h"},
+ qdb:{dtc:"P0A7E",cases:14,note:"Radiator supplier batch R-2611"},outcome:["Battery protected on the road","The car fixed the immediate risk itself in 140 ms. The service centre had the replay and parts before the car arrived, and quality got a supplier lead."],value:{avoided:1,downtime:16,cost:.7,edgeMs:140}},
+
+{id:"RCA-2",svc:"rca",name:"Battery pack degraded",short:"Cell imbalance in one module, range falling",dtc:"P0A80",dtcText:"Replace hybrid / EV battery pack",sev:"High",veh:"EV-063",parts:["module3","pack","bms"],
+ signals:"CellVoltage.Delta and StateOfCharge",sig:["cell","soc","risk","cur"],kpi:["cell","risk","range","soc"],base:{soc:72,speedSet:50,speed:50},
+ before:"EV-063 (3 years, 61,000 km) on its daily commute. Range 230 km, cell spread 18 mV.",bst:"Commuting · cell spread 18 mV",dst:"module 3 cells degraded",ast:"One module replaced, not the whole pack",edgeResp:"Power 75 %, DC charge cap 80 %, balancing",
+ steps:[
+  {s:"inject",t:"Fault: module 3 cells degrading faster than the rest",d:"The simulator raises the cell voltage spread in module 3 to 88 mV under load. Usable range starts to fall.",v:{cellT:88,drain:1.6},risk:48,part:[["module3","fault","Cell spread 88 mV under load"]]},
+  {s:"kuksa"},
+  {s:"detect",t:"Edge sets P0A80 · battery pack degraded",d:"Spread above 60 mV for 5 cycles plus capacity fade. Left alone this ends in reduced range, limp mode or a no-start.",risk:66,part:[["pack","watch","Capacity below fleet curve"]],dtcOn:"Battery health low · module 3 highlighted",drv:["warn","P0A80 · Battery health low","Range reduced. Charge to 80 % until checked."]},
+  {s:"act",fix:1,t:"Edge protects the weak module",d:"Power capped at 75 %, DC fast charge capped at 80 %, cell balancing runs at every stop. The range estimate is corrected so the driver is never caught out.",v:{cap:.75,cellT:58,drain:1.1},risk:34,actst:"power 75 % · balance on",coach:"Charge to 80 % and avoid back-to-back fast charges this week."},
+  {s:"up"},{s:"condense",topic:"cloud.twin"},
+  {s:"svc",svc:"twin",twin:"b",t:"Digital twin compares 214 similar packs",d:"Only module 3 sits outside the healthy band. The other 7 modules match the fleet ageing curve.",svst:"214 packs compared"},
+  {s:"svc",from:"twin",rep:1,t:"RCA: replace one module, not the whole pack",d:"A cell batch defect in module 3 is the most likely cause (76 %). A module swap costs about a fifth of a full pack replacement.",svst:"module swap advised"},
+  {s:"notify",to:["service","driver","oem"],t:"Module swap booked, part ordered",d:"The service centre orders module 3 and books 3.5 hours. The customer keeps driving with protected range until then.",part:[["module3","pending","Module 3 swap booked"],["pack","fixed","7 of 8 modules healthy"]]}],
+ twin:{n:36,min:70,max:100,limit:80,limitL:"80 % health · warranty line",x0:"now",x1:"36 months",b:i=>91-i*0.62,a:i=>i<4?91-i*.62:96-(i-4)*.33,bL:"Module 3 as is: 80 % in 18 months",aL:"After module swap: 80 % beyond 36 months",kv:[["Model","Equivalent circuit + ageing, 214 matched packs"],["Weak point","Module 3 only"]]},
+ rep:{kind:"Battery RCA",id:"JC-24121",title:"Module 3 degradation",status:"Part ordered",rank:[["Cell batch defect in module 3",76],["Local hot spot near module 3",16],["BMS sensor offset",8]],ev:[["Cell spread","88 mV under load"],["Other modules","Inside fleet band"],["Twin","214 packs compared"]],fix:["Replace module 3","Re-balance pack","Re-check spread after 5 cycles"],parts:"Module 3 (ordered)",labour:"3.5 h"},
+ qdb:{dtc:"P0A80",cases:31,note:"Cell batch C-11 over-represented"},outcome:["Pack saved, one module replaced","The customer never hit limp mode, and Quantara replaced one module instead of a whole pack."],value:{avoided:1,downtime:24,cost:3.2}},
+
+{id:"RCA-3",svc:"rca",name:"Contactor stuck closed",short:"Pack cannot disconnect at key-off",dtc:"P0AA1",dtcText:"Positive contactor stuck closed (P0AA4 checked)",sev:"Critical",veh:"EV-107",parts:["contactor","pack","bms"],
+ signals:"Contactor state, HV bus voltage and isolation resistance",sig:["risk","cur","v12","temp"],kpi:["risk","cur","temp","v12"],base:{speedSet:0,speed:0,soc:64},
+ before:"Fleet taxi EV-107 has finished its shift and is parked at the depot, key off, about to plug in.",bst:"Parked at depot · key off",dst:"contactor welded closed",ast:"Pack isolated · roadside fix · batch flagged",edgeResp:"Block charge, hold P0AA4 open, lock drive",
+ steps:[
+  {s:"inject",t:"Fault: positive contactor welded shut",d:"At key-off the simulator keeps the positive contactor closed. The pack cannot disconnect, which is a safety hazard.",risk:88,part:[["contactor","fault","P0AA1 · stuck closed"]]},
+  {s:"kuksa"},
+  {s:"detect",t:"Edge sets P0AA1 · critical safety code",d:"HV bus still at 380 V two seconds after key-off. The negative contactor opened correctly (P0AA4 check passed), so the pack is isolated on one side.",dtcOn:"High-voltage contactor fault · do not charge",drv:["alert","P0AA1 · Do not charge","High-voltage system fault. Roadside assistance is on the way."],focus:"pdriver"},
+  {s:"act",fix:1,t:"Edge makes the car safe",d:"Charging is blocked, the negative contactor is held open, the HV interlock stays active and the car is locked out of drive mode.",risk:28,v:{mode:"SAFE PARK"},actst:"charge blocked · drive locked",part:[["contactor","isolated","Isolated · charging blocked"]]},
+  {s:"up"},{s:"condense"},
+  {s:"svc",rep:1,t:"RCA points to a failed pre-charge resistor",d:"An open pre-charge resistor (81 %) made the contactor close under full current and weld. Linked to contactor batch C-2209.",svst:"pre-charge 81 %"},
+  {s:"notify",t:"Roadside assistance dispatched with the right part",d:"The assistance team sees the replay and brings a junction box. The Quantara quality team is alerted because this is a safety code.",part:[["contactor","pending","Junction box swap on site"]]},
+  {s:"svc",store:"pg",qdb:1,t:"Quality: 1,240 cars share batch C-2209",d:"The quality database finds the same contactor batch in 1,240 vehicles. A targeted recall is proposed instead of a full model recall (see OTA-3).",svst:"batch C-2209 flagged",nodes:{oem:"ok"}}],
+ rep:{kind:"Safety RCA",id:"RSA-0412",title:"HV contactor welded",status:"Roadside dispatched",badge:"red",rank:[["Pre-charge resistor open circuit",81],["Contactor wear (cycles)",13],["Control software timing",6]],ev:[["HV bus at key-off","380 V after 2 s"],["Negative contactor","Opened OK (P0AA4 check)"],["Last start","Inrush 3× normal"]],fix:["Replace HV junction box","Check pre-charge circuit","Isolation test before return to service"],parts:"HV junction box",labour:"2 h on site"},
+ qdb:{dtc:"P0AA1",cases:9,note:"Contactor batch C-2209 · 1,240 cars"},outcome:["Safety hazard closed in seconds","The edge isolated the pack before anyone touched the charger. The right part came with the first visit, and the batch issue reached quality the same hour."],value:{avoided:1,downtime:8,cost:1.4,edgeMs:110}},
+
+{id:"RCA-4",svc:"rca",name:"Inverter cooling failure",short:"Coolant pump failing, inverter overheating",dtc:"P0A93",dtcText:"Inverter cooling system performance",sev:"High",veh:"EV-042",parts:["pump","inverter","motor"],
+ signals:"Inverter temperature, Coolant.Flow and Motor.Current",sig:["invT","flow","cur","temp"],kpi:["invT","flow","risk","speed"],base:{speedSet:65,speed:65,amb:33},
+ before:"EV-042 drives through Hinjewadi at 65 km/h. Inverter 47 °C, coolant flow 12 L/min, no active codes.",bst:"Driving 65 km/h · inverter 47 °C",dst:"inverter cooling lost",ast:"Inverter protected · pump replaced next day",edgeResp:"Halve motor current, limit speed 50 km/h",
+ steps:[
+  {s:"inject",t:"Fault: coolant pump failing",d:"The simulator drops pump output. Coolant flow falls from 12 to 2 L/min and inverter temperature climbs fast.",v:{flowT:2},risk:50,part:[["pump","fault","Flow 12 → 2 L/min"]],simst:"fault: pump"},
+  {s:"kuksa"},
+  {s:"detect",t:"Edge sets P0A93 · inverter cooling performance",d:"Inverter above 70 °C with low coolant flow. Left unfixed this damages the inverter and the motor.",risk:76,part:[["inverter","fault","P0A93 · above 70 °C"]],dtcOn:"Inverter cooling fault · inverter highlighted",drv:["alert","P0A93 · Inverter cooling fault","Inverter highlighted on your dial. Power is being reduced."],focus:"pdriver"},
+  {s:"act",fix:1,t:"Edge halves motor current and limits speed",d:"Current capped at 50 % and speed held at 50 km/h. Inverter temperature turns down within a minute. The car stays drivable.",v:{cap:.5,speedCap:50},risk:30,actst:"current 50 % · 50 km/h",part:[["inverter","watch","Cooling down · power 50 %"]],coach:"Keep under 50 km/h and avoid hard acceleration. The car is safe to drive.",drv:["warn","Power reduced to protect the inverter","Safe to continue at up to 50 km/h. Service booking in progress."]},
+  {s:"up"},{s:"condense",wx:1},
+  {s:"svc",rep:1,t:"RCA ranks causes: coolant pump wear 78 %",d:"Pump current 31 % above the fleet median for 3 weeks before the failure. Low coolant 14 %, air in the loop 8 %.",svst:"pump 78 %"},
+  {s:"notify",t:"Pump reserved, driver booked, OEM informed",d:"The service centre reserves a pump and watches the 30-minute replay. The driver gets a slot tomorrow. The OEM console logs the incident.",part:[["pump","pending","Pump replacement booked"]],drv:["ok","Service booked · tomorrow 10:30","Coolant pump replacement. 1.8 h."],focus:"pservice"},
+  {s:"svc",store:"pg",qdb:1,t:"Quality: same pump lot in 9 other cars",d:"The quality database ties the failure to pump lot PL-0817. Nine cars show the same early current rise and get proactive bookings.",svst:"9 cars flagged",nodes:{oem:"ok"}}],
+ rep:{kind:"RCA report",id:"JC-24130",title:"Coolant pump failure",status:"Booked · 10:30",rank:[["Coolant pump wear",78],["Low coolant level",14],["Air in the loop",8]],ev:[["Coolant flow","12 → 2 L/min"],["Inverter peak","74 °C, falling after derate"],["Pump current","+31 % vs fleet median, 3 weeks"]],fix:["Replace coolant pump","Bleed and refill the loop","Thermal validation drive"],parts:"Coolant pump assembly",labour:"1.8 h"},
+ qdb:{dtc:"P0A93",cases:10,note:"Pump lot PL-0817 · 9 proactive bookings"},outcome:["Breakdown avoided, inverter saved","The car protected itself in 140 ms and stayed drivable. The pump was replaced before the inverter or motor were damaged."],value:{avoided:1,downtime:18,cost:.85,edgeMs:140}},
+
+{id:"RCA-5",svc:"rca",name:"DC/DC converter failure",short:"12 V not recharged, car could die while driving",dtc:"P0A94",dtcText:"DC/DC converter performance",sev:"Critical",veh:"EV-018",parts:["dcdc","lv"],
+ signals:"LowVoltageBattery.CurrentVoltage and DCDC.Status",sig:["v12","risk","soc","cur"],kpi:["v12","risk","range","speed"],base:{speedSet:50,speed:50,soc:58},
+ before:"Delivery van EV-018 on its route. 12 V system at 13.9 V, DC/DC converter charging it normally.",bst:"On route · 12 V at 13.9 V",dst:"DC/DC output lost",ast:"Reached service safely · converter replaced",edgeResp:"Shed comfort loads, keep safety ECUs",
+ steps:[
+  {s:"inject",t:"Fault: DC/DC converter output collapses",d:"The simulator cuts DC/DC output. The 12 V battery stops charging and its voltage starts to fall.",v:{v12T:11.7},risk:55,part:[["dcdc","fault","Output 0 A"]]},
+  {s:"kuksa"},
+  {s:"detect",t:"Edge sets P0A94 · DC/DC converter performance",d:"12 V falling with DC/DC output at zero. Without action the car can shut down while driving. This pattern has driven industry recalls.",risk:80,part:[["lv","watch","12 V falling"]],dtcOn:"12 V charging fault · DC/DC highlighted",drv:["alert","P0A94 · 12 V charging fault","Comfort features will switch off. Drive to the service point."],focus:"pdriver"},
+  {s:"act",fix:1,t:"Edge sheds load and buys time",d:"Seat heaters, infotainment and the cabin fan are switched off. Brakes, steering, lights and safety ECUs stay powered. 12 V reserve stretched to about 40 minutes.",v:{v12T:12.4},risk:34,actst:"load shed · 40 min reserve",coach:"Drive to the service point 12 km ahead. Avoid switching the car off until you arrive."},
+  {s:"up"},{s:"condense"},
+  {s:"svc",rep:1,t:"RCA confirms converter failure",d:"Converter output stage failure 79 %. Firmware fault 15 %, wiring 6 %.",svst:"DC/DC 79 %"},
+  {s:"notify",to:["service","driver","oem"],t:"Nearest service point booked, part reserved",d:"The van is routed to the service point 12 km away. The converter is waiting when it arrives.",part:[["dcdc","pending","Converter swap ready"],["lv","fixed","Reserve held · 12.4 V"]],drv:["ok","Service point · 12 km","Converter reserved. Expected repair 90 minutes."]},
+  {s:"svc",store:"pg",qdb:1,t:"Quality: 23 vans show early signs",d:"Same converter firmware on 23 vans with a slow output drift. They get a software check and proactive bookings.",svst:"23 vans flagged",nodes:{oem:"ok"}}],
+ rep:{kind:"RCA report",id:"JC-24138",title:"DC/DC converter failure",status:"Part reserved",rank:[["Converter output stage failure",79],["Converter firmware fault",15],["Harness / connector",6]],ev:[["DC/DC output","0 A"],["12 V trend","13.9 → 12.1 V before load shed"],["Fleet","23 vans with output drift"]],fix:["Replace DC/DC converter","Test 12 V battery","Update converter firmware"],parts:"DC/DC converter (ICCU)",labour:"1.5 h"},
+ qdb:{dtc:"P0A94",cases:24,note:"Converter firmware 2.1 · 23 vans"},outcome:["No roadside shutdown","The van reached the service point under its own power. The converter was waiting, and 23 similar vans got checked early."],value:{avoided:1,downtime:10,cost:.6,edgeMs:120}},
+
+{id:"RCA-6",svc:"rca",name:"Lost communication with BMS",short:"Weak 12 V knocks the BMS off the bus",dtc:"U0111",dtcText:"Lost communication with battery energy control module",sev:"Critical",veh:"EV-063",parts:["bms","lv"],
+ signals:"BMS heartbeat, 12 V voltage and CAN error counters",sig:["v12","risk","soc","cell"],kpi:["v12","risk","soc","range"],base:{speedSet:0,speed:0,soc:61,v12:12.2,v12T:12.2},
+ before:"EV-063 has been parked for three days. The 12 V battery is slowly weakening (12.2 V).",bst:"Parked 3 days · 12 V at 12.2 V",dst:"BMS silent on the bus",ast:"12 V replaced · no tow, no BMS swap",edgeResp:"Check 12 V first, keep safe park",
+ steps:[
+  {s:"inject",t:"Fault: 12 V battery too weak at wake-up",d:"The simulator drops the 12 V battery to 11.2 V as the car wakes. The BMS browns out and drops off the CAN bus.",v:{v12T:11.2},risk:70,part:[["lv","fault","11.2 V at wake-up"],["bms","watch","No heartbeat"]]},
+  {s:"kuksa"},
+  {s:"detect",t:"Edge sets U0111 · lost communication with BMS",d:"No BMS frames for 500 ms. With no battery management the car cannot drive or charge. The edge checks the 12 V before blaming the BMS.",part:[["bms","fault","U0111 · silent on CAN"]],dtcOn:"No battery management · BMS highlighted",drv:["alert","U0111 · Vehicle cannot start","Help has been arranged. Please wait in a safe place."],focus:"pdriver"},
+  {s:"act",t:"Edge finds the real cause: weak 12 V, not a broken BMS",d:"12 V sagged to 10.4 V at the exact moment the BMS went silent. The edge marks the root cause as 12 V low and keeps the car in safe park.",risk:55,v:{mode:"SAFE PARK"},actst:"root cause: 12 V low"},
+  {s:"up"},{s:"condense"},
+  {s:"svc",rep:1,t:"RCA agrees: 12 V battery at end of life",d:"12 V battery end of life 84 %. BMS hardware fault only 4 %. A tow and a BMS replacement are not needed.",svst:"12 V 84 %"},
+  {s:"notify",to:["service","driver"],t:"Roadside sends a 12 V jump and battery, not a tow truck",d:"The assistance van brings a 12 V booster and a new battery. No tow, no workshop visit.",part:[["bms","pending","Expected to recover"]]},
+  {s:"act",fix:1,layer:"EDGE · VERIFY",t:"12 V replaced, BMS back online, U0111 clears",d:"After the 12 V swap the BMS reconnects and passes its self-test. The edge clears U0111 and the car drives away.",v:{v12T:13.9,mode:"NORMAL"},risk:6,dtcOff:1,part:[["bms","fixed","Heartbeat OK"],["lv","fixed","New battery 12.8 V"]],drv:["ok","Ready to drive","12 V battery replaced. All systems normal."]}],
+ rep:{kind:"RCA report",id:"RSA-0419",title:"12 V battery at end of life",status:"Roadside fix",rank:[["12 V battery end of life",84],["Parasitic drain while parked",12],["BMS hardware fault",4]],ev:[["12 V at wake","10.4 V dip"],["BMS frames","Stopped at the dip"],["Parked","3 days"]],fix:["Replace 12 V battery on site","Check parked drain","No BMS replacement needed"],parts:"12 V battery",labour:"0.4 h"},
+ qdb:{dtc:"U0111",cases:58,note:"78 % of U0111 cases trace to weak 12 V"},outcome:["Right fix first time","The edge separated cause from symptom. A 12 V battery on site replaced a tow and an unneeded BMS swap."],value:{avoided:1,downtime:6,cost:.9}},
+
+/* ---------------- ECOSYSTEM OPTIMISATION ---------------- */
+{id:"ECO-1",svc:"route",name:"Charging grid goes offline",short:"Station fails, whole fleet re-planned by charge",veh:"EV-018",parts:["pack","obc"],sev:"High",view:"fleet",fleet:fleetGrid,
+ sig:["soc","risk","speed","cur"],kpi:["soc","range","risk","speed"],base:{soc:19,speedSet:50,speed:50,drain:2.4},
+ before:"12 Quantara fleet EVs run around Wakad and Baner. Four plan to charge at CS-114 Wakad; two are below 20 %.",bst:"12 EVs on route · 4 heading to CS-114",dst:"station offline, 4 cars at risk",ast:"0 cars stranded · chargers balanced",
+ steps:[
+  {s:"ext",feed:"grid",t:"Charging station CS-114 goes offline",d:"The station feed reports a feeder trip at CS-114 Wakad. Four vehicles planned to charge there, two of them below 20 %.",risk:62,simst:"CS-114 OFFLINE",run:()=>{const F=S.fleet;F.stations[0].on=false;["EV-018","EV-022","EV-031","EV-044"].forEach(id=>{const c=F.cars.find(x=>x.id===id);c.flag="risk";c.tag="was going to CS-114"});F.note="CS-114 offline · 4 vehicles were planning to charge there"}},
+  {s:"condense",topic:"cloud.route",t:"Condense checks every nearby car's charge and plan",d:"Transform joins grid.status with live state of charge and planned stops for all 12 vehicles. Route publishes the affected group to cloud.route."},
+  {s:"svc",svc:"route",t:"Optimiser re-plans the group, not one car at a time",d:"Lowest charge gets the nearest free charger. Cars with enough charge are told to continue. No two cars are sent to the same queue.",svst:"4 cars re-planned",
+   run:()=>{const F=S.fleet,as=[["EV-018","CS-209"],["EV-022","CS-150"],["EV-031","CS-031"]];as.forEach(([c,s])=>{const car=F.cars.find(x=>x.id===c),st=F.stations.find(x=>x.id===s);car.tx=st.x-44;car.ty=st.y+30;car.flag="ok";car.tag="→ "+s;st.free--;F.paths.push({pts:[[car.x,car.y],[st.x,st.y]],c:"#54e6b0",dash:"6 4"})});const e=F.cars.find(x=>x.id==="EV-044");e.flag="ok";e.tag="enough charge · continue";F.note="Plan: EV-018 → CS-209, EV-022 → CS-150, EV-031 → CS-031, EV-044 continues. No queue above 1 car."}},
+  {s:"consent",ota:"stage",t:"EV-018 needs Eco+ to reach CS-209 with a safe buffer",d:"Speed cap 70 km/h and reduced climate. Every command to the car goes through OTA + consent.",consent:{title:"Switch to Eco+?",text:"CS-114 is offline. Eco+ gets you to CS-209 Baner (7.4 km) with 12 % left. Speed limited to 70 km/h.",accept:"Switch to Eco+"},focus:"pdriver"},
+  {s:"down",ota:"down",fix:1,t:"Eco+ applied after the edge guard check",d:"Signed command verified, speed cap inside the 40–90 km/h guard range, consent recorded. EV-018 heads to CS-209.",v:{mode:"ECO+",speedCap:70,drain:1.2},risk:14,drv:["ok","Navigating to CS-209 Baner","2 DC ports free · 7.4 km"]},
+  {s:"notify",to:["driver","oem"],t:"Fleet operations sees zero stranded vehicles",d:"The dispatcher dashboard shows all four new plans and revised ETAs. Delivery SLAs stay inside their windows.",run:()=>{S.fleet.note="All 4 affected vehicles re-planned · 0 stranded · average ETA impact +8 min"}}],
+ ota:{name:"Drive mode command",pkg:"set_drive_mode · ECO_PLUS · cap 70 km/h",target:"EV-018 only",waves:["EV-018"],rollback:"Driver can leave Eco+ at any time"},cmd:"set_drive_mode",
+ outcome:["No car stopped on the road","A station failure became a fleet re-plan in seconds. Every affected car reached a charger with charge to spare."],value:{avoided:4,downtime:12,cost:.6}},
+
+{id:"ECO-2",svc:"route",name:"Highway accident detour",short:"Closure adds 60 km and 800 m of climb",veh:"EV-042",parts:["pack"],sev:"High",view:"fleet",fleet:fleetHwy,
+ sig:["soc","risk","speed","cur"],kpi:["soc","range","risk","speed"],base:{soc:31,speedSet:90,speed:90,drain:1.8},
+ before:"Six EVs are on the Mumbai–Pune expressway with charging stops planned for the original route.",bst:"6 EVs on expressway · stops planned",dst:"detour too long for 3 cars",ast:"3 cars re-planned · all arrive",
+ steps:[
+  {s:"ext",feed:"sumo",t:"A crash closes the expressway",d:"The traffic feed reports a full closure at km 47. Traffic is diverted onto the ghat road, adding 60 km and 800 m of climb.",risk:58,simst:"closure km 47",run:()=>{const F=S.fleet;F.inc={x:360,y:190,l:"Closed · km 47"};F.paths.push({pts:[[200,262],[230,150],[330,86],[470,60],[520,130]],c:"#f5b44d",dash:"8 5",w:4});F.note="Expressway closed at km 47 · detour via ghat road"}},
+  {s:"condense",topic:"cloud.route"},
+  {s:"svc",svc:"twin",t:"Twin recomputes energy for the detour, car by car",d:"Climb, speed, load and temperature per vehicle. Three of six cars will not reach their planned charger on the detour.",svst:"3 of 6 short",run:()=>{["EV-042","EV-058","EV-071"].forEach(id=>{const c=S.fleet.cars.find(x=>x.id===id);c.flag="risk";c.tag="short by 6–14 %"});S.fleet.note="Twin: EV-042, EV-058 and EV-071 cannot reach CS-401 on the detour"}},
+  {s:"svc",svc:"route",from:"twin",t:"Optimiser adds charging stops and speed advice",d:"Each short car gets a charger on the detour and a target speed. Arrivals are staggered so the chargers do not queue.",svst:"stops + speeds set",
+   run:()=>{const F=S.fleet;[["EV-042","CS-305"],["EV-058","CS-305"],["EV-071","CS-318"]].forEach(([c,s],i)=>{const car=F.cars.find(x=>x.id===c),st=F.stations.find(x=>x.id===s);car.tx=st.x-44;car.ty=st.y+30+(c==="EV-058"?26:0);car.flag="ok";car.tag="→ "+s+" · 70 km/h";F.paths.push({pts:[[car.x,car.y],[st.x,st.y]],c:"#54e6b0",dash:"6 4"})});F.note="EV-042 and EV-058 charge at CS-305 (staggered 9 min), EV-071 at CS-318"}},
+  {s:"consent",ota:"stage",t:"New stop and speed for EV-042 need consent",d:"Charging stop at CS-305 Lonavala and a 70 km/h target on the climb.",consent:{title:"New charging stop",text:"The expressway is closed. Stop at CS-305 Lonavala (12 min) and climb at 70 km/h to arrive with 15 % left.",accept:"Accept plan"},focus:"pdriver"},
+  {s:"down",ota:"down",fix:1,t:"Plan applied after the edge guard check",d:"Speed target and navigation update verified and applied. Energy margin back above 15 %.",v:{speedSet:70,drain:1.2,mode:"DETOUR PLAN"},risk:12,drv:["ok","Detour plan active","Charge at CS-305 Lonavala in 18 km."]},
+  {s:"notify",to:["driver","oem"],t:"All six cars complete the detour",d:"Fleet ops and drivers see the plan. No car runs out of charge on the ghat road.",run:()=>{S.fleet.note="All 6 vehicles have enough energy for the detour · 0 roadside events"}}],
+ ota:{name:"Route + speed plan",pkg:"set_route · CS-305 · target 70 km/h",target:"EV-042, EV-058, EV-071",waves:["3 affected cars"],rollback:"Driver can override at any time"},cmd:"set_route_plan",
+ outcome:["Nobody stranded on the ghat","The detour was planned per car using the twin, not a generic warning. Three cars got stops and speeds and all six arrived."],value:{avoided:3,downtime:9,cost:.45}},
+
+{id:"ECO-3",svc:"route",name:"Service network overload",short:"Parts delayed 8 weeks, 3,000 cars waiting",veh:"EV-042",parts:["dcdc","contactor","pump"],sev:"High",view:"board",
+ sig:["risk","speed","soc","cur"],kpi:["risk","speed","soc","range"],base:{},
+ board:()=>({title:"Service backlog · 3,000 vehicles",sub:"Handled in booking order today · average wait 5.5 weeks for everyone",cols:["Severity","Typical DTCs","Vehicles","Drivable","Action","Wait"],
+  rows:[["Critical","P0AA1 · P0A94 · U0111","210","No / limited","Booking order",{bar:80,c:"#ff6b7d",t:"5.5 wk"}],["High","P0A93 · P0A7E","640","Yes, derated","Booking order",{bar:80,c:"#f5b44d",t:"5.5 wk"}],["Medium","P0A80","980","Yes","Booking order",{bar:80,c:"#5aa8ff",t:"5.5 wk"}],["Low","Comfort, cosmetic","1,170","Yes","Booking order",{bar:80,c:"#8ba1bd",t:"5.5 wk"}]],cls:["hl","","",""],badge:["Booking order","amber"]}),
+ before:"A key part is delayed by 8 weeks. 3,000 vehicles wait for service, handled in booking order. Critical cars wait as long as cosmetic ones.",bst:"3,000 cars waiting · 5.5 wk average",dst:"210 unsafe cars in the queue",ast:"Critical cars fixed in 7 days",
+ steps:[
+  {s:"up",t:"3,000 vehicles report their DTCs through telematics",d:"Every waiting car sends its active codes, drivability and location. The edge on each car also says whether it is safe to keep driving.",notp:1,tp:["events",{type:"backlog_snapshot",vehicles:3000,with_dtc:2210,source:"telematics"}]},
+  {s:"condense",t:"Condense joins DTCs with parts stock and bay capacity",d:"Transform enriches each car with parts inventory, service bay capacity and distance to the nearest centre. Route publishes to cloud.rca."},
+  {s:"svc",t:"Triage by safety, not by booking order",d:"DTC severity decides who goes first. 210 critical cars move to the front and get the scarce parts. Drivable cars with low-risk codes can safely wait.",svst:"triaged 3,000 cars",
+   run:()=>{const B=S.board;B.sub="Re-ordered by DTC severity · scarce parts go to safety-critical cars";B.badge=["Safety order","cyan"];B.rows[0][4]="Repair this week · parts prioritised";B.rows[0][5]={bar:12,c:"#54e6b0",t:"≤ 7 d"};B.rows[1][4]="Derate on edge · repair wk 2–3";B.rows[1][5]={bar:40,c:"#f5b44d",t:"2–3 wk"};B.rows[2][4]="Monitor via twin · repair when part lands";B.rows[2][5]={bar:85,c:"#5aa8ff",t:"6–8 wk"};B.rows[3][4]="Safe to wait";B.rows[3][5]={bar:95,c:"#8ba1bd",t:"8 wk"};B.cls=["ok","cy","",""]}},
+  {s:"svc",svc:"ota",from:"rca",fix:1,t:"520 cars are fixed remotely instead",d:"Codes with a software fix (comfort, charging logic, 12 V sleep) are solved over the air. Those cars leave the queue entirely.",svst:"520 remote fixes",run:()=>{S.board.rows[3][4]="520 fixed remotely · 650 safe to wait";S.board.note="Result: critical cars repaired within 7 days, 520 cars removed from the queue by OTA, bays freed for high-severity work."}},
+  {s:"notify",to:["service","driver","oem"],t:"Owners told where they stand and why",d:"Critical owners get a slot this week, others get a safe-to-drive message with their expected date. Service centres get a daily priority list."}],
+ outcome:["Safety first, queue shrinks","The same parts and bays now go to the cars that are actually unsafe, and 520 cars never needed a bay at all."],value:{avoided:12,downtime:340,cost:9.5,patched:520}},
+
+{id:"ECO-4",svc:"route",name:"Warranty risk forecasting",short:"Which batches and regions will claim next",veh:"EV-042",parts:["pack","module3"],sev:"Medium",view:"board",
+ sig:["risk","cell","temp","soc"],kpi:["risk","cell","temp","soc"],base:{},
+ board:()=>({title:"Battery warranty risk · next 12 months",sub:"Claim probability by cell batch and region (fleet of 86,000)",cols:["Cell batch","North","West","South","Hot (Rajasthan)","Vehicles"],
+  rows:[["B-2207","?","?","?","?","14,200"],["B-2208","?","?","?","?","18,900"],["B-2209","?","?","?","?","12,400"],["B-2210","?","?","?","?","21,700"],["B-2211","?","?","?","?","18,800"]],cls:[]}),
+ before:"Battery warranty reserves are set as one flat amount per car, with no view of which batches or regions will claim.",bst:"Flat warranty reserve per car",dst:"hidden risk in one batch × region",ast:"Reserve planned by batch and region",
+ steps:[
+  {s:"condense",topic:"cloud.twin",t:"Condense aggregates 90 days of battery health",d:"Cell spread, capacity fade, charge habits and temperature exposure for 86,000 cars, windowed per batch and region."},
+  {s:"svc",svc:"twin",t:"Twin projects ageing for every pack",d:"Each car's twin runs 12 months ahead with its own usage and climate profile.",svst:"86,000 projections",run:()=>{const v=[[1.2,1.8,1.5,3.1],[1.4,2.0,1.9,3.6],[2.8,4.6,3.9,11.4],[1.1,1.6,1.4,2.9],[1.0,1.5,1.2,2.6]];v.forEach((r,i)=>r.forEach((x,j)=>S.board.rows[i][j+1]={hm:x}))}},
+  {s:"svc",from:"twin",t:"Risk is concentrated in one batch in hot regions",d:"Batch B-2209 in hot regions shows 11.4 % claim probability, four times the fleet average. Most other cells are below 2 %.",svst:"B-2209 × hot = 11.4 %",run:()=>{S.board.cls=["","","hl","",""];S.board.badge=["B-2209 hot spot","red"]}},
+  {s:"notify",to:["oem"],fix:1,t:"Finance and quality plan reserves and actions",d:"Warranty reserve set per batch and region. 1,900 B-2209 cars in hot regions get a thermal calibration and a proactive health check.",run:()=>{S.board.note="Reserve: ₹4.0 crore moved from flat allocation to B-2209 hot-region cars. 1,900 cars booked for a proactive health check + regional calibration (see DT-3)."}}],
+ outcome:["Warranty cost planned, not discovered","Quantara knows where claims will come from a year ahead and acts on the 1,900 cars that drive the risk."],value:{cost:4.0}},
+
+/* ---------------- DIGITAL TWIN ---------------- */
+{id:"DT-1",svc:"twin",name:"Drive cycle optimisation",short:"Route altitude and climate tune regen and cooling",veh:"EV-042",parts:["pack","inverter","motor"],sev:"Low",
+ sig:["regen","soc","temp","speed"],kpi:["regen","range","temp","soc"],base:{speedSet:70,speed:70,regen:55,regenT:55,soc:74},
+ before:"EV-042 starts a Pune → Mahabaleshwar trip with default settings: medium regen and standard cabin cooling.",bst:"Default drive settings · regen 55 %",dst:"settings wrong for this road",ast:"Range +7 % on the same trip",
+ steps:[
+  {s:"ext",feed:"sumo",t:"Route, altitude and weather loaded",d:"OpenStreetMap gives lat, long and altitude along the route: 1,300 m of climb and descent. Open-Meteo gives 22 °C at the top and 33 °C at the base.",simst:"1,300 m profile",f:[[["wx-ingest"],"ext"]]},
+  {s:"condense",topic:"cloud.twin"},
+  {s:"svc",twin:"b",t:"Twin builds a drive cycle for this exact road",d:"With default settings the car wastes energy: regen too low on long descents, cooling fighting the climb. Predicted arrival charge 21 %.",svst:"drive cycle built",run:()=>setOemTab("twin")},
+  {s:"svc",twin:"a",t:"Twin tests better settings first",d:"Strong regen on descents, pre-cooling before the climb, 68 km/h on the plateau. Same trip, arrival charge 28 % (range +7 %).",svst:"+7 % range"},
+  {s:"consent",ota:"stage",consent:{title:"Use the hill route profile?",text:"Stronger regen on descents and pre-cooling before the climb. Adds about 7 % range on this trip.",accept:"Use profile"},focus:"pdriver"},
+  {s:"down",ota:"down",fix:1,t:"Hill profile applied",d:"Regen and thermal settings updated within guard ranges. They revert at the end of the trip.",v:{regenT:88,drain:.85},coach:"Lift off early before the hairpins and let regen do the braking.",drv:["ok","Hill route profile active","Regen strong on descents. Pre-cooling before the climb."]}],
+ twin:{n:30,min:0,max:80,limit:15,limitL:"15 % reserve",x0:"Pune",x1:"Mahabaleshwar",b:i=>74-i*1.77,a:i=>74-i*1.53,bL:"Default settings: arrive 21 %",aL:"Hill profile: arrive 28 %",kv:[["Inputs","Lat / long / altitude, weather, driver history"],["Changed","Regen level, pre-cooling, cruise speed"]]},
+ ota:{name:"Hill route profile",pkg:"drive_profile · regen 3 · precool on",target:"EV-042 for this trip",waves:["EV-042"],rollback:"Reverts at trip end"},cmd:"set_drive_profile",
+ outcome:["Same car, same road, 7 % more range","The twin tuned the car to the road and the weather before the climb, not after the battery was low."],value:{cost:.05,patched:1}},
+
+{id:"DT-2",svc:"twin",name:"Durability and fatigue prediction",short:"Rough roads wearing suspension and battery mounts",veh:"EV-107",parts:["wFL","pack","wFR"],sev:"Medium",
+ sig:["risk","speed","cur","soc"],kpi:["risk","speed","soc","range"],base:{speedSet:45,speed:45},
+ before:"Fleet taxi EV-107 runs 4,000 km a month, much of it on broken rural roads.",bst:"4,000 km / month · rough roads",dst:"fatigue building at FL mount",ast:"Mount replaced before it cracked",
+ steps:[
+  {s:"load",t:"Usage: hard impacts on broken roads",d:"Wheel accelerometers and ride height show repeated impacts over 3 g at the front-left corner and near the battery enclosure.",risk:35,part:[["wFL","watch","312 impacts > 3 g this week"],["pack","watch","9 impacts near enclosure"]]},
+  {s:"kuksa"},
+  {s:"detect",t:"Edge counts and classifies the impacts",d:"312 hard impacts this week at the front-left, 9 close to the battery enclosure. No fault yet, so no driver alert.",risk:44},
+  {s:"up"},{s:"condense",topic:"cloud.twin"},
+  {s:"svc",twin:"b",t:"Twin predicts fatigue life from real road loads",d:"Using this car's real impacts, the front-left mount has used 82 % of its fatigue life. The battery enclosure is fine (31 %).",svst:"FL mount 82 % used",part:[["wFL","fault","Mount at 82 % of fatigue life"]],risk:62},
+  {s:"notify",to:["service","driver","oem"],fix:1,t:"Inspection booked before anything breaks",d:"The service centre books a front-left mount replacement at the next shift change. Engineering gets real road-load data for the next design.",risk:12,part:[["wFL","pending","Mount swap booked"],["pack","fixed","Enclosure OK · 31 %"]],twin:"a",rep:1}],
+ twin:{n:24,min:0,max:110,limit:100,limitL:"End of fatigue life",x0:"today",x1:"24 months",b:i=>82+i*2.2,a:i=>i<1?82:4+i*2.2,bL:"As is: mount fails in ~8 months",aL:"After swap: new mount",kv:[["Inputs","Wheel accelerometers, ride height, impact counts"],["Most loaded","Front-left mount"]]},
+ rep:{kind:"Durability report",id:"DR-0077",title:"Front-left mount fatigue",status:"Booked",rank:[["Fatigue crack risk at FL mount",82],["Battery enclosure damage",9],["Damper wear",9]],ev:[["Impacts > 3 g","312 this week at FL"],["Fatigue used","82 % (twin)"],["Enclosure","31 %, no action"]],fix:["Replace front-left mount","Check alignment","Share road loads with design"],parts:"FL mount",labour:"1 h"},
+ outcome:["Fixed before it failed","The mount was replaced on a planned visit instead of breaking on the road, and design got real Indian road-load data."],value:{avoided:1,downtime:6,cost:.5}},
+
+{id:"DT-3",svc:"twin",name:"Regional calibration",short:"Regen, thermal and power tuned per climate",veh:"EV-063",parts:["pack","inverter","bms"],sev:"Low",view:"board",
+ sig:["temp","regen","risk","soc"],kpi:["temp","regen","risk","range"],base:{amb:44,speedSet:70,speed:70},
+ board:()=>({title:"Regional calibration · one global setting today",sub:"Same regen, thermal and power limits everywhere",cols:["Region","Climate","Today","Twin-tuned setting","Benefit"],
+  rows:[["Rajasthan","Hot 44–48 °C","Global default","—","—"],["Himachal","Cold −5 °C","Global default","—","—"],["Mumbai","Humid 32 °C","Global default","—","—"],["Bengaluru","Mild 26 °C","Global default","—","—"]],cls:[]}),
+ before:"Every Quantara EV uses one global calibration, whether it drives in Rajasthan heat or Himachal cold.",bst:"One global calibration",dst:"hot cars derate, cold cars lose regen",ast:"4 regional calibrations live",
+ steps:[
+  {s:"ext",feed:"wx",t:"Climate profiles for four regions loaded",d:"Open-Meteo history and forecasts for Rajasthan, Himachal, Mumbai and Bengaluru, joined with fleet telemetry."},
+  {s:"condense",topic:"cloud.twin"},
+  {s:"svc",t:"Twin shows the global setting underperforms",d:"Hot-region cars derate 4 times more often. Cold-region cars lose regen for the first 20 minutes. Mild regions are fine.",svst:"gaps found",run:()=>{const B=S.board;B.rows[0][2]={t:"Derates 4× more",c:"#ff8a98"};B.rows[1][2]={t:"Regen lost first 20 min",c:"#ff8a98"};B.rows[2][2]={t:"OK",c:"#a6f3d6"};B.rows[3][2]={t:"OK",c:"#a6f3d6"};B.cls=["hl","hl","",""]}},
+  {s:"svc",t:"Twin tunes each region and tests it",d:"Earlier pre-cooling and lower peak power in heat; pack pre-heat and regen ramp in cold. Each setting runs on 2,000 twins first.",svst:"4 settings tested",run:()=>{const B=S.board;B.rows[0][3]="Pre-cool earlier, peak power −5 %";B.rows[0][4]={t:"Derates −70 %",c:"#a6f3d6"};B.rows[1][3]="Pre-heat pack, regen ramp";B.rows[1][4]={t:"Regen from minute 3",c:"#a6f3d6"};B.rows[2][3]="Dehumidify cycle";B.rows[2][4]={t:"Range +2 %",c:"#a6f3d6"};B.rows[3][3]="No change";B.rows[3][4]="—";B.cls=["ok","ok","cy",""]}},
+  {s:"consent",ota:"stage",consent:{title:"Climate update for your region",text:"Battery cooling starts earlier in hot weather and peak power is trimmed by 5 %. Fewer power reductions in summer.",accept:"Install tonight"},focus:"pdriver"},
+  {s:"down",ota:"down",fix:1,t:"Regional calibrations roll out in waves",d:"Rajasthan first (canary 500 cars), then the other regions. Guard ranges checked on every car, rollback kept.",v:{chill:6},risk:8},
+  {s:"notify",to:["oem","driver"],t:"Regional results tracked live",d:"Derate events in Rajasthan fall 70 % in the canary wave. Cold-region regen complaints drop to zero."}],
+ ota:{name:"Regional calibration RC-26",pkg:"thermal + regen + power maps per region",target:"Rajasthan → Himachal → Mumbai",waves:["Canary · Rajasthan 500","Wave 1 · Rajasthan 4,300","Wave 2 · Himachal + Mumbai"]},cmd:"apply_regional_calibration",
+ outcome:["Each region gets the car it needs","Hot-region derates fell 70 % and cold-region regen arrived from minute 3, without new hardware."],value:{cost:2.0,patched:4800}},
+
+/* ---------------- SECURITY SERVICE ---------------- */
+{id:"SEC-1",svc:"sec",name:"Malware on the CAN network",short:"Spoofed frames try to switch cooling off",veh:"EV-107",parts:["cluster","gateway","pump"],sev:"Critical",
+ sig:["ids","risk","speed","temp"],kpi:["ids","risk","speed","temp"],base:{speedSet:45,speed:45},
+ before:"Fleet taxi EV-107 is in service with a passenger. IDS score 0.05, all ECUs on their whitelist.",bst:"In service · IDS 0.05",dst:"malware injecting CAN frames",ast:"Cleaned and patched on 3 cars",edgeResp:"Isolate segment, safe mode",
+ secinfo:{threat:"Malware in head unit injecting ID 0x6F1",src:"Cluster / head unit",block:"Head unit segment isolated at the gateway",rows:[["EV-107","Head unit 4.0.2","Isolated"]]},
+ steps:[
+  {s:"inject",atk:1,t:"Attack: malware sends spoofed frames on the CAN bus",d:"Malware in the head unit sends ID 0x6F1 at 800 frames per second, trying to switch the coolant pump off.",v:{idsT:.94},risk:70,part:[["cluster","fault","Malware source · ID 0x6F1"],["pump","watch","Target of spoofed frames"]],bus:["cluster","pump"]},
+  {s:"ids",t:"Edge IDS flags the traffic",d:"ID not on the whitelist, rate 12× baseline, timing outside profile. Autoencoder score 0.94 against a 0.70 threshold.",sec:1,bus:["cluster","pump"]},
+  {s:"act",t:"Segment isolated, car held in safe mode",d:"The gateway blocks the head unit segment, cooling is locked on and speed is held at 40 km/h. The edge cannot remove the malware itself.",v:{speedCap:40,mode:"SAFE MODE",idsT:.3},risk:40,actst:"isolated · safe mode",part:[["cluster","isolated","Segment blocked at gateway"],["gateway","watch","Filtering 0x6F1"]],drv:["alert","Security protection active","Speed limited to 40 km/h. Continue to the depot."],focus:"pdriver"},
+  {s:"upsec"},{s:"condense"},
+  {s:"svc",t:"Security service traces and correlates",d:"The same pattern is on 2 more taxis with head unit 4.0.2. Treated as one campaign, not three incidents.",svst:"3 cars · 1 campaign",run:()=>{S.sec.rows.push(["EV-112","Head unit 4.0.2","Blocked by edge"],["EV-131","Head unit 4.0.2","Blocked by edge"]);renderOem()}},
+  {s:"svc",svc:"ota",from:"sec",ota:"stage",t:"Patch built and signed",d:"The patch builder adds a gateway filter for 0x6F1 and moves the head unit to 4.0.3. Signed with ECDSA P-256; the key stays in the HSM.",svst:"patch 4.0.3 signed"},
+  {s:"consent",consent:{title:"Security update ready",text:"Install head unit update 4.0.3 now? Takes about 90 s. The car stays in safe mode until it completes.",accept:"Install now"},focus:"pdriver"},
+  {s:"down",ota:"down",fix:1,t:"Signature verified, update installed, safe mode cleared",d:"The OTA client checks signature and guard ranges, installs to the inactive slot and confirms. IDS score falls to 0.05.",v:{idsT:.05,speedCap:130,mode:"NORMAL"},risk:6,part:[["cluster","fixed","Head unit 4.0.3 · clean"],["gateway","fixed","Filter 0x6F1 active"],["pump","fixed","Normal control"]],drv:["ok","Update complete","Security update installed. Normal driving restored."],run:()=>{S.sec.rows.forEach(r=>{r[1]="Head unit 4.0.3";r[2]="Patched"});renderOem()}},
+  {s:"notify",to:["oem","service"],t:"Quality team approves the fleet-wide rollout",d:"Quantara quality and security sign off. The patch goes to every car with head unit 4.0.2 in staged waves."}],
+ ota:{name:"Security patch SEC-26-07",pkg:"head unit 4.0.3 + gateway filter 0x6F1",target:"Attacked car → 2 correlated → all 4.0.2 units",waves:["Canary · EV-107","Wave 1 · 2 taxis","Wave 2 · fleet 4.0.2"]},cmd:"install_security_patch",
+ outcome:["Attack contained and patched","Isolated on the car in 90 ms, linked to two more, patched on all three with a signed update and consent, then approved fleet-wide."],value:{avoided:1,downtime:6,cost:1.6,patched:3,edgeMs:90}},
+
+{id:"SEC-2",svc:"sec",name:"Malicious OBD-II dongle",short:"Cheap tracker sends messages while driving",veh:"EV-042",parts:["obd","gateway"],sev:"High",
+ sig:["ids","risk","speed","cur"],kpi:["ids","risk","speed","range"],base:{speedSet:60,speed:60},
+ before:"EV-042 drives normally. The owner recently plugged an insurance tracking dongle into the OBD-II port.",bst:"Driving · dongle in OBD port",dst:"diagnostic traffic while moving",ast:"OBD port read-only · 37 owners warned",edgeResp:"OBD to read-only at the gateway",
+ secinfo:{threat:"Aftermarket dongle sending diagnostic requests",src:"OBD-II port",block:"Gateway: OBD → safety networks blocked, read-only",rows:[["EV-042","Dongle TRK-77","Blocked"]]},
+ steps:[
+  {s:"inject",atk:1,t:"Dongle starts sending messages onto the network",d:"A cheap tracking dongle in the OBD-II port begins sending diagnostic requests while the car is moving.",v:{idsT:.86},risk:58,part:[["obd","fault","Unknown dongle · diag requests"]],bus:["obd","bms"]},
+  {s:"ids",t:"IDS: diagnostic traffic while driving, unknown source",d:"Diagnostic requests should never appear above 5 km/h, and this source is not a known tester. Score 0.86.",sec:1,bus:["obd","inverter"]},
+  {s:"act",fix:1,t:"Gateway puts the OBD port in read-only mode",d:"All traffic from the OBD port to safety-critical networks is blocked. The dongle can still read basic data, so the owner's insurance app keeps working.",v:{idsT:.08},risk:12,actst:"OBD read-only",part:[["obd","isolated","Read-only · writes blocked"],["gateway","fixed","OBD firewall on"]],drv:["warn","Accessory restricted","A device in the diagnostic port was limited to read-only for safety."],focus:"pdriver"},
+  {s:"upsec"},{s:"condense"},
+  {s:"svc",t:"Cloud identifies the dongle model and finds 37 cars",d:"Message fingerprint matches dongle model TRK-77. 37 other Quantara cars have one with the same behaviour.",svst:"TRK-77 · 37 cars",run:()=>{S.sec.rows.push(["36 more cars","Dongle TRK-77","Read-only applied"],["Insurer","TRK-77 vendor","Notified"]);renderOem()}},
+  {s:"notify",to:["driver","oem"],t:"Owners told to remove the device, insurer informed",d:"Owners get a plain explanation and a safe alternative. The OBD read-only rule is pushed to every car that sees TRK-77.",part:[["obd","fixed","Read-only rule fleet-wide"]]}],
+ outcome:["A cheap accessory could not touch the brakes","The edge limited the port in milliseconds, and the cloud protected 37 more cars with the same device."],value:{avoided:1,cost:.3,edgeMs:60,patched:37}},
+
+{id:"SEC-3",svc:"sec",name:"ECU impersonation / bus-off",short:"Real BMS forced off the bus, fake data injected",veh:"EV-063",parts:["bms","gateway"],sev:"Critical",
+ sig:["ids","risk","cell","temp"],kpi:["ids","risk","speed","temp"],base:{speedSet:55,speed:55},
+ before:"EV-063 had an ECU update at a local workshop last week. It is now driving normally.",bst:"Driving · recent workshop ECU update",dst:"fake BMS on the bus",ast:"Tool certificate revoked · BMS re-flashed",edgeResp:"Drop frames failing fingerprint, limp mode",
+ secinfo:{threat:"Bus-off attack and BMS impersonation",src:"Workshop ECU update tool",block:"Gateway drops frames failing clock / voltage fingerprint",rows:[["EV-063","Updated at Workshop W-14","Impersonation blocked"]]},
+ steps:[
+  {s:"inject",atk:1,t:"Attack: real BMS forced off the bus, fake data injected",d:"Malware loaded during a workshop ECU update floods error frames until the BMS goes bus-off, then sends fake 'battery OK' messages pretending to be it.",v:{idsT:.92},risk:78,part:[["bms","fault","Bus-off · fake BMS messages"]],bus:["obc","bms"]},
+  {s:"ids",t:"IDS sees error-frame spike and a changed fingerprint",d:"Error frames 40× normal, then BMS messages with a different clock skew and voltage signature. The real BMS has disappeared.",sec:1,bus:["obc","bms"]},
+  {s:"act",fix:1,t:"Gateway drops frames that fail the fingerprint",d:"Only messages with the genuine BMS fingerprint pass. The real BMS is brought back on the bus. Limp mode on trusted sensors until it is clean.",v:{idsT:.2,speedCap:60,mode:"LIMP · TRUSTED"},risk:30,actst:"fingerprint filter",part:[["bms","watch","Real BMS restored · monitored"],["gateway","fixed","Fingerprint filter on"]],drv:["warn","Battery data protection active","Limited to 60 km/h until a software check completes."]},
+  {s:"upsec"},{s:"condense"},
+  {s:"svc",t:"Trace leads to one workshop's update tool",d:"All 6 affected cars were updated at workshop W-14 with the same tool. The tool's certificate is the common factor.",svst:"workshop W-14 tool",run:()=>{S.sec.rows.push(["5 more cars","Updated at Workshop W-14","Checked · 2 infected"],["Tool cert W-14","Signer","Revoked"]);renderOem()}},
+  {s:"svc",svc:"ota",from:"sec",ota:"stage",t:"Tool certificate revoked, clean BMS image signed",d:"The tool can no longer sign updates. A clean BMS image is signed for the affected cars.",svst:"clean image signed"},
+  {s:"consent",consent:{title:"Battery software repair",text:"A clean battery management update is ready. Installs in about 3 minutes while parked.",accept:"Install now"},focus:"pdriver"},
+  {s:"down",ota:"down",t:"Clean BMS image installed and verified",d:"Signature and fingerprint checked after install. Limp mode cleared.",v:{idsT:.05,speedCap:130,mode:"NORMAL"},risk:6,part:[["bms","fixed","Clean image · fingerprint OK"]],drv:["ok","Repair complete","Battery software restored. Normal driving."]},
+  {s:"notify",to:["service","oem"],t:"Workshop network warned, tool replaced",d:"Workshop W-14 gets a new tool and certificate. All workshops are told to verify tool versions."}],
+ ota:{name:"BMS clean image",pkg:"bms 3.1.4-clean · signed",target:"6 cars updated at W-14",waves:["Canary · EV-063","Wave 1 · 5 cars"]},cmd:"reflash_bms",
+ outcome:["Fake battery data never reached the driver","The gateway trusted fingerprints, not message IDs. The root cause, one workshop tool, was found and shut down."],value:{avoided:1,downtime:4,cost:1.1,patched:6,edgeMs:70}},
+
+{id:"SEC-4",svc:"sec",name:"Telematics unit remote intrusion",short:"TCU calling unknown servers",veh:"EV-018",parts:["tcu","gateway"],sev:"High",
+ sig:["ids","risk","speed","soc"],kpi:["ids","risk","speed","range"],base:{speedSet:50,speed:50},
+ before:"Van EV-018 on route. The telematics unit talks only to the Quantara backend.",bst:"On route · TCU → Quantara only",dst:"TCU compromised remotely",ast:"TCU locked down and patched",edgeResp:"Restrict TCU to Quantara backend",
+ secinfo:{threat:"Remote compromise of telematics unit",src:"Telematics unit (TCU)",block:"TCU limited to Quantara backend; vehicle network link restricted",rows:[["EV-018","TCU 2.8.1","Restricted"]]},
+ steps:[
+  {s:"inject",atk:1,t:"Attack: telematics unit shows signs of remote compromise",d:"The TCU opens connections to unknown servers and runs an unexpected process.",v:{idsT:.88},risk:64,part:[["tcu","fault","Unknown outbound connections"]],bus:["tcu","gateway"]},
+  {s:"ids",t:"Edge sees unusual outbound traffic and unknown processes",d:"Connections to 3 addresses outside the Quantara allow-list and a process not in the signed image.",sec:1},
+  {s:"act",fix:1,t:"TCU limited to Quantara backend only",d:"The edge firewall allows the TCU to reach only Quantara servers, and its link into the vehicle networks is restricted to read-only.",v:{idsT:.15},risk:20,actst:"TCU locked down",part:[["tcu","isolated","Backend-only · read-only to car"],["gateway","fixed","TCU link restricted"]]},
+  {s:"upsec"},{s:"condense"},
+  {s:"svc",t:"Security service traces the intrusion",d:"The entry point is a known flaw in TCU firmware 2.8.1. 212 vans run it; none show the process yet.",svst:"TCU 2.8.1 · 212 vans",run:()=>{S.sec.rows.push(["211 vans","TCU 2.8.1","Exposed · not infected"]);renderOem()}},
+  {s:"svc",svc:"ota",from:"sec",ota:"stage",t:"TCU firmware 2.8.2 signed",d:"The fix closes the flaw and removes the process. Signed in the HSM.",svst:"2.8.2 signed"},
+  {s:"down",ota:"down",t:"Patched on EV-018, then the fleet",d:"Firmware verified and installed. The restriction is lifted once the clean image reports in.",v:{idsT:.05},risk:6,part:[["tcu","fixed","2.8.2 · clean"]],run:()=>{S.sec.rows.forEach(r=>{r[2]="Patched · 2.8.2"});renderOem()}},
+  {s:"notify",to:["oem"],t:"Security team closes the campaign",d:"All 212 vans patched in two waves. Incident report filed."}],
+ ota:{name:"TCU patch 2.8.2",pkg:"tcu-2.8.2 · signed",target:"212 vans on 2.8.1",waves:["Canary · EV-018","Wave 1 · 211 vans"],noConsent:1,rollback:"A/B slot, auto-revert on failed check"},cmd:"install_tcu_patch",
+ outcome:["Intruder cut off at the edge","The car kept working while its link was locked down, and 212 vans were patched before the flaw spread."],value:{avoided:1,cost:.8,patched:212,edgeMs:80}},
+
+{id:"SEC-5",svc:"sec",name:"Rogue charging station",short:"Charger requests unsafe current",veh:"EV-063",parts:["chargeport","obc","bms"],sev:"Critical",
+ sig:["ids","risk","cur","temp"],kpi:["ids","risk","temp","soc"],base:{speedSet:0,speed:0,soc:34},
+ before:"EV-063 plugs into public charger CS-077. Charging communication starts normally.",bst:"Plugged in at CS-077",dst:"charger sends unsafe requests",ast:"Charging stopped safely · station blocked",edgeResp:"Stop charging, isolate charger from BMS",
+ secinfo:{threat:"Charger sends manipulated charging messages",src:"Charge port / CS-077",block:"Charging stopped; charge controller isolated from BMS",rows:[["EV-063","CS-077 session","Stopped"]]},
+ steps:[
+  {s:"inject",atk:1,t:"Attack: public charger sends manipulated messages",d:"Charger CS-077 requests a current above the pack limit and breaks the charging protocol sequence.",v:{idsT:.9},risk:80,part:[["chargeport","fault","Protocol violation · CS-077"]],bus:["chargeport","bms"]},
+  {s:"ids",t:"Edge: protocol violation and unsafe current request",d:"Requested 350 A against a 200 A pack limit, with messages out of order. The edge checks the charge port before trusting anything else.",sec:1},
+  {s:"act",fix:1,t:"Charging stops, charge controller isolated from the BMS",d:"Contactors open, the session ends, and the charging controller can no longer write to the battery management system.",v:{idsT:.1},risk:15,actst:"charge stopped · isolated",part:[["chargeport","isolated","Session ended · port checked"],["obc","isolated","Cut off from BMS"]],drv:["warn","Charging stopped for safety","This charger behaved unsafely. Nearest safe charger: CS-209, 2.4 km."],focus:"pdriver"},
+  {s:"upsec"},{s:"condense"},
+  {s:"svc",t:"Station CS-077 flagged; 3 other cars saw the same",d:"Three more cars logged protocol errors at CS-077 this week. The station is marked unsafe.",svst:"CS-077 unsafe",run:()=>{S.sec.rows.push(["3 more cars","CS-077 sessions","Protected by edge"],["CS-077","Network operator","Notified"]);renderOem()}},
+  {s:"svc",svc:"route",from:"sec",t:"Drivers routed away from CS-077",d:"The route optimiser removes CS-077 from every plan until the operator clears it.",svst:"CS-077 removed"},
+  {s:"notify",to:["driver","oem"],t:"Operator notified, drivers warned",d:"The charging network operator gets the evidence. Nearby drivers see the station as unavailable.",part:[["chargeport","fixed","Port OK"],["obc","fixed","Reconnected"]]}],
+ outcome:["The battery never saw the bad current","The edge trusted the protocol and the pack limit, not the charger. The station was removed from every route the same hour."],value:{avoided:1,cost:.9,edgeMs:50}},
+
+{id:"SEC-6",svc:"sec",name:"ADAS sensor spoofing",short:"Fake radar target, camera disagrees",veh:"EV-042",parts:["radar","camera"],sev:"High",
+ sig:["ids","risk","speed","cur"],kpi:["ids","risk","speed","range"],base:{speedSet:80,speed:80},
+ before:"EV-042 drives at 80 km/h with adaptive cruise on.",bst:"Adaptive cruise · 80 km/h",dst:"radar sees a car that is not there",ast:"Radar down-weighted · driver in control",edgeResp:"Down-weight sensor, hand back smoothly",
+ secinfo:{threat:"Fake radar returns",src:"Front radar",block:"Radar down-weighted in sensor fusion",rows:[["EV-042","Radar fw 7.2","Down-weighted"]]},
+ steps:[
+  {s:"inject",atk:1,t:"Attack: fake radar returns injected",d:"A roadside device makes the front radar see a stopped car 40 m ahead. The camera sees an empty lane.",v:{idsT:.84},risk:72,part:[["radar","fault","Ghost target at 40 m"]],bus:["radar","camera"]},
+  {s:"ids",t:"Sensor fusion: radar and camera disagree beyond physics",d:"A target appears instantly at 40 m with no approach history, and the camera and map show nothing. Not a normal sensor fault.",sec:1},
+  {s:"act",fix:1,t:"Radar down-weighted, control handed back smoothly",d:"Fusion trusts the camera and map. Adaptive cruise eases off instead of braking hard and hands control to the driver.",v:{idsT:.12,speedSet:70},risk:18,actst:"radar down-weighted",part:[["radar","isolated","Down-weighted in fusion"],["camera","fixed","Trusted source"]],drv:["warn","Adaptive cruise paused","Please take control. A sensor gave inconsistent data."],focus:"pdriver"},
+  {s:"upsec"},{s:"condense"},
+  {s:"svc",t:"Cloud correlates: same spot, 5 cars this week",d:"Five cars logged the same ghost target at the same location on NH-48. Marked as a spoofing hot spot.",svst:"hot spot NH-48",run:()=>{S.sec.rows.push(["4 more cars","Same location NH-48","Down-weighted"]);renderOem()}},
+  {s:"notify",to:["driver","oem"],t:"Geo alert and report filed",d:"Cars approaching the spot pre-emptively reduce radar weight. Highway authority and police are informed.",part:[["radar","fixed","Geo-fenced trust rule"]]}],
+ outcome:["No phantom emergency brake","The car noticed the sensors disagreed, chose the trustworthy one and handed back calmly. Other cars now expect that spot."],value:{avoided:1,cost:.4,edgeMs:80}},
+
+/* ---------------- OTA + CONSENT ---------------- */
+{id:"OTA-1",svc:"ota",name:"Faulty OTA update caught early",short:"Bug kills regen on some canary cars",veh:"EV-042",parts:["inverter","motor"],sev:"High",view:"board",
+ sig:["regen","risk","speed","cur"],kpi:["regen","risk","speed","range"],base:{},
+ board:()=>({title:"Firmware v5.2 rollout · 200,000 vehicles",sub:"Staged: canary first, telemetry decides the next wave",cols:["Wave","Vehicles","Progress","Post-update DTC rate","Status"],
+  rows:[["Canary 1 %","2,000",{bar:0,c:"#54e6b0",t:"0 %"},"—","Scheduled"],["Wave 2 · 10 %","20,000",{bar:0,t:"0 %"},"—","Waiting"],["Wave 3 · 50 %","100,000",{bar:0,t:"0 %"},"—","Waiting"],["Full","78,000",{bar:0,t:"0 %"},"—","Waiting"]],cls:[]}),
+ before:"Firmware v5.2 is approved for 200,000 vehicles. Rollout is staged: 1 % canary first, then 10 %, 50 % and the rest.",bst:"v5.1 on all cars · v5.2 staged",dst:"regen lost on canary cars",ast:"Bug stopped at 1 % · rolled back",
+ steps:[
+  {s:"svc",ota:"stage",t:"Canary wave: 2,000 cars get v5.2",d:"Signed package, guard ranges checked, owners consented. The canary group is spread across regions and models.",svst:"canary live",run:()=>{const B=S.board;B.rows[0][2]={bar:100,c:"#54e6b0",t:"100 %"};B.rows[0][4]="Installed";S.ota.waves[0].p=100;S.ota.consent="accepted";renderOem()}},
+  {s:"inject",view:"car",t:"Bug: regen lost after restart on some canary cars",d:"On 3 % of canary cars, regenerative braking is lost and a false battery warning appears after a restart.",v:{regenT:4},risk:66,part:[["inverter","fault","Regen disabled after v5.2"]]},
+  {s:"detect",t:"Edge reports new DTC counts after the update",d:"Each car compares its own post-update behaviour with its baseline and reports the change.",dtcOn:"Regen unavailable · inverter highlighted",drv:["warn","Regenerative braking unavailable","Brakes work normally. A fix is being prepared."]},
+  {s:"up"},
+  {s:"condense",view:"board",topic:"cloud.ota",t:"Condense compares updated cars with cars not yet updated",d:"Post-update DTCs, BMS readings, inverter logs and app reports from 2,000 canary cars against 198,000 on v5.1.",run:()=>{S.board.rows[0][3]={t:"3.0 % (baseline 0.1 %)",c:"#ff8a98"};S.board.cls=["hl","","",""]}},
+  {s:"svc",t:"Rollout halted automatically",d:"DTC rate 30 times the baseline breaks the wave gate. Wave 2 never starts. No human had to notice first.",svst:"wave 2 halted",run:()=>{const B=S.board;B.rows[1][4]={t:"Halted by gate",c:"#ff8a98"};B.badge=["Rollout halted","red"];S.ota.waves[1].halt=1;S.ota.status="Halted · rolling back";renderOem()}},
+  {s:"down",fix:1,t:"Canary cars rolled back to v5.1",d:"Each car switches to its previous slot. Regen returns. The bug is fixed in v5.2.1 and re-tested on twins before any new rollout.",v:{regenT:95},risk:6,dtcOff:1,actst:"rolled back to v5.1",part:[["inverter","fixed","Back on v5.1 · regen OK"]],drv:["ok","Regenerative braking restored","Your car was returned to the previous software."],run:()=>{const B=S.board;B.rows[0][4]={t:"Rolled back",c:"#a6f3d6"};B.cls=["ok","","",""];B.note="198,000 cars never received the faulty build. 2,000 canary cars restored within 40 minutes."}},
+  {s:"notify",to:["oem","driver"],t:"Engineering gets the full evidence pack",d:"Crash and reboot logs, DTC deltas and the affected hardware variant go to the software team."}],
+ ota:{name:"Firmware v5.2",pkg:"vcu+inverter 5.2 · 38 MB",target:"200,000 vehicles in 4 waves",waves:["Canary · 2,000","Wave 2 · 20,000","Wave 3 · 100,000","Full · 78,000"],rollback:"A/B slot · automatic rollback on wave-gate failure"},cmd:"rollback",
+ outcome:["Bug stopped at 1 % of the fleet","Staged rollout plus live telemetry turned a fleet-wide incident into a 40-minute rollback on 2,000 cars."],value:{avoided:60,cost:6.0,patched:2000}},
+
+{id:"OTA-2",svc:"ota",name:"Virtual OTA testing on twins",short:"Run new software on 10,000 twins first",veh:"EV-089",parts:["bms","inverter"],sev:"Medium",view:"board",
+ sig:["risk","temp","soc","regen"],kpi:["risk","temp","regen","range"],base:{},
+ board:()=>({title:"v5.3 virtual test · 10,000 twins of real cars",sub:"Each twin replays its own car's last 90 days",cols:["Condition","Twins","Result","Finding"],
+  rows:[["Normal city / highway","6,200","—",""],["Heat 46 °C","1,100","—",""],["Cold soak −5 °C + low SoC","400","—",""],["Long steep descent, full regen","1,300","—",""],["Back-to-back DC fast charge","1,000","—",""]],cls:[]}),
+ before:"Firmware v5.3 is ready. Lab tests passed. Rare real-world conditions have not been tried.",bst:"v5.3 passed lab tests",dst:"rare-condition bug hidden",ast:"Bug fixed before any real car got it",
+ steps:[
+  {s:"svc",svc:"twin",t:"v5.3 runs on 10,000 twins of real cars",d:"Twins replay each car's actual drives, climate and charging from the last 90 days.",svst:"10,000 twins running",run:()=>{const B=S.board;[0,1,3,4].forEach(i=>{B.rows[i][2]={t:"Pass",c:"#a6f3d6"}})}},
+  {s:"inject",view:"car",layer:"TWIN · FINDING",c:"red",t:"Rare condition fails: cold soak with low charge",d:"In 0.4 % of twins (cold soak below −5 °C with charge under 12 %) the BMS refuses to close contactors. A real car would not start.",risk:58,part:[["bms","fault","Would refuse start (twin)"]],notp:1,f:[[["c-twin"],"atk"]],run:()=>{const B=S.board;B.rows[2][2]={t:"Fail · 0.4 %",c:"#ff8a98"};B.rows[2][3]="BMS start check too strict";B.cls=["","","hl","",""]}},
+  {s:"svc",svc:"ota",from:"twin",fix:1,view:"board",t:"Fix built and re-tested on the same twins",d:"The start check threshold is corrected in v5.3.1. All 400 failing twins now pass.",risk:6,part:[["bms","fixed","v5.3.1 passes on twins"]],run:()=>{const B=S.board;B.rows[2][2]={t:"Pass (v5.3.1)",c:"#a6f3d6"};B.cls=["","","ok","",""];B.badge=["Ready to stage","cyan"]}},
+  {s:"svc",ota:"stage",t:"Staged rollout planned with the twin results",d:"Cold-region cars go in the last wave with extra monitoring.",svst:"v5.3.1 staged"},
+  {s:"notify",to:["oem"],t:"Release board signs off with evidence",d:"The test report shows every condition, every twin and the one bug found and fixed.",run:()=>{S.board.note="Without twins this bug would have reached about 800 real cars in cold regions this winter."}}],
+ ota:{name:"Firmware v5.3.1",pkg:"vcu+bms 5.3.1",target:"200,000 vehicles · cold regions last",waves:["Canary","Wave 2","Wave 3 · cold regions"],noConsent:1},
+ outcome:["The bug only ever happened in a twin","Running new software on twins of real cars caught a rare cold-start failure before any customer could see it."],value:{avoided:800,cost:3.5}},
+
+{id:"OTA-3",svc:"ota",name:"Targeted recall",short:"Recall only the cars actually at risk",veh:"EV-107",parts:["contactor"],sev:"High",view:"board",
+ sig:["risk","temp","cur","v12"],kpi:["risk","temp","cur","v12"],base:{speedSet:0,speed:0},
+ board:()=>({title:"Contactor issue · model-wide recall today",sub:"The usual approach would recall all 86,000 cars of the model",cols:["Population","Vehicles","Share","Action"],
+  rows:[["All cars of the model","86,000",{bar:100,c:"#8ba1bd",t:"100 %"},"Recall all (today)"],["With contactor batch C-2209","—",{bar:0,t:"—"},"—"],["Batch + pre-charge anomaly signature","—",{bar:0,t:"—"},"—"],["Fixable remotely (software check)","—",{bar:0,t:"—"},"—"],["Needs a workshop","—",{bar:0,t:"—"},"—"]],cls:["hl"]}),
+ before:"A contactor batch issue (see RCA-3) would normally trigger a recall of all 86,000 cars of the model.",bst:"Plan: recall 86,000 cars",dst:"risk hidden in a small group",ast:"60 workshop visits instead of 86,000",
+ steps:[
+  {s:"condense",topic:"cloud.rca",t:"Condense pulls build and field data for the model",d:"Factory records (which contactor batch went in which car) joined with field telemetry for every car."},
+  {s:"svc",svc:"rca",store:"pg",t:"Only 4,100 cars have batch C-2209",d:"End-of-line twin records show exactly which cars received the suspect batch.",svst:"4,100 with batch",run:()=>{const B=S.board;B.rows[1][1]="4,100";B.rows[1][2]={bar:4.8,c:"#f5b44d",t:"4.8 %"};B.rows[1][3]="Monitor";B.cls=["","cy"]}},
+  {s:"svc",svc:"rca",t:"1,240 show the pre-charge anomaly",d:"Of those, 1,240 show the slow pre-charge signature that comes before a weld.",svst:"1,240 at risk",run:()=>{const B=S.board;B.rows[2][1]="1,240";B.rows[2][2]={bar:1.4,c:"#ff6b7d",t:"1.4 %"};B.rows[2][3]="Act now";B.cls=["","","hl"]}},
+  {s:"svc",ota:"stage",from:"rca",t:"Remote fix: software pre-charge check",d:"A software update adds a pre-charge check that refuses to close the contactor if the resistor is weak. 1,180 cars can be fixed this way.",svst:"remote fix staged",run:()=>{const B=S.board;B.rows[3][1]="1,180";B.rows[3][2]={bar:1.37,c:"#54e6b0",t:"1.37 %"};B.rows[3][3]="OTA, no visit"}},
+  {s:"consent",view:"car",part:[["contactor","watch","Batch C-2209 · pre-charge weak"]],consent:{title:"Safety update for your car",text:"A high-voltage safety check is ready. Installs in about 2 minutes while parked. No workshop visit needed.",accept:"Install tonight"},focus:"pdriver"},
+  {s:"down",ota:"down",fix:1,view:"board",t:"Installed on 1,180 cars; 60 booked into workshops",d:"Cars with a weak resistor already confirmed get a workshop slot. Everyone else is protected by software.",risk:6,part:[["contactor","fixed","Pre-charge check active"]],run:()=>{const B=S.board;B.rows[4][1]="60";B.rows[4][2]={bar:.07,c:"#f5b44d",t:"0.07 %"};B.rows[4][3]="Workshop slot";B.cls=["","","","ok","cy"];B.note="Result: 60 workshop visits instead of 86,000. Recall cost down about 98 %."}},
+  {s:"notify",to:["oem","service"],t:"Regulator report filed with car-level evidence",d:"The recall notice lists exactly which cars, why, and how each was fixed."}],
+ ota:{name:"HV safety check SC-11",pkg:"bms pre-charge check 3.2.0",target:"1,240 cars with C-2209 + anomaly",waves:["Canary · 50","All 1,180 remote"]},cmd:"install_safety_check",
+ outcome:["60 workshop visits instead of 86,000","Factory twin records plus field data narrowed the recall to the cars that were really at risk, and software fixed most of them."],value:{cost:42,patched:1180,avoided:20}},
+
+{id:"OTA-4",svc:"ota",name:"Remote fix without a workshop",short:"12 V drained overnight by a sleep setting",veh:"EV-063",parts:["tcu","lv"],sev:"Medium",
+ sig:["v12","risk","soc","ids"],kpi:["v12","risk","soc","range"],base:{speedSet:0,speed:0,v12:12.6,v12T:12.6},
+ before:"Owners of EV-063 and similar cars complain of a flat 12 V battery after a few days parked.",bst:"Parked · 12 V at 12.6 V",dst:"12 V draining overnight",ast:"Fixed by a setting change, no visit",
+ steps:[
+  {s:"inject",t:"Fault: 12 V drains while parked",d:"The telematics unit does not go to sleep after a recent change. It draws 180 mA all night.",v:{v12T:11.9},risk:45,part:[["tcu","watch","Not sleeping · 180 mA"],["lv","fault","12 V draining overnight"]]},
+  {s:"kuksa"},
+  {s:"detect",t:"Edge spots a parasitic drain",d:"Sleep current 180 mA against a 25 mA limit, traced to the TCU wake lock.",dtcOn:"12 V drain detected · TCU highlighted",risk:52},
+  {s:"up"},{s:"condense"},
+  {s:"svc",svc:"rca",rep:1,t:"RCA: a sleep setting, not a hardware fault",d:"A configuration flag keeps the TCU awake for remote climate. 4,600 cars have it.",svst:"config flag"},
+  {s:"consent",ota:"stage",consent:{title:"Battery saving fix",text:"A settings update lets the connectivity unit sleep properly. Takes 10 seconds. Remote climate still works.",accept:"Apply now"},focus:"pdriver"},
+  {s:"down",ota:"down",fix:1,t:"Setting changed remotely, drain gone",d:"Sleep current back to 22 mA. No workshop visit, no part replaced.",v:{v12T:12.7},risk:5,dtcOff:1,part:[["tcu","fixed","Sleeps · 22 mA"],["lv","fixed","Holding charge"]],drv:["ok","Fix applied","Your 12 V battery will now hold its charge while parked."]},
+  {s:"notify",to:["oem","service"],t:"4,600 cars fixed the same night",d:"Service centres are told not to replace 12 V batteries for this symptom."}],
+ rep:{kind:"Remote diagnosis",id:"RD-0233",title:"Parasitic drain from TCU",status:"Fixed remotely",badge:"",rank:[["TCU wake-lock configuration",88],["Aftermarket accessory drain",8],["12 V battery wear",4]],ev:[["Sleep current","180 mA (limit 25 mA)"],["Cars with flag","4,600"]],fix:["Remote settings update","No battery replacement"],parts:"None",labour:"0 h"},
+ ota:{name:"Config fix CF-19",pkg:"tcu sleep config",target:"4,600 cars",waves:["Canary · 100","All 4,600"]},cmd:"apply_config",
+ outcome:["Fixed overnight, no workshop","A settings change solved a problem that would otherwise have meant 4,600 workshop visits and new 12 V batteries."],value:{avoided:4600,downtime:0,cost:18,patched:4600}},
+
+/* ---------------- NOTIFICATION ---------------- */
+{id:"NOT-1",svc:"notif",name:"End-of-line digital twin",short:"Each car's twin is born at the factory",veh:"EV-089",parts:["pack","inverter","bms"],sev:"Low",view:"board",
+ sig:["cell","temp","risk","v12"],kpi:["cell","temp","risk","v12"],base:{speedSet:0,speed:0,soc:40},
+ board:()=>({title:"EV-089 · end-of-line record",sub:"Pimpri plant · line 3",cols:["Component","Serial / batch","EOL test","Baseline"],
+  rows:[["HV pack","BP-77A-08812 · cells C-14","—","—"],["Inverter","INV-5521-77","—","—"],["BMS","BMS-3.1.2-40917","—","—"],["Coolant pump","PL-0921-338","—","—"],["12 V battery","LV-220-1180","—","—"]],cls:[]}),
+ before:"EV-089 is at the end of the assembly line. Its components and test results usually stay in plant systems only.",bst:"New car at end of line",dst:"6 months later: drift vs own baseline",ast:"Drift caught against the car's own birth record",
+ steps:[
+  {s:"kuksa",layer:"FACTORY · EOL TEST",t:"End-of-line test data streams from the car",d:"Pack, inverter, BMS, pump and 12 V tests run on the line. Results go through the same edge agent the car will use for life.",run:()=>{const B=S.board;B.rows.forEach(r=>{r[2]={t:"Pass",c:"#a6f3d6"}})}},
+  {s:"up",t:"EOL record published through Condense",d:"Exact serials, batches and test values are published once, signed, to the events topic.",notp:1,tp:["events",{type:"eol_record",vehicle:"EV-089",plant:"Pimpri",line:3,components:5,signed:true}]},
+  {s:"condense",topic:"cloud.twin"},
+  {s:"svc",svc:"twin",t:"Twin baseline created with exact components",d:"The twin starts life knowing this car's cell batch, inverter serial and measured performance, not a model average.",svst:"baseline stored",run:()=>{const B=S.board;B.rows[0][3]="Cell spread 9 mV · 77.4 kWh";B.rows[1][3]="Eff. 97.1 %";B.rows[2][3]="Fingerprint stored";B.rows[3][3]="12.2 L/min @ 3 A";B.rows[4][3]="12.8 V · 60 Ah";B.cls=["ok","ok","ok","ok","ok"];B.badge=["Baseline stored","cyan"]}},
+  {s:"notify",to:["oem"],t:"Quality sees the birth record next to field data",d:"Every later DTC on this car can be compared with how it left the factory."},
+  {s:"detect",view:"car",layer:"6 MONTHS LATER",t:"Pump flow drifts against this car's own baseline",d:"12.2 → 10.1 L/min at the same pump current. Still inside the fleet range, so a fleet-average model would not notice.",risk:30,part:[["pump","watch","−17 % vs own baseline"]],run:()=>{const B=S.board;B.rows[3][2]={t:"Drift −17 %",c:"#f5d08a"};B.cls=["ok","ok","ok","hl","ok"]}},
+  {s:"notify",to:["driver","service","oem"],fix:1,t:"Pump check added to the next routine service",d:"No breakdown, no extra visit. The pump is checked at the scheduled service.",risk:8,part:[["pump","pending","Check at next service"]]}],
+ outcome:["Every car compared with itself","Starting the twin at the factory makes small drifts visible months before they become faults."],value:{avoided:1,cost:.2}},
+
+{id:"NOT-2",svc:"notif",name:"Remote diagnostics with scene replay",short:"Customer saves the last 30 minutes",veh:"EV-042",parts:["inverter","motor","edge"],sev:"Medium",
+ sig:["cur","invT","risk","speed"],kpi:["cur","invT","risk","speed"],base:{speedSet:60,speed:60},
+ before:"EV-042 drives home. The driver feels a short power dip and hears a click, but no warning appears.",bst:"Driving · no warning lights",dst:"intermittent power dip",ast:"Fixed in one visit, 1 h instead of 3 h",
+ steps:[
+  {s:"inject",t:"Intermittent fault: brief power dip and a click",d:"The simulator cuts motor current for 300 ms twice in a minute. Not long enough to set a code.",v:{cap:.4},risk:35,part:[["inverter","watch","2 dips · 300 ms each"]],run:()=>setTimeout(()=>setVeh({cap:1}),1800/S.speed)},
+  {s:"capture",t:"Customer presses “Save last 30 min”",d:"One tap on the cluster stores the last 30 minutes of signals from the edge buffer and shares them with the service centre.",focus:"pdriver"},
+  {s:"up",t:"Scene upload through Condense",d:"The 30-minute scene goes to the object store, indexed by time, vehicle and the customer note."},
+  {s:"condense"},
+  {s:"svc",rep:1,t:"RCA reads the scene: loose phase connector",d:"Two current drops line up with a phase sensor glitch. Loose inverter phase connector 74 %.",svst:"phase connector 74 %"},
+  {s:"notify",to:["service","driver"],fix:1,t:"Technician replays the scene before the car arrives",d:"The service centre plays back the 30 minutes in 4 minutes, sees the exact moments, and has the connector kit ready. Press Replay in the service portal.",risk:8,part:[["inverter","pending","Connector kit ready"]],drv:["ok","Booked · Saturday 09:00","Your scene helped us find the cause. Expected repair 1 hour."],focus:"pservice",run:()=>{S.replay={c:S.captures[0],p:0}}}],
+ rep:{kind:"Remote diagnosis",id:"JC-24152",title:"Intermittent power dip",status:"Booked · Sat 09:00",rank:[["Loose inverter phase connector",74],["Phase current sensor",18],["Motor position sensor",8]],ev:[["Scene","30 min saved by customer"],["Events","2 dips of 300 ms"],["Phase sensor","Glitch at both dips"]],fix:["Re-seat / replace phase connector","Check phase sensor","Road test 10 min"],parts:"Phase connector kit",labour:"1 h"},
+ outcome:["First visit fixes it","Without the replay this would have been 'no fault found'. With it, the technician knew where to look before the car arrived."],value:{avoided:1,downtime:2,cost:.15}},
+
+{id:"NOT-3",svc:"notif",name:"Proactive alert: slow tyre leak",short:"Owner told before the tyre goes flat",veh:"EV-042",parts:["wFL"],sev:"Low",
+ sig:["tp","risk","speed","cur"],kpi:["tp","risk","speed","range"],base:{speedSet:60,speed:60},
+ before:"EV-042 commutes normally. Front-left tyre at 35 psi.",bst:"Commuting · tyres 35 psi",dst:"slow leak front-left",ast:"Puncture fixed before it went flat",
+ steps:[
+  {s:"inject",t:"Slow leak starts in the front-left tyre",d:"The simulator lets the front-left tyre lose pressure slowly, about 1 psi every few minutes in demo time.",v:{tpT:27},risk:30,part:[["wFL","fault","Pressure falling"]]},
+  {s:"kuksa"},
+  {s:"detect",t:"Edge sees a leak trend, not a threshold",d:"Pressure falling steadily relative to the other three tyres at the same temperature. Flat in about 2 days at this rate.",risk:42,dtcOn:"Slow leak · front-left highlighted"},
+  {s:"up"},{s:"condense"},
+  {s:"svc",svc:"rca",t:"RCA: likely puncture",d:"Steady loss while driving and parked: puncture 82 %, valve 12 %, rim seal 6 %.",svst:"puncture 82 %"},
+  {s:"notify",to:["driver","oem"],fix:1,t:"Owner alerted with a nearby tyre shop",d:"A plain message with the nearest tyre shop (1.2 km, 10 minutes). Safe to drive there.",risk:8,part:[["wFL","pending","Tyre shop 1.2 km"]],drv:["ok","Slow leak · front-left tyre","Safe to drive. Tyre shop 1.2 km ahead can fix it in 10 minutes."],coach:"Drive below 80 km/h until the tyre is fixed."}],
+ outcome:["Trust built before a breakdown","The owner fixed a puncture in 10 minutes instead of changing a flat on the roadside."],value:{avoided:1,downtime:2,cost:.05}}
+];
+init();
+
+</script>
+</body>
+</html>
