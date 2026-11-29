@@ -9,15 +9,17 @@ const word = (s: unknown) => String(s ?? '').replace(/_/g, ' ');
 const pct = (x: unknown) => (typeof x === 'number' ? `${Math.round(x * 100)} %` : '');
 const ago = (ts: number) => `${Math.max(0, Math.round(Date.now() / 1000 - ts))} s ago`;
 
-export function EdgeCloudChain({ vehicleId, wide = false }: { vehicleId: string; wide?: boolean }) {
-  const [evs, setEvs] = useState<LiveEvent[]>([]);
+export function EdgeCloudChain({ vehicleId, wide = false, events }: { vehicleId: string; wide?: boolean; events?: readonly LiveEvent[] }) {
+  const [own, setOwn] = useState<LiveEvent[]>([]);
   useEffect(() => {
+    if (events) return; // the caller already polls the event log
     const ac = new AbortController();
-    const tick = () => fetchEvents({ limit: 500 }, ac.signal).then((p) => setEvs(p.events.filter((e) => e.vehicleId === vehicleId))).catch(() => {});
+    const tick = () => fetchEvents({ limit: 500 }, ac.signal).then((p) => setOwn(p.events.filter((e) => e.vehicleId === vehicleId))).catch(() => {});
     tick();
     const h = setInterval(tick, 4000);
     return () => { ac.abort(); clearInterval(h); };
-  }, [vehicleId]);
+  }, [vehicleId, events]);
+  const evs = events ? events.filter((e) => e.vehicleId === vehicleId) : own;
 
   const last = (k: string) => evs.find((e) => e.kind === k);
   const edge = last('escalation') ?? last('security');
