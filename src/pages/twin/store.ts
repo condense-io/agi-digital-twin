@@ -93,7 +93,7 @@ export function deviceDefaultModel(_env: {
   hardwareConcurrency?: number;
   saveData?: boolean;
 } = {}): ModelId {
-  return 'q1';
+  return _env.saveData ? 'q1' : 'concept';
 }
 
 export const useTwinUi = create<TwinUi>()((set, get) => ({
@@ -141,4 +141,4 @@ export const reducedMotion = (s: { reducedPref: TwinUi['reducedPref']; systemRed
  * explicit choice a Low quality tier keeps the Q1 (sticky for the session, so the rig is never rebuilt back and forth).
  */
 export const effectiveModel = (s: { model: ModelId | null; autoModel?: ModelId; tier: Tier; lowSeen: boolean }): ModelId =>
-  s.model ?? (s.lowSeen || s.tier === 'low' ? 'q1' : (s.autoModel ?? 'q1'));
+  s.model ?? (s.lowSeen || s.tier === 'low' ? 'q1' : (s.autoModel ?? 'concept'));

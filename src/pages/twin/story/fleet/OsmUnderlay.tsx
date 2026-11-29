@@ -1,4 +1,4 @@
-/** OpenStreetMap tiles under the ecosystem fleet map. The story's km plane is anchored on Bengaluru (km 0,0 = top-left,
+/** Satellite imagery (Esri World Imagery, no labels or road overlay, so only the scenario's own roads show) under the ecosystem fleet map. The story's km plane is anchored on Bengaluru (km 0,0 = top-left,
  *  y south); tiles are placed with the same projection, so they zoom and pan with the glyphs.
  *  ponytail: equirectangular km ↔ lat/lon (fine at city scale); a real geo projection if the plane ever spans a country. */
 import { projX, projY, type Projection } from './projection';
@@ -32,11 +32,12 @@ export function OsmUnderlay({ p, widthKm, heightKm }: { p: Projection; widthKm: 
   for (let x = tx0; x <= tx1; x++)
     for (let y = ty0; y <= ty1; y++) {
       const l = toX(tileLon(x, z)), r = toX(tileLon(x + 1, z)), t = toY(tileLat(y, z)), b = toY(tileLat(y + 1, z));
-      tiles.push(<image key={`${z}/${x}/${y}`} href={`https://tile.openstreetmap.org/${z}/${x}/${y}.png`} x={l} y={t} width={r - l + 0.5} height={b - t + 0.5} preserveAspectRatio="none" />);
+      tiles.push(<image key={`${z}/${x}/${y}`} href={`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`} x={l} y={t} width={r - l + 0.5} height={b - t + 0.5} preserveAspectRatio="none" />);
     }
   return (
-    <g pointerEvents="none" opacity={0.55} style={{ filter: 'invert(1) hue-rotate(180deg) brightness(0.8) contrast(0.9)' }}>
-      {tiles}
+    <g pointerEvents="none">
+      <g opacity={0.6} style={{ filter: 'grayscale(0.35) brightness(0.55) contrast(1.05)' }}>{tiles}</g>
+      <text x={p.width - 8} y={p.height - 6} textAnchor="end" fontSize={10} fill="#94a3b8">Imagery © Esri, Maxar, Earthstar Geographics</text>
     </g>
   );
 }
