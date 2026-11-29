@@ -19,8 +19,14 @@ const twinRoute = createRoute({
   component: lazyRouteComponent(() => import('@/pages/twin/TwinPage')),
 });
 
+const mapRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/map',
+  component: lazyRouteComponent(() => import('@/pages/map/MapPage')),
+});
+
 export const router = createRouter({
-  routeTree: rootRoute.addChildren([landingRoute, twinRoute]),
+  routeTree: rootRoute.addChildren([landingRoute, twinRoute, mapRoute]),
   defaultPreload: 'intent',
   scrollRestoration: true,
 });
