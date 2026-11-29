@@ -5,7 +5,7 @@
  */
 export const CONCEPT_CREDIT = {
   attribution:
-    '"Car Concept" by Eric Chadwick, (c) 2024 Darmstadt Graphics Group GmbH, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), from the Khronos glTF-Sample-Assets repository; based on "FREE Concept Car 004" (CC0) by Unity Fan. Modified by QUANTARA: logos removed, licence plate replaced, wheels and steering wheel set straight, hierarchy restructured, lamps split left/right, compressed.',
+    '"Car Concept" by Eric Chadwick, (c) 2024 Darmstadt Graphics Group GmbH, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), from the Khronos glTF-Sample-Assets repository; based on "FREE Concept Car 004" (CC0) by Unity Fan. Modified by the AGI team: logos removed, licence plate replaced, wheels and steering wheel set straight, hierarchy restructured, lamps split left/right, compressed.',
   title: 'Car Concept',
   author: 'Eric Chadwick',
   holder: '© 2024 Darmstadt Graphics Group GmbH',
@@ -15,5 +15,5 @@ export const CONCEPT_CREDIT = {
   sourceUrl: 'https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept',
   basedOn: '“FREE Concept Car 004” (CC0) by Unity Fan',
   changes:
-    'Modified by QUANTARA: logos removed, licence plate replaced, wheels and steering wheel set straight, hierarchy restructured, lamps split left/right, compressed.',
+    'Modified by the AGI team: logos removed, licence plate replaced, wheels and steering wheel set straight, hierarchy restructured, lamps split left/right, compressed.',
 } as const;

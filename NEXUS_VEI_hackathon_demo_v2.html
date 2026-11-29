@@ -394,7 +394,7 @@ kbd{font:10px var(--mono);border:1px solid var(--line2);border-radius:3px;paddin
         <div class="coach" id="coach"><b>Eco-coaching · </b><span id="coachx"></span></div>
         <button class="savebtn" id="bSave">● Save last 30 min for my service centre</button>
         <div class="toast" id="toast"></div>
-        <div class="consent" id="consent"><div class="cbox"><small>CONSENT REQUIRED</small><h4 id="ctitle"></h4><p id="ctext"></p><div class="sig">✓ Signed by Quantara · verified on the vehicle before install</div><div class="btns"><button class="primary" id="cyes">Accept</button><button id="cno">Not now</button></div><div class="cbar"><i id="cbar"></i></div></div></div>
+        <div class="consent" id="consent"><div class="cbox"><small>CONSENT REQUIRED</small><h4 id="ctitle"></h4><p id="ctext"></p><div class="sig">✓ Signed by AGI · verified on the vehicle before install</div><div class="btns"><button class="primary" id="cyes">Accept</button><button id="cno">Not now</button></div><div class="cbar"><i id="cbar"></i></div></div></div>
       </div>
     </div>
     <div class="panel" id="pservice">
@@ -403,7 +403,7 @@ kbd{font:10px var(--mono);border:1px solid var(--line2);border-radius:3px;paddin
       <div id="replayBox"></div>
     </div>
     <div class="panel" id="poem">
-      <div class="ph"><h2>Quantara OEM console</h2><div class="tabs" id="otabs"></div></div>
+      <div class="ph"><h2>AGI OEM console</h2><div class="tabs" id="otabs"></div></div>
       <div class="oemc" id="oem"></div>
     </div>
   </div>
@@ -419,13 +419,13 @@ kbd{font:10px var(--mono);border:1px solid var(--line2);border-radius:3px;paddin
       <div style="display:flex;gap:6px"><button class="sm" id="bVerify">Verify chain</button><button class="sm" id="bTamper">Tamper test</button></div>
       <div class="vres" id="vres"></div><div class="chain" id="chain"></div></div>
   </div>
-  <footer>All vehicles, signals, DTC events, costs and AI decisions are synthetic and run in the browser. No real vehicle commands are issued. Quantara is a demo OEM name. Keys: <kbd>A</kbd> auto tour · <kbd>M</kbd> manual · <kbd>Space</kbd> pause · <kbd>N</kbd>/<kbd>→</kbd> next step · <kbd>S</kbd> step mode · <kbd>R</kbd> reset · <kbd>F</kbd> full screen</footer>
+  <footer>All vehicles, signals, DTC events, costs and AI decisions are synthetic and run in the browser. No real vehicle commands are issued. AGI is a demo OEM name. Keys: <kbd>A</kbd> auto tour · <kbd>M</kbd> manual · <kbd>Space</kbd> pause · <kbd>N</kbd>/<kbd>→</kbd> next step · <kbd>S</kbd> step mode · <kbd>R</kbd> reset · <kbd>F</kbd> full screen</footer>
 </div>
 
 <div class="ov show" id="intro"><div class="ovbox">
   <small style="color:var(--cyan);font:700 11px var(--mono);letter-spacing:1.5px">CONFIGURE 2026 · CONDENSE × BOSCH MPS MOBILITY HACKATHON</small>
   <h2>AGI Digital Twin for Connected Cars</h2><p style="margin:-4px 0 8px;color:var(--cyan)">Artificial Generalised Intelligence for cars</p>
-  <p class="lead">26 real-world EV events across 6 services. For each one you see the car before, during and after the event, and every hop from the edge to Condense, the cloud services and back to the driver, service centre and Quantara engineering.</p>
+  <p class="lead">26 real-world EV events across 6 services. For each one you see the car before, during and after the event, and every hop from the edge to Condense, the cloud services and back to the driver, service centre and AGI engineering.</p>
   <div class="ovgrid">
     <div><b>Edge first</b><span>Kuksa VSS signals, an on-car DTC library and IDS act in about 100 ms, even with no network.</span></div>
     <div><b>Condense in the middle</b><span>Ingest → process → transform → route. Every DTC, scene capture, command and alert is a topic.</span></div>
@@ -469,7 +469,7 @@ const N={},E={};
 function def(id,x,y,w,h,tier,title,sub){N[id]={id,x,y,w,h,cx:x+w/2,cy:y+h/2,tier,title,sub}}
 def('driver',170,10,270,50,'cli','Driver app / cluster',['Alerts, DTC on dial, consent, eco-coaching']);
 def('service',465,10,270,50,'cli','Service-centre portal',['Job card, RCA, 30-min scene replay']);
-def('oem',760,10,270,50,'cli','Quantara OEM console',['Timeline, OTA, twin, security, quality DB']);
+def('oem',760,10,270,50,'cli','AGI OEM console',['Timeline, OTA, twin, security, quality DB']);
 N.gw={id:'gw',x:170,y:84,w:860,h:28,cx:600,cy:98,tier:'gw'};
 const SVCS=['rca','route','twin','sec','ota','notif'];
 [['rca','RCA service',['Freeze frame + 2 h history','Ranked causes']],['route','Route optimiser',['Fleet (location, SoC) search','OSRM + station status']],['twin','Digital twin',['Physics model, profiles','Before / after compare']],
@@ -608,7 +608,7 @@ function renderBoard(){const B=S.board,el=$('board');if(!B){el.innerHTML='<div c
 function setView(v){S.view=v;['car','fleet','board'].forEach(k=>$(k).style.display=k===v?'':'none');$('stabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='fleet')renderFleet();if(v==='board')renderBoard()}
 
 /* ---------- Vehicles + physics ---------- */
-const VEH={'EV-042':{label:'Quantara SUV',loc:'Hinjewadi, Pune',kmPct:3.7},'EV-063':{label:'Quantara hatchback',loc:'Kothrud, Pune',kmPct:3.2},'EV-018':{label:'Quantara delivery van',loc:'Wakad, Pune',kmPct:2.4},'EV-107':{label:'Quantara fleet taxi',loc:'Swargate, Pune',kmPct:3.4},'EV-089':{label:'Quantara SUV (new build)',loc:'Pimpri plant, end of line',kmPct:3.7}};
+const VEH={'EV-042':{label:'AGI SUV',loc:'Hinjewadi, Pune',kmPct:3.7},'EV-063':{label:'AGI hatchback',loc:'Kothrud, Pune',kmPct:3.2},'EV-018':{label:'AGI delivery van',loc:'Wakad, Pune',kmPct:2.4},'EV-107':{label:'AGI fleet taxi',loc:'Swargate, Pune',kmPct:3.4},'EV-089':{label:'AGI SUV (new build)',loc:'Pimpri plant, end of line',kmPct:3.7}};
 const VS={},H={},MK={};
 function baseOf(){return{speedSet:60,speed:60,speedCap:130,soc:68,temp:34,flow:12,flowT:12,load:1,cap:1,cur:134,invT:44,v12:13.9,v12T:13.9,cell:18,cellT:18,ids:.05,idsT:.05,risk:6,riskT:6,regen:95,regenT:95,tp:35,tpT:35,amb:32,ambEff:32,chill:0,tau:6,drain:1,mode:'NORMAL'}}
 const HK=['t','temp','invT','flow','cur','soc','v12','cell','ids','risk','speed','regen','tp'];
@@ -692,8 +692,8 @@ function renderOem(){const el=$('oem'),t=S.oemTab;
      <div class="kv" style="margin-top:6px"><span>Rollback</span><div>${o.rollback}</div></div>`}
   else if(t==='twin'){el.innerHTML=`<canvas id="twinc" style="height:200px"></canvas><div class="kv" id="twinkv"></div>`;drawTwin()}
   else if(t==='security'){const s=S.sec;el.innerHTML=`<canvas id="idsc" style="height:80px"></canvas>${s?`<div class="kv" style="margin-top:6px"><span>Threat</span><div>${s.threat}</div><span>Entry point</span><div>${s.src}</div><span>Containment</span><div>${s.block}</div></div><table class="tbl"><tr><th>Vehicle</th><th>Detail</th><th>Status</th></tr>${s.rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td style="color:${/Patched|Clean|Removed|Safe/.test(r[2])?'#54e6b0':'#f5b44d'}">${r[2]}</td></tr>`).join('')}</table>`:'<div class="svc-empty">No security incidents. Edge IDS score of the selected vehicle is shown above.</div>'}`;drawIds()}
-  else if(t==='quality'){const q=S.qdb;el.innerHTML=`<div class="note" style="margin:0 0 6px;color:#a4b6cd">Quantara quality database · every DTC, cause and fix from the field, for quality and engineering teams.</div>`+(q.length?`<table class="tbl"><tr><th>DTC</th><th>Part</th><th>Field cases</th><th>Engineering lead</th></tr>${q.map(r=>`<tr class="${RUN&&RUN.uc.id===r.uc?'cy':''}"><td style="font-family:var(--mono)">${r.dtc}</td><td>${r.part}</td><td><div style="display:flex;gap:6px;align-items:center"><div class="cbar2" style="flex:1"><i style="width:${Math.min(100,r.cases/14)}%;background:#f5b44d"></i></div><b style="font:600 11px var(--mono)">${r.cases}</b></div></td><td>${r.note}</td></tr>`).join('')}</table>`:'<div class="svc-empty">Cases are added as scenarios run.</div>')}
-  else if(t==='value')el.innerHTML=valueTiles()+'<div class="note">Synthetic demo values. Replace with Quantara fleet baselines (tow cost, downtime cost per hour, warranty exposure) for a real business case.</div>'}
+  else if(t==='quality'){const q=S.qdb;el.innerHTML=`<div class="note" style="margin:0 0 6px;color:#a4b6cd">AGI quality database · every DTC, cause and fix from the field, for quality and engineering teams.</div>`+(q.length?`<table class="tbl"><tr><th>DTC</th><th>Part</th><th>Field cases</th><th>Engineering lead</th></tr>${q.map(r=>`<tr class="${RUN&&RUN.uc.id===r.uc?'cy':''}"><td style="font-family:var(--mono)">${r.dtc}</td><td>${r.part}</td><td><div style="display:flex;gap:6px;align-items:center"><div class="cbar2" style="flex:1"><i style="width:${Math.min(100,r.cases/14)}%;background:#f5b44d"></i></div><b style="font:600 11px var(--mono)">${r.cases}</b></div></td><td>${r.note}</td></tr>`).join('')}</table>`:'<div class="svc-empty">Cases are added as scenarios run.</div>')}
+  else if(t==='value')el.innerHTML=valueTiles()+'<div class="note">Synthetic demo values. Replace with AGI fleet baselines (tow cost, downtime cost per hour, warranty exposure) for a real business case.</div>'}
 function valueTiles(){const v=S.values,med=v.edgeMs.length?v.edgeMs.slice().sort((a,b)=>a-b)[Math.floor(v.edgeMs.length/2)]:0;
   return `<div class="tiles"><div class="tile"><small>Events handled end to end</small><b>${v.incidents}</b></div><div class="tile"><small>Breakdowns / roadside events avoided</small><b>${v.avoided.toLocaleString('en-IN')}</b></div><div class="tile"><small>Vehicle downtime avoided</small><b>${Math.round(v.downtime).toLocaleString('en-IN')}<em>h</em></b></div>
   <div class="tile"><small>Cost avoided</small><b>₹${r1(v.cost)}<em>lakh</em></b></div><div class="tile"><small>Vehicles updated OTA with consent</small><b>${v.patched.toLocaleString('en-IN')}</b></div><div class="tile"><small>Median edge response</small><b>${med||'—'}<em>${med?'ms':''}</em></b></div></div>`}
@@ -919,7 +919,7 @@ function loop(now){const real=Math.min(.1,(now-last)/1000);last=now;S.idle+=real
 /* ---------- wiring ---------- */
 function resetAll(){RUN=null;packets.forEach(p=>p.el.remove());packets.length=0;for(const k in hot)delete hot[k];document.querySelectorAll('#flow .e.hot').forEach(e=>e.classList.remove('hot'));
   resetState();initVehicles();clearNodes();for(const k in PS)delete PS[k];$('stream').innerHTML='';$('vres').style.display='none';$('replayBox').innerHTML='';
-  audit('System','Audit chain initialised');tl('System online · Quantara fleet streaming','info','FLEET');S.chartKeys=chartKeys(null);buildCharts();
+  audit('System','Audit chain initialised');tl('System online · AGI fleet streaming','info','FLEET');S.chartKeys=chartKeys(null);buildCharts();
   setLink('5g');alertD(null);setCoach('');$('consent').classList.remove('show');$('trans').classList.remove('show');renderCarParts();renderSvc();setOemTab('timeline');setView('car');renderLib();renderWorkflow();bdaRender();
   narr('READY','','Pick a scenario or let the auto tour run','Each scenario shows the car before the fault, while it happens and after it is resolved, with the full edge → Condense → cloud → people workflow.');
   for(let i=0;i<20;i++)phys(.5);drawCharts();$('phases').querySelectorAll('span').forEach(s=>s.classList.remove('on'))}
@@ -983,7 +983,7 @@ const UCS=[
   {s:"up"},{s:"condense",wx:1},
   {s:"svc",rep:1,t:"RCA ranks causes using the freeze frame and 2 h of history",d:"Radiator blockage 72 %, fan relay 18 %, coolant pump 10 %. Evidence and the 30-minute scene go to the service centre.",svst:"3 causes ranked"},
   {s:"notify",to:["service","driver"],t:"Service centre gets the job card and the scene replay",d:"The technician can replay the critical 30 minutes (4 minutes compressed) before the car arrives. Radiator core reserved, driver offered a slot.",part:[["radiator","pending","Radiator clean / replace booked"]],drv:["ok","Service booked · tomorrow 10:30","Hinjewadi service centre. Car is safe to drive meanwhile."],focus:"pservice"},
-  {s:"svc",store:"pg",qdb:1,t:"Quality and engineering see the pattern",d:"The cloud model links this case to 14 similar ones in the Quantara quality database, all with radiators from one supplier batch.",svst:"quality DB updated",nodes:{oem:"ok"}}],
+  {s:"svc",store:"pg",qdb:1,t:"Quality and engineering see the pattern",d:"The cloud model links this case to 14 similar ones in the AGI quality database, all with radiators from one supplier batch.",svst:"quality DB updated",nodes:{oem:"ok"}}],
  rep:{kind:"RCA report",id:"JC-24117",title:"Radiator flow restriction",status:"Booked · 10:30",rank:[["Radiator blockage (debris)",72],["Radiator fan relay",18],["Coolant pump wear",10]],ev:[["Pack peak","52 °C, falling after derate"],["Coolant flow","12 → 2.5 L/min in 40 s"],["Fan duty","100 % with low airflow"],["Ambient","34 °C (Open-Meteo)"]],fix:["Clean or replace radiator core","Check fan relay","15-minute thermal validation drive"],parts:"Radiator core (reserved)",labour:"1.5 h"},
  qdb:{dtc:"P0A7E",cases:14,note:"Radiator supplier batch R-2611"},outcome:["Battery protected on the road","The car fixed the immediate risk itself in 140 ms. The service centre had the replay and parts before the car arrived, and quality got a supplier lead."],value:{avoided:1,downtime:16,cost:.7,edgeMs:140}},
 
@@ -1001,7 +1001,7 @@ const UCS=[
   {s:"notify",to:["service","driver","oem"],t:"Module swap booked, part ordered",d:"The service centre orders module 3 and books 3.5 hours. The customer keeps driving with protected range until then.",part:[["module3","pending","Module 3 swap booked"],["pack","fixed","7 of 8 modules healthy"]]}],
  twin:{n:36,min:70,max:100,limit:80,limitL:"80 % health · warranty line",x0:"now",x1:"36 months",b:i=>91-i*0.62,a:i=>i<4?91-i*.62:96-(i-4)*.33,bL:"Module 3 as is: 80 % in 18 months",aL:"After module swap: 80 % beyond 36 months",kv:[["Model","Equivalent circuit + ageing, 214 matched packs"],["Weak point","Module 3 only"]]},
  rep:{kind:"Battery RCA",id:"JC-24121",title:"Module 3 degradation",status:"Part ordered",rank:[["Cell batch defect in module 3",76],["Local hot spot near module 3",16],["BMS sensor offset",8]],ev:[["Cell spread","88 mV under load"],["Other modules","Inside fleet band"],["Twin","214 packs compared"]],fix:["Replace module 3","Re-balance pack","Re-check spread after 5 cycles"],parts:"Module 3 (ordered)",labour:"3.5 h"},
- qdb:{dtc:"P0A80",cases:31,note:"Cell batch C-11 over-represented"},outcome:["Pack saved, one module replaced","The customer never hit limp mode, and Quantara replaced one module instead of a whole pack."],value:{avoided:1,downtime:24,cost:3.2}},
+ qdb:{dtc:"P0A80",cases:31,note:"Cell batch C-11 over-represented"},outcome:["Pack saved, one module replaced","The customer never hit limp mode, and AGI replaced one module instead of a whole pack."],value:{avoided:1,downtime:24,cost:3.2}},
 
 {id:"RCA-3",svc:"rca",name:"Contactor stuck closed",short:"Pack cannot disconnect at key-off",dtc:"P0AA1",dtcText:"Positive contactor stuck closed (P0AA4 checked)",sev:"Critical",veh:"EV-107",parts:["contactor","pack","bms"],
  signals:"Contactor state, HV bus voltage and isolation resistance",sig:["risk","cur","v12","temp"],kpi:["risk","cur","temp","v12"],base:{speedSet:0,speed:0,soc:64},
@@ -1013,7 +1013,7 @@ const UCS=[
   {s:"act",fix:1,t:"Edge makes the car safe",d:"Charging is blocked, the negative contactor is held open, the HV interlock stays active and the car is locked out of drive mode.",risk:28,v:{mode:"SAFE PARK"},actst:"charge blocked · drive locked",part:[["contactor","isolated","Isolated · charging blocked"]]},
   {s:"up"},{s:"condense"},
   {s:"svc",rep:1,t:"RCA points to a failed pre-charge resistor",d:"An open pre-charge resistor (81 %) made the contactor close under full current and weld. Linked to contactor batch C-2209.",svst:"pre-charge 81 %"},
-  {s:"notify",t:"Roadside assistance dispatched with the right part",d:"The assistance team sees the replay and brings a junction box. The Quantara quality team is alerted because this is a safety code.",part:[["contactor","pending","Junction box swap on site"]]},
+  {s:"notify",t:"Roadside assistance dispatched with the right part",d:"The assistance team sees the replay and brings a junction box. The AGI quality team is alerted because this is a safety code.",part:[["contactor","pending","Junction box swap on site"]]},
   {s:"svc",store:"pg",qdb:1,t:"Quality: 1,240 cars share batch C-2209",d:"The quality database finds the same contactor batch in 1,240 vehicles. A targeted recall is proposed instead of a full model recall (see OTA-3).",svst:"batch C-2209 flagged",nodes:{oem:"ok"}}],
  rep:{kind:"Safety RCA",id:"RSA-0412",title:"HV contactor welded",status:"Roadside dispatched",badge:"red",rank:[["Pre-charge resistor open circuit",81],["Contactor wear (cycles)",13],["Control software timing",6]],ev:[["HV bus at key-off","380 V after 2 s"],["Negative contactor","Opened OK (P0AA4 check)"],["Last start","Inrush 3× normal"]],fix:["Replace HV junction box","Check pre-charge circuit","Isolation test before return to service"],parts:"HV junction box",labour:"2 h on site"},
  qdb:{dtc:"P0AA1",cases:9,note:"Contactor batch C-2209 · 1,240 cars"},outcome:["Safety hazard closed in seconds","The edge isolated the pack before anyone touched the charger. The right part came with the first visit, and the batch issue reached quality the same hour."],value:{avoided:1,downtime:8,cost:1.4,edgeMs:110}},
@@ -1066,7 +1066,7 @@ const UCS=[
 /* ---------------- ECOSYSTEM OPTIMISATION ---------------- */
 {id:"ECO-1",svc:"route",name:"Charging grid goes offline",short:"Station fails, whole fleet re-planned by charge",veh:"EV-018",parts:["pack","obc"],sev:"High",view:"fleet",fleet:fleetGrid,
  sig:["soc","risk","speed","cur"],kpi:["soc","range","risk","speed"],base:{soc:19,speedSet:50,speed:50,drain:2.4},
- before:"12 Quantara fleet EVs run around Wakad and Baner. Four plan to charge at CS-114 Wakad; two are below 20 %.",bst:"12 EVs on route · 4 heading to CS-114",dst:"station offline, 4 cars at risk",ast:"0 cars stranded · chargers balanced",
+ before:"12 AGI fleet EVs run around Wakad and Baner. Four plan to charge at CS-114 Wakad; two are below 20 %.",bst:"12 EVs on route · 4 heading to CS-114",dst:"station offline, 4 cars at risk",ast:"0 cars stranded · chargers balanced",
  steps:[
   {s:"ext",feed:"grid",t:"Charging station CS-114 goes offline",d:"The station feed reports a feeder trip at CS-114 Wakad. Four vehicles planned to charge there, two of them below 20 %.",risk:62,simst:"CS-114 OFFLINE",run:()=>{const F=S.fleet;F.stations[0].on=false;["EV-018","EV-022","EV-031","EV-044"].forEach(id=>{const c=F.cars.find(x=>x.id===id);c.flag="risk";c.tag="was going to CS-114"});F.note="CS-114 offline · 4 vehicles were planning to charge there"}},
   {s:"condense",topic:"cloud.route",t:"Condense checks every nearby car's charge and plan",d:"Transform joins grid.status with live state of charge and planned stops for all 12 vehicles. Route publishes the affected group to cloud.route."},
@@ -1117,7 +1117,7 @@ const UCS=[
   {s:"svc",svc:"twin",t:"Twin projects ageing for every pack",d:"Each car's twin runs 12 months ahead with its own usage and climate profile.",svst:"86,000 projections",run:()=>{const v=[[1.2,1.8,1.5,3.1],[1.4,2.0,1.9,3.6],[2.8,4.6,3.9,11.4],[1.1,1.6,1.4,2.9],[1.0,1.5,1.2,2.6]];v.forEach((r,i)=>r.forEach((x,j)=>S.board.rows[i][j+1]={hm:x}))}},
   {s:"svc",from:"twin",t:"Risk is concentrated in one batch in hot regions",d:"Batch B-2209 in hot regions shows 11.4 % claim probability, four times the fleet average. Most other cells are below 2 %.",svst:"B-2209 × hot = 11.4 %",run:()=>{S.board.cls=["","","hl","",""];S.board.badge=["B-2209 hot spot","red"]}},
   {s:"notify",to:["oem"],fix:1,t:"Finance and quality plan reserves and actions",d:"Warranty reserve set per batch and region. 1,900 B-2209 cars in hot regions get a thermal calibration and a proactive health check.",run:()=>{S.board.note="Reserve: ₹4.0 crore moved from flat allocation to B-2209 hot-region cars. 1,900 cars booked for a proactive health check + regional calibration (see DT-3)."}}],
- outcome:["Warranty cost planned, not discovered","Quantara knows where claims will come from a year ahead and acts on the 1,900 cars that drive the risk."],value:{cost:4.0}},
+ outcome:["Warranty cost planned, not discovered","AGI knows where claims will come from a year ahead and acts on the 1,900 cars that drive the risk."],value:{cost:4.0}},
 
 /* ---------------- DIGITAL TWIN ---------------- */
 {id:"DT-1",svc:"twin",name:"Drive cycle optimisation",short:"Route altitude and climate tune regen and cooling",veh:"EV-042",parts:["pack","inverter","motor"],sev:"Low",
@@ -1152,7 +1152,7 @@ const UCS=[
  sig:["temp","regen","risk","soc"],kpi:["temp","regen","risk","range"],base:{amb:44,speedSet:70,speed:70},
  board:()=>({title:"Regional calibration · one global setting today",sub:"Same regen, thermal and power limits everywhere",cols:["Region","Climate","Today","Twin-tuned setting","Benefit"],
   rows:[["Rajasthan","Hot 44–48 °C","Global default","—","—"],["Himachal","Cold −5 °C","Global default","—","—"],["Mumbai","Humid 32 °C","Global default","—","—"],["Bengaluru","Mild 26 °C","Global default","—","—"]],cls:[]}),
- before:"Every Quantara EV uses one global calibration, whether it drives in Rajasthan heat or Himachal cold.",bst:"One global calibration",dst:"hot cars derate, cold cars lose regen",ast:"4 regional calibrations live",
+ before:"Every AGI EV uses one global calibration, whether it drives in Rajasthan heat or Himachal cold.",bst:"One global calibration",dst:"hot cars derate, cold cars lose regen",ast:"4 regional calibrations live",
  steps:[
   {s:"ext",feed:"wx",t:"Climate profiles for four regions loaded",d:"Open-Meteo history and forecasts for Rajasthan, Himachal, Mumbai and Bengaluru, joined with fleet telemetry."},
   {s:"condense",topic:"cloud.twin"},
@@ -1178,7 +1178,7 @@ const UCS=[
   {s:"svc",svc:"ota",from:"sec",ota:"stage",t:"Patch built and signed",d:"The patch builder adds a gateway filter for 0x6F1 and moves the head unit to 4.0.3. Signed with ECDSA P-256; the key stays in the HSM.",svst:"patch 4.0.3 signed"},
   {s:"consent",consent:{title:"Security update ready",text:"Install head unit update 4.0.3 now? Takes about 90 s. The car stays in safe mode until it completes.",accept:"Install now"},focus:"pdriver"},
   {s:"down",ota:"down",fix:1,t:"Signature verified, update installed, safe mode cleared",d:"The OTA client checks signature and guard ranges, installs to the inactive slot and confirms. IDS score falls to 0.05.",v:{idsT:.05,speedCap:130,mode:"NORMAL"},risk:6,part:[["cluster","fixed","Head unit 4.0.3 · clean"],["gateway","fixed","Filter 0x6F1 active"],["pump","fixed","Normal control"]],drv:["ok","Update complete","Security update installed. Normal driving restored."],run:()=>{S.sec.rows.forEach(r=>{r[1]="Head unit 4.0.3";r[2]="Patched"});renderOem()}},
-  {s:"notify",to:["oem","service"],t:"Quality team approves the fleet-wide rollout",d:"Quantara quality and security sign off. The patch goes to every car with head unit 4.0.2 in staged waves."}],
+  {s:"notify",to:["oem","service"],t:"Quality team approves the fleet-wide rollout",d:"AGI quality and security sign off. The patch goes to every car with head unit 4.0.2 in staged waves."}],
  ota:{name:"Security patch SEC-26-07",pkg:"head unit 4.0.3 + gateway filter 0x6F1",target:"Attacked car → 2 correlated → all 4.0.2 units",waves:["Canary · EV-107","Wave 1 · 2 taxis","Wave 2 · fleet 4.0.2"]},cmd:"install_security_patch",
  outcome:["Attack contained and patched","Isolated on the car in 90 ms, linked to two more, patched on all three with a signed update and consent, then approved fleet-wide."],value:{avoided:1,downtime:6,cost:1.6,patched:3,edgeMs:90}},
 
@@ -1191,7 +1191,7 @@ const UCS=[
   {s:"ids",t:"IDS: diagnostic traffic while driving, unknown source",d:"Diagnostic requests should never appear above 5 km/h, and this source is not a known tester. Score 0.86.",sec:1,bus:["obd","inverter"]},
   {s:"act",fix:1,t:"Gateway puts the OBD port in read-only mode",d:"All traffic from the OBD port to safety-critical networks is blocked. The dongle can still read basic data, so the owner's insurance app keeps working.",v:{idsT:.08},risk:12,actst:"OBD read-only",part:[["obd","isolated","Read-only · writes blocked"],["gateway","fixed","OBD firewall on"]],drv:["warn","Accessory restricted","A device in the diagnostic port was limited to read-only for safety."],focus:"pdriver"},
   {s:"upsec"},{s:"condense"},
-  {s:"svc",t:"Cloud identifies the dongle model and finds 37 cars",d:"Message fingerprint matches dongle model TRK-77. 37 other Quantara cars have one with the same behaviour.",svst:"TRK-77 · 37 cars",run:()=>{S.sec.rows.push(["36 more cars","Dongle TRK-77","Read-only applied"],["Insurer","TRK-77 vendor","Notified"]);renderOem()}},
+  {s:"svc",t:"Cloud identifies the dongle model and finds 37 cars",d:"Message fingerprint matches dongle model TRK-77. 37 other AGI cars have one with the same behaviour.",svst:"TRK-77 · 37 cars",run:()=>{S.sec.rows.push(["36 more cars","Dongle TRK-77","Read-only applied"],["Insurer","TRK-77 vendor","Notified"]);renderOem()}},
   {s:"notify",to:["driver","oem"],t:"Owners told to remove the device, insurer informed",d:"Owners get a plain explanation and a safe alternative. The OBD read-only rule is pushed to every car that sees TRK-77.",part:[["obd","fixed","Read-only rule fleet-wide"]]}],
  outcome:["A cheap accessory could not touch the brakes","The edge limited the port in milliseconds, and the cloud protected 37 more cars with the same device."],value:{avoided:1,cost:.3,edgeMs:60,patched:37}},
 
@@ -1214,12 +1214,12 @@ const UCS=[
 
 {id:"SEC-4",svc:"sec",name:"Telematics unit remote intrusion",short:"TCU calling unknown servers",veh:"EV-018",parts:["tcu","gateway"],sev:"High",
  sig:["ids","risk","speed","soc"],kpi:["ids","risk","speed","range"],base:{speedSet:50,speed:50},
- before:"Van EV-018 on route. The telematics unit talks only to the Quantara backend.",bst:"On route · TCU → Quantara only",dst:"TCU compromised remotely",ast:"TCU locked down and patched",edgeResp:"Restrict TCU to Quantara backend",
- secinfo:{threat:"Remote compromise of telematics unit",src:"Telematics unit (TCU)",block:"TCU limited to Quantara backend; vehicle network link restricted",rows:[["EV-018","TCU 2.8.1","Restricted"]]},
+ before:"Van EV-018 on route. The telematics unit talks only to the AGI backend.",bst:"On route · TCU → AGI only",dst:"TCU compromised remotely",ast:"TCU locked down and patched",edgeResp:"Restrict TCU to AGI backend",
+ secinfo:{threat:"Remote compromise of telematics unit",src:"Telematics unit (TCU)",block:"TCU limited to AGI backend; vehicle network link restricted",rows:[["EV-018","TCU 2.8.1","Restricted"]]},
  steps:[
   {s:"inject",atk:1,t:"Attack: telematics unit shows signs of remote compromise",d:"The TCU opens connections to unknown servers and runs an unexpected process.",v:{idsT:.88},risk:64,part:[["tcu","fault","Unknown outbound connections"]],bus:["tcu","gateway"]},
-  {s:"ids",t:"Edge sees unusual outbound traffic and unknown processes",d:"Connections to 3 addresses outside the Quantara allow-list and a process not in the signed image.",sec:1},
-  {s:"act",fix:1,t:"TCU limited to Quantara backend only",d:"The edge firewall allows the TCU to reach only Quantara servers, and its link into the vehicle networks is restricted to read-only.",v:{idsT:.15},risk:20,actst:"TCU locked down",part:[["tcu","isolated","Backend-only · read-only to car"],["gateway","fixed","TCU link restricted"]]},
+  {s:"ids",t:"Edge sees unusual outbound traffic and unknown processes",d:"Connections to 3 addresses outside the AGI allow-list and a process not in the signed image.",sec:1},
+  {s:"act",fix:1,t:"TCU limited to AGI backend only",d:"The edge firewall allows the TCU to reach only AGI servers, and its link into the vehicle networks is restricted to read-only.",v:{idsT:.15},risk:20,actst:"TCU locked down",part:[["tcu","isolated","Backend-only · read-only to car"],["gateway","fixed","TCU link restricted"]]},
   {s:"upsec"},{s:"condense"},
   {s:"svc",t:"Security service traces the intrusion",d:"The entry point is a known flaw in TCU firmware 2.8.1. 212 vans run it; none show the process yet.",svst:"TCU 2.8.1 · 212 vans",run:()=>{S.sec.rows.push(["211 vans","TCU 2.8.1","Exposed · not infected"]);renderOem()}},
   {s:"svc",svc:"ota",from:"sec",ota:"stage",t:"TCU firmware 2.8.2 signed",d:"The fix closes the flaw and removes the process. Signed in the HSM.",svst:"2.8.2 signed"},

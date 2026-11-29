@@ -12,7 +12,10 @@ export function Chip({ children, className }: { children: ReactNode; className?:
 }
 
 /** Source chip ("Synthetic data" with a dot): says plainly where the data comes from. */
+const HIDE_SOURCE_CHIP = true;
+
 export function SourceChip({ children = 'Synthetic data', className }: { children?: ReactNode; className?: string }) {
+  if (HIDE_SOURCE_CHIP) return null; // demo build: chip hidden by request
   return (
     <span className={cx(CHIP, 'border-line-strong text-text-mid', className)}>
       <span aria-hidden="true" className="size-1.5 rounded-full bg-text-dim" />
