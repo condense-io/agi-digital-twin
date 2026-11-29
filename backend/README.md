@@ -31,9 +31,9 @@ The frontend reads telemetry from the same database the ops sink writes (`server
 
 ## Secrets
 
-Never committed. Condense node forms hold them (`KAFKA_SASL_PASSWORD`, `OPS_USERS`, `OPS_JWT_SECRET`, `DATABASE_URL`, `GEMINI_API_KEY`, `SIGNING_KEY`); local runs use a gitignored `.env` (see `ops/.env.example`).
+Never committed. Condense node forms hold them (`KAFKA_SASL_PASSWORD`, `OPS_USERS`, `OPS_JWT_SECRET`, `DATABASE_URL`, `GROQ_API_KEY`, `GEMINI_API_KEY`, `SIGNING_KEY`); local runs use a gitignored `.env` (see `ops/.env.example`).
 
 ## Known limits
 
-- Live Gemini plans need an API key with quota; without one, plans and triage are flagged `fallback` with the reason in `error`.
+- The cloud model is Groq (`GROQ_API_KEY`, default `openai/gpt-oss-120b`, then `-20b`), with Gemini (`GEMINI_API_KEY`) as fallback. With no working key, plans and triage are flagged `fallback` with the reason in `error`.
 - Not built: durability/fatigue twin, regional calibration, signed patch builder, replay player UI.
