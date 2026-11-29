@@ -1,0 +1,132 @@
+/*
+ * Edge–Cloud dock. Tokens only: var(--color-*), var(--spacing), var(--radius-*), var(--dur-*),
+ * var(--ease-*). Every class is prefixed q-sec-. Imported once, by src/pages/twin/story/EdgeCloudDock.tsx.
+ * No pulsing, no looping animation; reduced motion removes every transition and animation.
+ */
+.q-sec-dock {
+  display: grid;
+  height: 100%;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr) minmax(calc(var(--spacing) * 52), 0.8fr) minmax(0, 1fr);
+  gap: 1px;
+  background: var(--color-line-subtle);
+}
+
+@container (min-width: 64rem) {
+  .q-sec-dock {
+    grid-template-columns: minmax(0, 1fr) minmax(calc(var(--spacing) * 72), 0.9fr) minmax(0, 1fr);
+  }
+}
+
+.q-sec-col {
+  container-type: inline-size;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--color-base);
+}
+
+.q-sec-track {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: calc(var(--spacing) * 10);
+  border: 1px solid var(--color-line-subtle);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-1);
+}
+
+.q-sec-track::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--spacing) * 2);
+  right: calc(var(--spacing) * 2);
+  top: 50%;
+  border-top: 1px dashed var(--color-line-strong);
+}
+
+.q-sec-gate {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.q-sec-packet {
+  position: absolute;
+  transform: translateX(-50%);
+  transition:
+    left var(--dur-fast) linear,
+    opacity var(--dur-base) var(--ease-standard);
+  white-space: nowrap;
+}
+
+.q-sec-packet[data-dir='up'] {
+  top: calc(var(--spacing) * 0.5);
+}
+
+.q-sec-packet[data-dir='down'] {
+  bottom: calc(var(--spacing) * 0.5);
+}
+
+.q-sec-packet[data-phase='quarantined'] {
+  top: 50%;
+  bottom: auto;
+  transform: translate(-50%, -50%);
+}
+
+.q-sec-packet[data-phase='arrived'] {
+  opacity: 0.55;
+}
+
+.q-sec-chain > li {
+  position: relative;
+}
+
+/* the visible link between a block and the one before it (drawn above every block except the newest) */
+.q-sec-chain > li + li::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--spacing) * 5);
+  top: calc(var(--spacing) * -1);
+  height: calc(var(--spacing) * 1);
+  border-left: 1px solid var(--color-line-strong);
+}
+
+/* label / value pairs (keys popover) */
+.q-sec-kv {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: calc(var(--spacing) * 3);
+  row-gap: calc(var(--spacing) * 1);
+}
+
+.q-sec-block[data-link-target] {
+  box-shadow: inset 0 0 0 1px var(--color-accent-line);
+}
+
+.q-sec-enter {
+  animation: q-sec-enter var(--dur-base) var(--ease-out-expo) both;
+}
+
+@keyframes q-sec-enter {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--spacing) * -1));
+  }
+}
+
+.q-sec-reduced .q-sec-packet,
+.q-sec-reduced .q-sec-enter {
+  transition: none;
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .q-sec-packet,
+  .q-sec-enter {
+    transition: none;
+    animation: none;
+  }
+}

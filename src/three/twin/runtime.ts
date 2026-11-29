@@ -18,7 +18,11 @@ import { TrackSampler } from '@/three/env/trackSampler';
 import { HEALTH_COLOR, HEALTH_GLYPH } from '@/ui/health';
 import { TOKENS } from '@/ui/tokens';
 import { LAMP_SOURCES } from '@/core/lamps';
+import { asStory } from '@/story/storySim';
+import { useStoryUi } from '@/pages/twin/story/storyUi';
 import { ClusterScreen } from './cluster';
+import { createEffectsLayer } from './effects';
+import { NO_EFFECTS, type EffectsFrame, type EffectsLayer } from './effectsApi';
 import { Director, type CarFrame, type DirectorInput } from './director';
 import { Hotspots } from './hotspots';
 import { carShare, closeUpLabel, CLOSE_UP_SHARE, layoutLabels, overlaps, type LabelIn, type LabelOut, type Rect, type Side } from './labelLayout';
@@ -150,8 +154,14 @@ export class TwinRuntime {
   labelMax = 8;
   /** Longest leader, px (desktop 160, phones 96): a label that needs more is not drawn. */
   leaderMax = 160;
-  /** Stage chips (camera status, live status) in canvas css px: labels and the feature tag avoid them. */
+  /** Stage chips (camera status, live status) and AR cards in canvas css px: labels and the feature tag avoid them. */
   private readonly stageObstacles: Rect[] = [];
+  /** obstacle rects per source ('chips' from the Viewport, 'effects' from the effects layer) */
+  private readonly obstacleSources = new Map<string, Rect[]>();
+  /** story effects (part highlight, AR cards, dial warning): src/three/twin/effects.ts */
+  effects: EffectsLayer | null = null;
+  private effectsDom: HTMLElement | null = null;
+  private effectsFrame: EffectsFrame | null = null;
   private flightShown: boolean | null = null;
 
   private sky: Sky | null = null;
@@ -238,6 +248,8 @@ export class TwinRuntime {
     this.pad = new HoverPad(this.world);
     this.hotspots = new Hotspots(scene);
     this.cluster = new ClusterScreen();
+    this.effects = createEffectsLayer({ scene, world: this.world, setObstacles: (rects) => this.setObstacleSource('effects', rects), invalidate });
+    this.effects.setDom(this.effectsDom);
     installControls();
     const c = new CameraControlsImpl(camera, gl.domElement);
     const A = CameraControlsImpl.ACTION;
@@ -283,6 +295,10 @@ export class TwinRuntime {
     this.pad?.dispose();
     this.hotspots?.dispose();
     this.cluster?.dispose();
+    this.effects?.dispose();
+    this.effects = null;
+    this.effectsFrame = null;
+    this.obstacleSources.delete('effects');
     this.controls?.disconnect();
     this.controls?.dispose();
     this.camera?.clearViewOffset();
@@ -461,9 +477,27 @@ export class TwinRuntime {
     }
     this.updateLabels(frame, ui.selected, ui.hovered, inCabin, now, spotRig);
 
+    // story effects: part highlight, AR cards, dial warning (the same array while the active set is unchanged)
+    const story = asStory(sim)?.story ?? null;
+    const activeFx = story ? story.player.effectsAt(frame.t) : NO_EFFECTS;
+    const fx = this.effects;
+    if (fx) {
+      const ef = (this.effectsFrame ??= { t: 0, now: 0, reduced: false, inCabin: false, rig: null, camera: cam, width: 1, height: 1, focusPart: null });
+      ef.t = frame.t;
+      ef.now = now;
+      ef.reduced = reduced;
+      ef.inCabin = inCabin;
+      ef.rig = spotRig;
+      ef.camera = cam;
+      ef.width = this.size.w;
+      ef.height = this.size.h;
+      ef.focusPart = useStoryUi.getState().partFocus;
+      fx.update(activeFx, ef);
+    }
+
     // cluster (≤ 15 Hz, only while inside), on the model's own mount behind the wheel
     this.cluster?.attach(cabinRig.cabin.clusterMount);
-    this.cluster?.update(frame, now, inCabin || this.director.interiorPhase !== 'out');
+    this.cluster?.update(frame, now, inCabin || this.director.interiorPhase !== 'out', activeFx);
 
     // chart history
     this.series.sample(frame, now);
@@ -703,11 +737,26 @@ export class TwinRuntime {
 
   /** The stage chips' rectangles (canvas css px), measured by the Viewport whenever they change. */
   setStageObstacles(rects: readonly Rect[]) {
+    this.setObstacleSource('chips', rects);
+  }
+
+  /** Obstacles from one source (replacing that source's previous rects); labels avoid the union of all sources. */
+  setObstacleSource(source: string, rects: readonly Rect[]) {
+    this.obstacleSources.set(
+      source,
+      rects.map((r) => ({ x0: r.x0 - 4, y0: r.y0 - 4, x1: r.x1 + 4, y1: r.y1 + 4 })),
+    );
     const o = this.stageObstacles;
     o.length = 0;
-    for (const r of rects) o.push({ x0: r.x0 - 4, y0: r.y0 - 4, x1: r.x1 + 4, y1: r.y1 + 4 });
+    for (const list of this.obstacleSources.values()) for (const r of list) o.push(r);
     this.sigDirty = true;
     this.invalidate();
+  }
+
+  /** The DOM layer over the stage where the effects layer draws AR cards (StageOverlay registers it). */
+  setEffectsDom(el: HTMLElement | null) {
+    this.effectsDom = el;
+    this.effects?.setDom(el);
   }
 
   private updateLabels(frame: TwinFrame, selected: string | null, hovered: string | null, inCabin: boolean, now: number, labelRig: CarRig) {

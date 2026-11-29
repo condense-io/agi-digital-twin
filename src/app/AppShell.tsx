@@ -1,21 +1,11 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Link, Outlet, useRouterState } from '@tanstack/react-router';
 import { BRAND } from './brand';
+import { NAV, TITLES, navOwns } from './nav';
 import { IconButton, SourceChip, Tooltip, buttonClass, cx, useDismiss } from '@/ui/primitives';
 
-/** Real routes only: no disabled "coming soon" items (UI spec §2.2, §6.7). */
-const NAV = [
-  { to: '/', label: 'Overview' },
-  { to: '/twin', label: 'Twin' },
-] as const;
-
-const TITLES: Record<string, string> = {
-  '/': `${BRAND.app} · Sensor-level EV digital twin`,
-  '/twin': `Digital twin · ${BRAND.product}`,
-};
-
-/** Matches Tailwind's `md` breakpoint: at and above it the nav is inline, below it it lives in the menu. */
-const WIDE_NAV = '(min-width: 48rem)';
+/** Matches Tailwind's `lg` breakpoint: the nav items need 1024 px inline; below that they live in the menu. */
+const WIDE_NAV = '(min-width: 64rem)';
 
 /** True once the page has scrolled past `px`. Passive listener; React state only changes on crossings. */
 function useScrolledPast(px: number, enabled: boolean): boolean {
@@ -114,9 +104,9 @@ export function AppShell() {
             </span>
           </Link>
 
-          <nav aria-label="Primary" className="hidden h-full items-center md:flex">
+          <nav aria-label="Primary" className="hidden h-full items-center lg:flex">
             {NAV.map((n) => (
-              <Link key={n.to} to={n.to} className={navLink} activeOptions={{ exact: true, includeSearch: false }}>
+              <Link key={n.to} to={n.to} className={navLink} activeOptions={{ exact: true, includeSearch: false }} aria-current={navOwns(n, path) ? 'page' : undefined}>
                 {n.label}
               </Link>
             ))}
@@ -124,12 +114,12 @@ export function AppShell() {
 
           <div className="ml-auto flex items-center gap-3">
             <Tooltip content={BRAND.vehicleNote} side="bottom">
-              <span className="hidden rounded-control md:inline-flex">
+              <span className="hidden rounded-control lg:inline-flex">
                 <SourceChip />
               </span>
             </Tooltip>
             {onLanding ? (
-              <Link to="/twin" preload="intent" className={buttonClass('primary', 'md', 'max-md:hidden')}>
+              <Link to="/twin" preload="intent" className={buttonClass('primary', 'md', 'max-lg:hidden')}>
                 Open the twin
               </Link>
             ) : null}
@@ -141,7 +131,7 @@ export function AppShell() {
               aria-expanded={menuOpen}
               aria-controls={menuId}
               onClick={() => setMenuOpen((o) => !o)}
-              className="-mr-2 text-text-hi md:hidden"
+              className="-mr-2 text-text-hi lg:hidden"
               icon={<MenuGlyph open={menuOpen} />}
             />
           </div>
@@ -151,13 +141,13 @@ export function AppShell() {
           ref={menuPanel}
           id={menuId}
           hidden={!menuOpen}
-          className="absolute inset-x-0 top-full max-h-[calc(100dvh-var(--header-h))] overflow-y-auto border-b border-line-strong bg-base shadow-overlay md:hidden"
+          className="absolute inset-x-0 top-full max-h-[calc(100dvh-var(--header-h))] overflow-y-auto border-b border-line-strong bg-base shadow-overlay lg:hidden"
         >
           <nav aria-label="Primary" className="px-(--page-margin) pt-3">
             <ul className="flex flex-col gap-1">
               {NAV.map((n) => (
                 <li key={n.to}>
-                  <Link to={n.to} className={menuLink} activeOptions={{ exact: true, includeSearch: false }} onClick={closeMenu}>
+                  <Link to={n.to} className={menuLink} activeOptions={{ exact: true, includeSearch: false }} aria-current={navOwns(n, path) ? 'page' : undefined} onClick={closeMenu}>
                     {n.label}
                   </Link>
                 </li>

@@ -2,9 +2,6 @@
 export const BRAND = {
   /** The app's name, as shown in the header, titles and footer. */
   app: 'QUANTARA',
-  /** @deprecated The app is called QUANTARA; kept as an alias so older references render the same name. */
-  team: 'QUANTARA',
-  short: 'QUANTARA',
   product: 'QUANTARA Twin',
   tagline: 'A sensor-level digital twin of a connected EV.',
   vehicle: 'Q1 Compact EV SUV',

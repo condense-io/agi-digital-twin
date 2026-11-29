@@ -1,181 +1,21 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { Link } from '@tanstack/react-router';
-import type { FaultKind, FaultSpec, Health, SensorReading } from '@/core/contracts';
-import { summarizeDiagnostics } from '@/core/live/diagnostics';
-import { VSS } from '@/core/live/vss';
-import { fleetDiagnostics, SampleHistory } from '@/data/live/history';
-import { useFleet } from '@/data/live/hooks';
+import type { FaultKind, FaultSpec, SensorReading } from '@/core/contracts';
 import { Divider, readStored, Section, Segmented, writeStored } from '@/ui/panels';
-import { Button, buttonClass } from '@/ui/primitives/Button';
+import { Button } from '@/ui/primitives/Button';
 import { cx } from '@/ui/primitives/cx';
-import { HEALTH_RANK } from '@/ui/health';
 import { StateIcon, VirtualIcon } from '@/ui/StateIcon';
 import { PARAM_KEY, validFault } from '../faultSpec';
 import { fmt, fmtTime } from '../format';
-import { asLive, LiveSourceChip, liveSentence, useLiveInfo } from '../live';
 import { countsText, groupChannels, openGroups, type ChannelGroup, type GroupBy } from '../healthGroups';
 import { channelNames, FAULT_KIND_NAME, HEALTH_WORD } from '../names';
 import { dpFor, faultDefault, groupTargets } from '../sensorMeta';
 import { shallowArrayEq, useSim, useSimFrame, useSimSelector } from '../simHooks';
 import { useTwinUi } from '../store';
+import { ScenarioPicker, Storyline } from '../story/StoryPanel';
+import { STORY_SECTIONS } from '../story/types';
 
 /** Section anchors (the collapsed rail's buttons jump to them). */
-export const LEFT_SECTIONS = { scenario: 'twin-sec-scenario', faults: 'twin-sec-faults', health: 'twin-sec-health' } as const;
-
-// ───────────────────────────── scenario ─────────────────────────────
-
-/** The first sentence of a description (at most ~140 characters); the rest goes behind "Details". */
-export function summaryOf(text: string): { summary: string; rest: string } {
-  const m = /^(.{20,160}?[.!?])\s+(.+)$/s.exec(text.trim());
-  return m ? { summary: m[1]!, rest: m[2]! } : { summary: text.trim(), rest: '' };
-}
-
-/** Live vehicles from the fleet feed (polled only while this list is open), each opening the twin on it. */
-function LiveVehicles({ current }: { current: string | null }) {
-  const fleet = useFleet();
-  const history = useMemo(() => new SampleHistory(24), []);
-  const rows = useMemo(() => {
-    const d = fleet.data;
-    if (!d) return [];
-    history.ingestFleet(d);
-    const diag = fleetDiagnostics(d, history, fleet.serverNow());
-    return d.vehicles
-      .map((v) => ({
-        id: v.id,
-        sim: v.sim,
-        speed: v.vss[VSS.speed] ?? null,
-        ageS: Math.max(0, fleet.serverNow() - v.ts),
-        health: summarizeDiagnostics(diag.get(v.id)?.rows ?? []).worst as Health,
-      }))
-      .sort((a, b) => Number(a.sim) - Number(b.sim) || HEALTH_RANK[b.health] - HEALTH_RANK[a.health] || a.id.localeCompare(b.id));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fleet.data, history]);
-  if (!fleet.data)
-    return (
-      <p className="px-4 pb-2 text-body-sm text-text-mid" aria-busy={fleet.status === 'loading'}>
-        {fleet.status === 'error' ? `Live fleet unavailable: ${fleet.error ?? 'request failed'}.` : 'Loading live vehicles…'}
-      </p>
-    );
-  if (!rows.length) return <p className="px-4 pb-2 text-body-sm text-text-mid">No live vehicles are reporting.</p>;
-  return (
-    <ul className="flex flex-col gap-0.5 px-2 pb-2" aria-label="Live vehicles">
-      {rows.map((r) => {
-        const on = r.id === current;
-        return (
-          <li key={r.id}>
-            <Link
-              to="/twin"
-              search={{ live: r.id }}
-              aria-current={on ? 'page' : undefined}
-              className={cx(
-                'flex items-center gap-2 rounded-control px-2 py-1.5 text-body-sm transition-colors duration-(--dur-fast)',
-                on ? 'bg-surface-3 text-text-hi ring-1 ring-inset ring-accent-line' : 'text-text-mid hover:bg-surface-2 hover:text-text-hi',
-              )}
-            >
-              <StateIcon health={r.health} size={11} title={HEALTH_WORD[r.health]} />
-              <span className="num text-data-sm text-text-hi">{r.id}</span>
-              {r.sim && <span className="text-caption text-text-dim">simulated</span>}
-              <span className="num ml-auto whitespace-nowrap text-data-sm">{r.speed === null ? '—' : `${fmt(r.speed, 0)} km/h`}</span>
-              <span className={cx('num w-12 text-right text-data-sm', r.ageS > 30 ? 'text-state-stale' : 'text-text-dim')}>{fmt(r.ageS, 0)}&nbsp;s</span>
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
-export function ScenarioPanel({ onLoad }: { onLoad: (id: string) => void }) {
-  const sim = useSim();
-  const current = useSimSelector((s) => s.scenarioId, 4);
-  const seed = useSimSelector((s) => s.seed, 2);
-  const live = useLiveInfo();
-  const isLive = !!asLive(sim);
-  const [showLive, setShowLive] = useState(isLive);
-  const listId = useId();
-  return (
-    <Section id={LEFT_SECTIONS.scenario} title="Scenario">
-      {isLive && live ? (
-        <div className="px-4">
-          <div className="rounded-control border border-accent-line bg-surface-2 px-3 py-2.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-body-sm font-medium text-text-hi">Live vehicle</span>
-              <LiveSourceChip info={live} />
-            </div>
-            <p className="mt-1.5 text-body-sm text-text-mid">{liveSentence(live)}</p>
-            <p className="mt-1 text-caption text-text-dim">
-              Samples arrive about every 9 s; between them the vehicle model predicts the motion. <span className="num">{live.samples}</span> samples so far.
-            </p>
-          </div>
-          <Link to="/twin" search={{}} className={buttonClass('ghost', 'sm', 'mt-2 -ml-2')}>
-            Back to synthetic scenarios
-          </Link>
-        </div>
-      ) : (
-        <div role="radiogroup" aria-labelledby={LEFT_SECTIONS.scenario} className="flex flex-col gap-1 px-3">
-          {sim.scenarios.map((sc) => {
-            const on = sc.id === current;
-            const { summary, rest } = summaryOf(sc.description);
-            return (
-              <div key={sc.id} className={cx('rounded-control border transition-colors duration-(--dur-fast)', on ? 'border-accent-line bg-surface-2' : 'border-transparent hover:bg-surface-2')}>
-                <button type="button" role="radio" aria-checked={on} onClick={() => !on && onLoad(sc.id)} className="flex w-full items-start justify-between gap-2 rounded-control px-2.5 py-2 text-left">
-                  <span className={cx('text-body-sm', on ? 'font-medium text-text-hi' : 'text-text-mid')}>{sc.title}</span>
-                  <span className="num shrink-0 text-data-sm text-text-dim">{fmtTime(sc.durationS, false)}</span>
-                </button>
-                {on && (
-                  <div className="px-2.5 pb-2.5">
-                    <p className="text-caption text-text-mid">{summary}</p>
-                    {rest && (
-                      <details className="mt-1">
-                        <summary className="cursor-pointer select-none rounded-control text-caption font-medium text-text-mid hover:text-text-hi">Details</summary>
-                        <p className="mt-1 text-caption text-text-mid">{rest}</p>
-                      </details>
-                    )}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      )}
-      {!isLive && (
-        <div className="flex items-center justify-between px-4 pt-2 text-caption text-text-dim">
-          <span>
-            Seed <span className="num">{seed}</span>
-          </span>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              sim.seek(0);
-              sim.play();
-            }}
-          >
-            Restart
-          </Button>
-        </div>
-      )}
-      <div className="mt-2 px-3">
-        <button
-          type="button"
-          aria-expanded={showLive}
-          aria-controls={listId}
-          onClick={() => setShowLive((v) => !v)}
-          className="flex h-8 w-full items-center gap-2 rounded-control px-1.5 text-left text-body-sm font-medium text-text-mid hover:bg-surface-2 hover:text-text-hi"
-        >
-          <span aria-hidden="true" className={cx('inline-block text-caption transition-transform duration-(--dur-fast)', showLive && 'rotate-90')}>
-            ▸
-          </span>
-          Live vehicles
-          <span className="ml-auto text-caption font-normal text-text-dim">from the fleet feed</span>
-        </button>
-      </div>
-      <div id={listId} hidden={!showLive}>
-        {showLive && <LiveVehicles current={live?.id ?? null} />}
-      </div>
-    </Section>
-  );
-}
+export const LEFT_SECTIONS = { scenario: STORY_SECTIONS.scenario, storyline: STORY_SECTIONS.storyline, faults: 'twin-sec-faults', health: 'twin-sec-health' } as const;
 
 // ───────────────────────────── fault injection ─────────────────────────────
 
@@ -630,10 +470,13 @@ export function useLeftBadges() {
   );
 }
 
+/** The left panel: scenario picker and storyline (src/pages/twin/story), fault injection and channel health. */
 export function LeftRail({ onLoad }: { onLoad: (id: string) => void }) {
   return (
     <div className="flex flex-col pb-6">
-      <ScenarioPanel onLoad={onLoad} />
+      <ScenarioPicker onLoad={onLoad} />
+      <Divider />
+      <Storyline />
       <Divider />
       <InjectPanel />
       <Divider />

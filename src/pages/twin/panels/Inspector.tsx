@@ -19,10 +19,14 @@ import { channelNames, DIAGNOSIS_PENDING_TEXT, DIAGNOSIS_TEXT, DIAGNOSIS_WORD, G
 import { dpFor, faultDefault, lampsFor, rateFor, thresholdsFor } from '../sensorMeta';
 import { shallowArrayEq, useSim, useSimFrame, useSimSelector } from '../simHooks';
 import { useTwinUi } from '../store';
+import { CategoryDetailSection } from '../story/CategoryDetail';
+import { EventLog } from '../story/EventLog';
+import { useStory } from '../story/hooks';
+import { STORY_SECTIONS } from '../story/types';
 import { SensorCharts } from './SensorCharts';
 
 /** Section anchors (the collapsed rail's buttons jump to them). */
-export const RIGHT_SECTIONS = { alarms: 'twin-sec-alarms', channel: 'twin-sec-channel', events: 'twin-sec-events' } as const;
+export const RIGHT_SECTIONS = { detail: STORY_SECTIONS.detail, events: STORY_SECTIONS.events, alarms: 'twin-sec-alarms', channel: 'twin-sec-channel' } as const;
 
 function sinceOf(events: readonly TwinEvent[], id: string, t: number): number | null {
   for (let i = events.length - 1; i >= 0; i--) {
@@ -270,8 +274,11 @@ function glyphColor(g: EventGroup): string {
   return TOKENS.textDim;
 }
 
-/** The latest events up to the playhead, in words (flapping coalesced); each row seeks to 1 s before it. */
-export function EventLog() {
+/**
+ * The vehicle-twin event log (sensor-level rule, fault and gap events), used when no story is loaded: live
+ * vehicles. With a story, the categorised story log (../story/EventLog) takes its place.
+ */
+export function VehicleEventLog() {
   const sim = useSim();
   const t = useSimSelector((s) => Math.floor(s.time * 4) / 4, 4);
   const events = useSimSelector((s) => s.events, 2, (a, b) => a === b || shallowArrayEq(a, b));
@@ -338,14 +345,39 @@ export function useRightBadges() {
   );
 }
 
-export function Inspector({ series }: { series: SeriesStore }) {
+/** The story log with a story loaded, else the vehicle-twin log (live mode). */
+export function EventLogSection() {
+  const story = useStory();
+  return story ? <EventLog /> : <VehicleEventLog />;
+}
+
+/** Alarms and the selected channel (the phone layout's Inspector tab). */
+export function InspectorCore({ series }: { series: SeriesStore }) {
   return (
     <div className="flex flex-col pb-6">
       <AlarmsList />
       <Divider />
       <SensorDetail series={series} />
+    </div>
+  );
+}
+
+/** The right panel: category detail, event log, alarms and the selected channel. */
+export function Inspector({ series }: { series: SeriesStore }) {
+  const story = useStory();
+  return (
+    <div className="flex flex-col pb-6">
+      {story && (
+        <>
+          <CategoryDetailSection />
+          <Divider />
+        </>
+      )}
+      <EventLogSection />
       <Divider />
-      <EventLog />
+      <AlarmsList />
+      <Divider />
+      <SensorDetail series={series} />
     </div>
   );
 }

@@ -220,11 +220,17 @@ export interface ScenarioInfo {
  * The single time owner. The 3D render loop calls tick(dt) once per frame (in exactly one place);
  * UI widgets read current() via a throttled subscription. Implementations may compute ahead in a worker.
  */
+/** Options for SimController.load (additive; controllers that cannot honour an option ignore it). */
+export interface LoadOptions {
+  /** Run the scenario's scripted faults (default true). Story base drives load with false. */
+  scripted?: boolean;
+}
+
 export interface SimController {
   readonly scenarios: ScenarioInfo[];
   readonly scenarioId: string | null;
   readonly seed: number;
-  load(scenarioId: string, seed?: number): Promise<void>;
+  load(scenarioId: string, seed?: number, opts?: LoadOptions): Promise<void>;
   play(): void;
   pause(): void;
   readonly playing: boolean;

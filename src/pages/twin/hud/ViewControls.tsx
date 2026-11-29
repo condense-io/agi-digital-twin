@@ -1,4 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react';
+import { StageViewControl } from '../story/StageViewControl';
 import { Icon, Popover, Segmented, Switch, Tip } from '@/ui/panels';
 import { Button } from '@/ui/primitives/Button';
 import { cx } from '@/ui/primitives/cx';
@@ -246,6 +247,7 @@ export function Viewbar() {
     );
   return (
     <div role="toolbar" aria-label="View" className="q-scroll flex h-12 min-w-0 items-center gap-2 overflow-x-auto border-t border-line-subtle bg-base px-3">
+      <StageViewControl size="auto" />
       <LensControl size="auto" />
       <VehicleControl size="auto" />
       <Sep />
@@ -317,6 +319,7 @@ export function CompactViewbar() {
     );
   return (
     <div role="toolbar" aria-label="View" className="q-scroll flex h-11 shrink-0 items-center gap-1.5 overflow-x-auto border-t border-line-subtle bg-base px-2">
+      <StageViewControl size="sm" />
       <LensControl size="sm" />
       <Button variant="ghost" size="sm" pressed={xray} onClick={() => set({ xray: !xray })}>
         X-ray

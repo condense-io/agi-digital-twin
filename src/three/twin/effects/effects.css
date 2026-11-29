@@ -1,0 +1,184 @@
+/*
+ * Story AR layer (src/three/twin/effects): cards and leaders over the 3D stage.
+ * Tokens only (UI spec §3). Text wraps and is never cut off; capitals come only from the kicker's label role.
+ * The host element is StageOverlay's div (class q-dtwin-ar); data-reduced="true" turns the fade-in off.
+ */
+.q-dtwin-ar {
+  contain: strict;
+  overflow: hidden;
+  container-type: size;
+}
+
+/* tone of a card, its leader and its anchor dot */
+.q-dtwin-ar [data-tone='alarm'] {
+  --q-dtwin-tone: var(--color-state-alarm);
+}
+.q-dtwin-ar [data-tone='warning'] {
+  --q-dtwin-tone: var(--color-state-pending);
+}
+.q-dtwin-ar [data-tone='info'],
+.q-dtwin-ar [data-tone='focus'] {
+  --q-dtwin-tone: var(--color-accent);
+}
+.q-dtwin-ar [data-tone='ok'] {
+  --q-dtwin-tone: var(--color-state-normal);
+}
+.q-dtwin-ar [data-tone='isolated'] {
+  --q-dtwin-tone: var(--color-text-mid);
+}
+
+.q-dtwin-leaders {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.q-dtwin-leaders line {
+  stroke: var(--q-dtwin-tone);
+  stroke-width: 1;
+  stroke-opacity: 0.7;
+}
+.q-dtwin-leaders circle {
+  fill: var(--q-dtwin-tone);
+}
+
+.q-dtwin-card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  max-width: calc(var(--spacing) * 60);
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  border: 1px solid var(--color-line-strong);
+  border-left: 2px solid var(--q-dtwin-tone);
+  border-radius: var(--radius-surface);
+  background: var(--color-surface-overlay);
+  box-shadow: var(--shadow-overlay);
+  color: var(--color-text-hi);
+  font-family: var(--font-sans);
+  overflow-wrap: anywhere;
+  will-change: transform;
+  animation: q-dtwin-in var(--dur-fast) var(--ease-standard);
+}
+.q-dtwin-card-kicker {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 1.5);
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  letter-spacing: var(--text-label--letter-spacing);
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--color-text-dim);
+}
+.q-dtwin-card-glyph {
+  color: var(--q-dtwin-tone);
+  font-family: var(--font-mono);
+  font-size: var(--text-data-xs);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.q-dtwin-card-lamp {
+  flex: none;
+  width: calc(var(--spacing) * 4);
+  height: calc(var(--spacing) * 4);
+  color: var(--q-dtwin-tone);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.q-dtwin-card-lamp circle,
+.q-dtwin-card-lamp text {
+  fill: currentColor;
+  stroke: none;
+}
+.q-dtwin-card-code {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-data-xs);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--color-text-mid);
+}
+.q-dtwin-card-title {
+  margin-top: calc(var(--spacing) * 1);
+  font-size: var(--text-body-sm);
+  line-height: var(--text-body-sm--line-height);
+  letter-spacing: var(--text-body-sm--letter-spacing);
+  font-weight: 600;
+}
+.q-dtwin-card-detail {
+  margin-top: calc(var(--spacing) * 0.5);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  color: var(--color-text-mid);
+}
+
+/* compact: the glyph (and tell-tale) beside the title; no word, code or detail */
+.q-dtwin-card[data-compact='true'] {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--spacing) * 1.5);
+  max-width: calc(var(--spacing) * 45);
+}
+.q-dtwin-card[data-compact='true'] .q-dtwin-card-kicker {
+  flex: none;
+}
+.q-dtwin-card[data-compact='true'] :is(.q-dtwin-card-word, .q-dtwin-card-code, .q-dtwin-card-detail) {
+  display: none;
+}
+.q-dtwin-card[data-compact='true'] .q-dtwin-card-title {
+  margin-top: 0;
+}
+
+/* tag (part or flow label) and focus: one line, like the sensor annotation labels */
+.q-dtwin-card:is([data-kind='tag'], [data-kind='focus']) {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 1.5);
+  height: calc(var(--spacing) * 5.5);
+  padding: 0 calc(var(--spacing) * 2) 0 calc(var(--spacing) * 1.5);
+  white-space: nowrap;
+  border-color: color-mix(in srgb, var(--q-dtwin-tone) 55%, transparent);
+  border-left-width: 1px;
+  box-shadow: none;
+}
+.q-dtwin-card:is([data-kind='tag'], [data-kind='focus']) .q-dtwin-card-kicker {
+  display: contents;
+}
+.q-dtwin-card:is([data-kind='tag'], [data-kind='focus']) :is(.q-dtwin-card-word, .q-dtwin-card-code, .q-dtwin-card-lamp, .q-dtwin-card-detail) {
+  display: none;
+}
+.q-dtwin-card:is([data-kind='tag'], [data-kind='focus']) .q-dtwin-card-title {
+  margin: 0;
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+}
+
+@container (max-width: 639px) {
+  .q-dtwin-card {
+    max-width: calc(var(--spacing) * 50);
+  }
+}
+
+.q-dtwin-ar[data-reduced='true'] .q-dtwin-card {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .q-dtwin-card {
+    animation: none;
+  }
+}
+@keyframes q-dtwin-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

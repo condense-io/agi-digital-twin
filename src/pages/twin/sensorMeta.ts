@@ -1,7 +1,6 @@
 import type { FaultKind, SensorGroup, SensorReading, TellTaleId } from '@/core/contracts';
 import { lampsOfSensor } from '@/core/lamps';
 import { ALL_SENSORS, faultHits, type SensorDef } from '@/core/sensors';
-import { DIAGNOSIS_TEXT as DIAGNOSIS_TEXT_UI, GROUP_NAME } from './names';
 
 /**
  * UI-side sensor metadata. The contract carries no thresholds or lamp mapping, so chart reference lines
@@ -9,8 +8,6 @@ import { DIAGNOSIS_TEXT as DIAGNOSIS_TEXT_UI, GROUP_NAME } from './names';
  * back to the plan's §6 rule table otherwise. The sim alone decides health; these only annotate.
  */
 export const GROUP_ORDER: SensorGroup[] = ['chassis', 'imu', 'powertrain', 'battery', 'tpms', 'body', 'gnss', 'adas', 'link'];
-/** Group names (sentence case, spec §6.8): see names.ts. */
-export const GROUP_LABEL = GROUP_NAME;
 
 interface Rule {
   test: (id: string) => boolean;
@@ -150,9 +147,6 @@ export function groupTargets(ids: readonly string[]): { prefix: string; count: n
     .map((prefix) => ({ prefix, count: ids.filter((id) => faultHits(prefix, id)).length }))
     .filter((g) => g.count >= 2);
 }
-
-/** What a diagnosis means (spec §6.8): see names.ts. */
-export const DIAGNOSIS_TEXT = DIAGNOSIS_TEXT_UI;
 
 /** "Speed breaker #2 · 18 cm" already carries its size; don't append the height again. */
 export const labelHasSize = (label: string) => /\d\s?(mm|cm|m)\b/.test(label);

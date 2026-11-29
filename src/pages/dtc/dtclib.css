@@ -1,0 +1,41 @@
+/* DTC library. Tokens only: colours are var(--color-*), sizes follow the Tailwind scale. */
+.q-dtclib-svg { --q-dtclib-k: 1; overflow: visible; }
+.q-dtclib-svg .q-dtclib-label { font-family: var(--font-sans); font-size: calc(var(--text-caption) * var(--q-dtclib-k)); fill: var(--color-text-mid); }
+.q-dtclib-svg .q-dtclib-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums slashed-zero; font-size: calc(var(--text-data-xs) * var(--q-dtclib-k)); fill: var(--color-text-hi); }
+.q-dtclib-svg[data-compact='true'] :is(.q-dtclib-label, .q-dtclib-num) { display: none; }
+.q-dtclib-svg .q-dtclib-label.q-dtclib-fill-accent { fill: var(--color-accent); }
+.q-dtclib-body { fill: var(--color-surface-2); stroke: var(--color-line-strong); }
+.q-dtclib-focus { stroke: var(--color-accent); stroke-width: 2; }
+.q-dtclib-line { fill: none; stroke: var(--color-line-strong); }
+.q-dtclib-wire { fill: none; stroke: var(--color-text-dim); stroke-width: 2; }
+.q-dtclib-pipe { fill: none; stroke: var(--color-surface-3); stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
+.q-dtclib-grid { stroke: var(--color-line-subtle); stroke-dasharray: 3 4; }
+.q-dtclib-dash { stroke-dasharray: 4 3; }
+.q-dtclib-trace-bg { fill: var(--color-surface-1); }
+.q-dtclib-fill-normal { fill: var(--color-state-normal); }
+.q-dtclib-fill-pending { fill: var(--color-state-pending); }
+.q-dtclib-fill-alarm { fill: var(--color-state-alarm); }
+.q-dtclib-fill-nodata { fill: var(--color-state-nodata); }
+.q-dtclib-fill-accent { fill: var(--color-accent); }
+.q-dtclib-fill-hi { fill: var(--color-text-hi); }
+.q-dtclib-stroke-normal { fill: none; stroke: var(--color-state-normal); }
+.q-dtclib-stroke-pending { fill: none; stroke: var(--color-state-pending); }
+.q-dtclib-stroke-alarm { fill: none; stroke: var(--color-state-alarm); }
+.q-dtclib-stroke-nodata { fill: none; stroke: var(--color-state-nodata); }
+.q-dtclib-stroke-accent { fill: none; stroke: var(--color-accent); }
+.q-dtclib-stroke-hi { fill: none; stroke: var(--color-text-hi); }
+.q-dtclib-stroke-model { fill: none; stroke: var(--color-model); }
+.q-dtclib-stroke-measured { fill: none; stroke: var(--color-measured); }
+.q-dtclib-particle { fill: var(--color-accent); }
+.q-dtclib-bubble { fill: var(--color-text-hi); fill-opacity: 0.85; }
+.q-dtclib-row[aria-current='page'] { background: var(--color-surface-3); box-shadow: inset 2px 0 0 var(--color-accent); }
+.q-dtclib-moment { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.5rem; width: 100%; padding: 0.5rem 0.75rem; border-radius: var(--radius-control); text-align: left; }
+.q-dtclib-moment:hover { background: var(--color-surface-2); }
+.q-dtclib-moment[aria-current='step'] { background: var(--color-surface-3); box-shadow: inset 2px 0 0 var(--color-accent); }
+.q-dtclib-mark { background: var(--color-accent-subtle); color: var(--color-text-hi); }
+.q-dtclib-stage:focus-visible { outline-offset: -2px; }
+.q-dtclib-range { appearance: none; -webkit-appearance: none; width: 100%; height: 1.5rem; background: transparent; }
+.q-dtclib-range::-webkit-slider-runnable-track { height: 0.25rem; border-radius: 9999px; background: var(--color-surface-3); }
+.q-dtclib-range::-webkit-slider-thumb { -webkit-appearance: none; margin-top: -0.375rem; width: 1rem; height: 1rem; border-radius: 9999px; background: var(--color-accent); border: 1px solid var(--color-base); }
+.q-dtclib-range::-moz-range-track { height: 0.25rem; border-radius: 9999px; background: var(--color-surface-3); }
+.q-dtclib-range::-moz-range-thumb { width: 1rem; height: 1rem; border-radius: 9999px; background: var(--color-accent); border: 1px solid var(--color-base); }

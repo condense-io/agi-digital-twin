@@ -29,7 +29,8 @@ export interface UrlInit {
 
 const flag = map(oneOf(['0', '1']), (v) => v === '1');
 const FIELDS: { [K in keyof UrlInit]-?: Validator<NonNullable<UrlInit[K]>> } = {
-  sc: str(/^[a-z0-9][a-z0-9_-]{0,63}$/i),
+  // story ids are <category>.<slug> (src/story/contracts.ts StoryId)
+  sc: str(/^[a-z0-9][a-z0-9_.-]{0,63}$/i),
   seed: num(0, 2_147_483_647, { int: true, coerce: true }),
   t: num(0, 86_400, { coerce: true }),
   r: num(0.25, 16, { coerce: true }),

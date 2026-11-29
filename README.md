@@ -84,7 +84,7 @@ The simulation runs in a Web Worker (`src/sim`). The live path replaces the simu
 
 ## Getting started
 
-Requires Node.js and pnpm.
+Requires Node.js 22 or newer and pnpm 11 (run `corepack enable` once to get the pinned pnpm).
 
 ```sh
 pnpm install

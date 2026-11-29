@@ -1,18 +1,27 @@
 import * as THREE from 'three';
 import { TELL_TALES, type TwinFrame } from '@/core/contracts';
+import type { EffectSpan } from '@/story/contracts';
 import { LAMP_COLOR } from '@/ui/health';
 import { drawGlyph } from '@/ui/tellTaleGlyphs';
 import { TOKENS } from '@/ui/tokens';
+import { dialWarningCount, moreText, pickDialWarning, type DialWarningSpec } from './effects/dial';
+import { TONE_COLOR, TONE_GLYPH } from './effects/tones';
 
 const W = 1024;
 const H = 384;
 const MAX_KMH = 140;
+/**
+ * Dial-warning banner: right of the speed dial, just under the tell-tale strip, in the part of the screen the
+ * steering-wheel rim never hides from the driver's eye (it covers the gear row and the SOC label while shown).
+ */
+const BANNER = { x: 392, y: 70, w: 608, h: 66, r: 12 } as const;
 
 /**
  * The instrument cluster in front of the steering wheel: a CanvasTexture (1024×384) drawn with the same
  * tokens and glyphs as the HUD, emissive (toneMapped off, ×1.15) so it blooms slightly. Redrawn at ≤ 15 Hz
  * and only while the camera is in the cabin. It sits on the visible model's `screen_cluster` mount
- * (rig.cabin.clusterMount, whose +Z faces the driver's eye).
+ * (rig.cabin.clusterMount, whose +Z faces the driver's eye). Active 'dial-warning' story effects are drawn as a
+ * banner (the most severe one, "+N more" when several are active): the AR dial warning seen from the cabin.
  */
 export class ClusterScreen {
   readonly mesh: THREE.Mesh;
@@ -21,6 +30,11 @@ export class ClusterScreen {
   private tex: THREE.CanvasTexture;
   private mat: THREE.MeshBasicMaterial;
   private last = -1;
+  /** the dial warning on the banner, its "+N more" text, second line and fitted title size (set on change only) */
+  private warn: EffectSpan | null = null;
+  private warnMore = '';
+  private warnLine = '';
+  private warnFont = 0;
 
   constructor() {
     this.canvas = document.createElement('canvas');
@@ -45,9 +59,24 @@ export class ClusterScreen {
     mount?.add(this.mesh);
   }
 
-  update(frame: TwinFrame, wallNow: number, active: boolean) {
+  /**
+   * `effects`: the story effects active now (the same array while unchanged). The most severe 'dial-warning' is
+   * drawn as a banner; a change of warning redraws at once, otherwise the cluster redraws at ≤ 15 Hz while active.
+   */
+  update(frame: TwinFrame, wallNow: number, active: boolean, effects: readonly EffectSpan[] = []) {
+    const w = pickDialWarning(effects);
+    const more = w ? moreText(dialWarningCount(effects) - 1) : '';
+    const changed = w !== this.warn || more !== this.warnMore;
+    if (changed) {
+      this.warn = w;
+      this.warnMore = more;
+      const d = w ? (w.effect as DialWarningSpec) : null;
+      this.warnLine = d ? (d.dtc && d.detail ? `${d.dtc} · ${d.detail}` : (d.dtc ?? d.detail ?? '')) : '';
+      this.warnFont = 0;
+    }
     this.mesh.visible = active;
-    if (!active || wallNow - this.last < 1 / 15) return;
+    if (!active) return;
+    if (!changed && wallNow - this.last < 1 / 15) return;
     this.last = wallNow;
     this.draw(frame);
   }
@@ -177,7 +206,60 @@ export class ClusterScreen {
     c.fillStyle = '#4f6283';
     c.textAlign = 'right';
     c.fillText('SYNTHETIC', W - 24, H - 22);
+    if (this.warn) this.drawWarning(this.warn.effect as DialWarningSpec);
     this.tex.needsUpdate = true;
+  }
+
+  /** The dial-warning banner: tone border, glyph, optional tell-tale, fitted title, DTC / detail line, "+N more". */
+  private drawWarning(d: DialWarningSpec) {
+    const c = this.ctx;
+    const col = TONE_COLOR[d.tone];
+    const b = BANNER;
+    c.save();
+    c.beginPath();
+    c.roundRect(b.x, b.y, b.w, b.h, b.r);
+    c.globalAlpha = 0.9;
+    c.fillStyle = TOKENS.void;
+    c.fill();
+    c.globalAlpha = 1;
+    c.lineWidth = 3;
+    c.strokeStyle = col;
+    c.stroke();
+    c.textBaseline = 'middle';
+    c.textAlign = 'center';
+    c.fillStyle = col;
+    c.font = "600 34px 'Inter Variable', 'Inter', sans-serif";
+    c.fillText(TONE_GLYPH[d.tone], b.x + 30, b.y + b.h / 2);
+    let x = b.x + 56;
+    if (d.lamp) {
+      drawGlyph(c, d.lamp, x, b.y + 11, 44, col);
+      x += 56;
+    }
+    const maxW = b.x + b.w - 20 - x - (this.warnMore ? 110 : 0);
+    if (!this.warnFont) {
+      let size = 28;
+      for (; size > 20; size -= 2) {
+        c.font = `600 ${size}px 'Inter Variable', 'Inter', sans-serif`;
+        if (c.measureText(d.title).width <= maxW) break;
+      }
+      this.warnFont = size;
+    }
+    c.textAlign = 'left';
+    c.fillStyle = TOKENS.textHi;
+    c.font = `600 ${this.warnFont}px 'Inter Variable', 'Inter', sans-serif`;
+    c.fillText(d.title, x, b.y + (this.warnLine ? 22 : b.h / 2), maxW);
+    if (this.warnLine) {
+      c.fillStyle = TOKENS.textMid;
+      c.font = "500 20px 'IBM Plex Mono', monospace";
+      c.fillText(this.warnLine, x, b.y + 48, b.x + b.w - 20 - x);
+    }
+    if (this.warnMore) {
+      c.textAlign = 'right';
+      c.fillStyle = TOKENS.textMid;
+      c.font = "500 20px 'IBM Plex Mono', monospace";
+      c.fillText(this.warnMore, b.x + b.w - 18, b.y + 22);
+    }
+    c.restore();
   }
 
   dispose() {
