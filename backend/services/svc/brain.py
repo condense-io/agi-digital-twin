@@ -41,9 +41,33 @@ DTC reference: {dtcs}
 Case: {case}"""
 
 
+GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
+GROQ_MODELS = ("openai/gpt-oss-120b", "openai/gpt-oss-20b")
+
+
 def _post(url, key, body, timeout):
-    r = urllib.request.Request(url, json.dumps(body).encode(), {"content-type": "application/json", "x-goog-api-key": key})
+    h = {"content-type": "application/json", "user-agent": "quantara/0.2"}
+    h.update({"authorization": "Bearer " + key} if "groq.com" in url else {"x-goog-api-key": key})
+    r = urllib.request.Request(url, json.dumps(body).encode(), h)
     return json.load(urllib.request.urlopen(r, timeout=timeout))
+
+
+def _to_groq(body, model):
+    """Gemini-style request body -> OpenAI-style chat body (JSON mode, low reasoning for latency)."""
+    g = body.get("generationConfig", {})
+    return {"model": model, "temperature": g.get("temperature", 0.1), "max_tokens": max(g.get("maxOutputTokens", 0), 2500),
+            "response_format": {"type": "json_object"}, "reasoning_effort": "low",
+            "messages": [{"role": "user", "content": body["contents"][0]["parts"][0]["text"]}]}
+
+
+def _from_groq(r):
+    """OpenAI-style response -> the Gemini shape every caller already parses."""
+    return {"candidates": [{"content": {"parts": [{"text": r["choices"][0]["message"]["content"] or ""}]}}]}
+
+
+def api_key(env):
+    """Any configured model provider key (Groq first)."""
+    return (env.get("GROQ_API_KEY") or env.get("GEMINI_API_KEY") or "").strip()
 
 
 MODELS = ("gemini-flash-latest", "gemini-2.5-flash", "gemini-2.0-flash")
@@ -62,8 +86,16 @@ def _list_models(key):
 def call_model(env, post, key, body, timeout, lister=_list_models):
     """GEMINI_MODEL if set, else the default chain, else whatever ListModels reports. Moves on for 404/429/5xx/timeout.
     When every model fails the error lists each attempt so the flagged fallback says why."""
+    tried, gk = [], (env.get("GROQ_API_KEY") or "").strip()
+    for m in ([env["GROQ_MODEL"]] if env.get("GROQ_MODEL") else GROQ_MODELS) if gk else ():
+        try: return m, _from_groq(post(GROQ_URL, gk, _to_groq(body, m), timeout))
+        except urllib.error.HTTPError as e:
+            if e.code not in (400, 404, 429, 500, 502, 503, 504): raise
+            tried.append(f"{m}:{e.code}")
+        except (TimeoutError, OSError, KeyError, IndexError) as e: tried.append(f"{m}:{type(e).__name__}")
+    if not key or key == gk: raise RuntimeError("all models failed " + " ".join(tried))
     names = [env["GEMINI_MODEL"]] if env.get("GEMINI_MODEL") else (_found or list(MODELS))
-    tried, discovered = [], bool(_found)
+    discovered = bool(_found)
     while True:
         for m in names:
             b = json.loads(json.dumps(body))
@@ -114,8 +146,8 @@ def fallback(rca, why):
 
 
 def decide(rca, env=os.environ, post=_post):
-    key = env.get("GEMINI_API_KEY", "").strip()
-    if not key: return fallback(rca, "no GEMINI_API_KEY")
+    key = api_key(env)
+    if not key: return fallback(rca, "no GROQ_API_KEY or GEMINI_API_KEY")
     body = {"contents": [{"parts": [{"text": PROMPT.format(causes=", ".join(CAUSES), disp=", ".join(DISPOSITION),
             parts=", ".join(PART), dtcs=json.dumps(DTC_REF), case=json.dumps(case_file(rca), default=str)[:6000])}]}],
             "generationConfig": {"temperature": 0.1, "responseMimeType": "application/json"}}

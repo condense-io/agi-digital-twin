@@ -67,9 +67,9 @@ class FleetService:
         st = [{"id": s.get("id"), "online": s.get("online"), "pos": [s.get("lat"), s.get("lon")]} for s in self.stations][:30]
         out = {"kind": "plan", "id": m.get("id") or f"plan-{int(self.clock())}", "ts": self.clock(), "situation": text, "params": params,
                "fleet": {k: v for k, v in snap.items() if k != "rows"}}
-        key = self.env.get("GEMINI_API_KEY", "").strip()
+        key = brain.api_key(self.env)
         try:
-            if not key: raise RuntimeError("no GEMINI_API_KEY")
+            if not key: raise RuntimeError("no GROQ_API_KEY or GEMINI_API_KEY")
             body = {"contents": [{"parts": [{"text": PROMPT.format(situation=text, params=json.dumps(params)[:800], actions=", ".join(ACTIONS),
                     fleet=json.dumps(snap, default=str)[:14000], stations=json.dumps(st))}]}],
                     "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json", "maxOutputTokens": 3500}}

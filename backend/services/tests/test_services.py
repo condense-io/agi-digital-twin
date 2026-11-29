@@ -287,7 +287,7 @@ def _rca():
 
 def test_brain_without_key_is_flagged_fallback_not_silent():
     t = brain.decide(_rca(), env={}, post=_fake())
-    assert t["source"] == "fallback" and "GEMINI_API_KEY" in t["error"]
+    assert t["source"] == "fallback" and "API_KEY" in t["error"]
 
 
 def test_brain_valid_decision_is_used():
@@ -349,3 +349,22 @@ def test_model_chain():
     try: brain.call_model({}, lambda *a: (_ for _ in ()).throw(http(403)), "k", cfg, 1); assert False
     except urllib.error.HTTPError as e: assert e.code == 403
     brain._found.clear()
+
+
+def test_groq_primary_then_gemini_fallback():
+    import urllib.error
+    calls = []
+
+    def post(url, key, body, timeout):
+        calls.append((url, key))
+        if "groq" in url:
+            if body["model"] == "openai/gpt-oss-120b": raise urllib.error.HTTPError(url, 429, "q", {}, None)
+            return {"choices": [{"message": {"content": '{"ok": 1}'}}]}
+        return {"candidates": [{"content": {"parts": [{"text": "g"}]}}]}
+    body = {"contents": [{"parts": [{"text": "hi"}]}], "generationConfig": {"temperature": 0.1}}
+    m, r = brain.call_model({"GROQ_API_KEY": "gk"}, post, "", body, 5)           # 120b rate-limited -> 20b answers
+    assert m == "openai/gpt-oss-20b" and r["candidates"][0]["content"]["parts"][0]["text"] == '{"ok": 1}'
+    assert brain.decide(_rca(), env={})["error"].startswith("no GROQ")
+    try: brain.call_model({"GROQ_API_KEY": "gk"}, lambda *a: (_ for _ in ()).throw(urllib.error.HTTPError("u", 503, "x", {}, None)), "", body, 5)
+    except RuntimeError as e: assert "all models failed" in str(e)
+    else: raise AssertionError("no error")
