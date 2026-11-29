@@ -19,6 +19,37 @@ A sensor-level digital twin of a connected EV with an **edge model** in the car 
 acts first and locally (derate, isolate, alert); only what it cannot resolve is escalated through Condense to the cloud, which
 ranks root causes (Bayesian ranking plus an AI model), checks them on the physics twin and reroutes the car or books service.
 
+### Why "AGI"
+
+The idea is an **AGI (Artificial Generalised Intelligence) digital twin of the connected car**: one twin, with edge
+intelligence in the vehicle and a cloud model behind Condense, that handles very different problems instead of one narrow
+use case:
+
+- **Breakdown prevention**: the edge spots a developing fault and protects the car before it strands the driver.
+- **Remote diagnostics**: freeze frames and scene replays reach the service centre before the car does.
+- **Real-time performance optimisation**: drive-cycle and energy advice from the twin.
+- **Cyber-attack prevention**: on-car intrusion detection isolates the attacked bus or unit.
+- **Real-time OTA updates**: signed, consented, staged rollouts with targeted recalls.
+- **Ecosystem intelligence with smart integration**: charging grid, service network, parts and weather feed the fleet decisions.
+- **Augmented reality of vehicle conditions**: the physical car and its twin are overlaid in 3D, so a divergence is visible, not just listed.
+
+So we have tried to build the **AGI of the connected car**.
+
+### Demo order (seven problems, one twin)
+
+| # | Problem | Where in the app |
+|---|---|---|
+| 1 | Inverter overheats | Scenarios → Root-cause analysis → *Inverter overheats after coolant service* |
+| 2 | Charging hub offline | Scenarios → Ecosystem optimisation → *Charging hub offline on the corridor* |
+| 3 | Drive-cycle optimisation | Scenarios → Digital twin → *Drive-cycle optimisation* |
+| 4 | ADAS sensor spoofing | Scenarios → Security → *ADAS sensor spoofing* |
+| 5 | Targeted recall | Scenarios → OTA and consent → *Targeted recall* |
+| 6 | End-of-line twin baseline | Scenarios → Notification → *End-of-line twin baseline* (if time permits) |
+| 7 | Service centre | **Service Center** (job cards, scene replay, DTC library) |
+
+These seven are different kinds of problem altogether, and one digital twin solves all of them. That is why it is an
+**AGI digital twin**.
+
 | | |
 |---|---|
 | ![Live edge → cloud chain on a real vehicle](docs/screenshots/twin-live-edge-cloud.png) | ![Fleet console on OpenStreetMap](docs/screenshots/fleet-console.png) |
