@@ -12,6 +12,7 @@ import { useElementSize } from '@/ui/hooks/useElementSize';
 import { TOKENS } from '@/ui/tokens';
 import { FleetGlyphDefs } from './glyphs';
 import { newBracket, positionsInto, regionShares, routesAt, siteStatesAt, statusAt, type TrackArrays } from './interp';
+import { OsmUnderlay } from './OsmUnderlay';
 import { fitProjection, gridStep, type Projection, placeLabels, pointsAttr, polylineMid, projX, projY, scaleBar } from './projection';
 import { FLEET_STATUS_META, isActiveSite, REGION_TONE_META, regionTone, SITE_STATE_META, siteStateWord, type SiteKind } from './vocab';
 import './fleet.css';
@@ -298,6 +299,7 @@ export function FleetMapSvg({ fleet, arrays, frame, selected, onSelect, idBase, 
     <div ref={wrapRef} role="group" aria-roledescription="map" aria-label={label} aria-describedby={describedBy} tabIndex={0} onKeyDown={onKeyDown} className="q-eco-map absolute inset-0 overflow-hidden">
       <svg width={size.width} height={size.height} aria-hidden="true" focusable="false" className="absolute inset-0 block" onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerMove={onPointerMove} style={{ touchAction: view.k > 1 ? 'none' : 'pan-y' }}>
         <FleetGlyphDefs idBase={idBase} />
+        <OsmUnderlay p={p} widthKm={fleet.map.widthKm} heightKm={fleet.map.heightKm} />
         <rect x={x0} y={y0} width={x1 - x0} height={y1 - y0} fill="none" stroke={TOKENS.lineSubtle} />
         <g stroke={TOKENS.lineSubtle} strokeOpacity={0.6}>
           {gridX.map((x) => (
