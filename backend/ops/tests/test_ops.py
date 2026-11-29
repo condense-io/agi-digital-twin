@@ -425,3 +425,8 @@ def test_plans_filter_detail_and_gated_approval(env):
     m = env.bus.log[config.topic("notify.out")][-1][1]
     assert m["kind"] == "approval" and m["action"] == "targeted_recall" and m["vehicles"] == ["V1"]
     assert env.app.state.audit.entries()[-1]["action"] == "plan_approval"
+
+
+def test_history_retention_default_is_six_hours():
+    from ops.store import Store
+    assert Store.HIST_KEEP_S == 6 * 3600

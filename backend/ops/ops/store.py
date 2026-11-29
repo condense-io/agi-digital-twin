@@ -1,6 +1,7 @@
 """Persistence. SQLite by default (single-pod demo); Postgres when DATABASE_URL is set; optional Redis hot cache.
 Audit table is append-only: DB triggers reject UPDATE/DELETE."""
 import json
+import os
 import sqlite3
 import threading
 import time
@@ -82,7 +83,8 @@ class Store:
         return self.q("SELECT max(id) AS i FROM events")[0]["i"]
 
     FLUSH_S = 2.0
-    HIST_EVERY_S, HIST_KEEP_S = 5.0, 24 * 3600      # one row per vehicle per 5 s, kept 24 h
+    # one row per vehicle per 5 s; kept HIST_KEEP_H hours (default 6: ~58 MB/h for the demo fleet, so 24 h overflows a 1 GB database)
+    HIST_EVERY_S, HIST_KEEP_S = 5.0, float(os.environ.get("HIST_KEEP_H", "6")) * 3600
 
     def _hist(self, vid, ts, vss):
         if not vid or not isinstance(vss, dict) or not vss: return

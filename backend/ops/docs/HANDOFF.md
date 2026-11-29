@@ -59,3 +59,6 @@ Per node form in Condense: `KAFKA_SASL_PASSWORD`, `OPS_USERS` (base64 JSON of us
 - Check that a situation's `energy_penalty` reaches the simulated cars (the plan snapshot showed no low-battery cars).
 - Not built: durability/fatigue twin, regional calibration, signed patch builder, replay player UI, road geometry.
 - After the demo: rotate the Gemini key, clear active injections (`inject clear`), keep `SANDBOX=1`.
+
+## Database size (known limit)
+The team Neon database is capped at 1024 MB. Telemetry is the only large table (~58 MB/h for the demo fleet), so the sink keeps `HIST_KEEP_H` hours (default 6). If the database fills, the sink logs `project size limit (1024 MB) has been exceeded`, writes stop and gateway logins return 500 (login writes an audit row). Fix: lower `HIST_KEEP_H`, `TRUNCATE telemetry` (a plain `DELETE` does not shrink the file), then redeploy.
